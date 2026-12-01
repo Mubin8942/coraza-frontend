@@ -11,6 +11,9 @@ WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack enable pnpm && pnpm install --frozen-lockfile
 COPY . .
+# Commit SHA shown in the UI; pass with --build-arg GIT_SHA=$CI_COMMIT_SHA
+ARG GIT_SHA=unknown
+ENV VITE_GIT_SHA=$GIT_SHA
 RUN pnpm run build && test -f dist/index.html
 
 # ---- Stage 2: serve with nginx (non-root, port 8080) ----
