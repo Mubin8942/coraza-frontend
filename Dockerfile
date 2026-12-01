@@ -25,7 +25,8 @@ ENV NODE_ENV=production PORT=8080
 WORKDIR /app
 COPY server/*.mjs ./server/
 COPY --from=build /src/dist/ ./dist/
-USER node
+# numeric uid of the image's "node" user, so Kubernetes runAsNonRoot can verify it
+USER 1000:1000
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/ui/auth/health || exit 1
 CMD ["node", "server/index.mjs"]
