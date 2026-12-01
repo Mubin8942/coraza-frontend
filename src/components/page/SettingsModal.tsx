@@ -27,9 +27,9 @@ import { useTranslation } from 'react-i18next';
 
 import { queryClient } from '@/config/global';
 import { adminKeyAtom, isSettingsOpenAtom } from '@/stores/global';
-import { sha } from '~build/git';
 
 const REFRESH_DEBOUNCE_MS = 500;
+const sha = import.meta.env.VITE_GIT_SHA;
 
 const AdminKey = () => {
   const { t } = useTranslation();

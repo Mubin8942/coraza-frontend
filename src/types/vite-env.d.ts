@@ -15,7 +15,10 @@
  * limitations under the License.
  */
 /// <reference types="vite/client" />
-/// <reference types="unplugin-info/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_GIT_SHA: string;
+}
 
 declare module 'virtual:i18n-progress' {
   const progress: import('./../../vite-plugin-i18n-progress').LangProgress<string>;
