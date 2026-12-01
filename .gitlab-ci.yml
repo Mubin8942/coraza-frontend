@@ -1,0 +1,60 @@
+variables:
+  GIT_STRATEGY: clone
+  GIT_DEPTH: 0
+  IMAGE: $REGISTRY/coraza/$CI_PROJECT_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+  TAG: $CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+stages:
+  - build
+  - scan
+  - deploy
+
+.build_template: &build_definition
+  stage: build
+  tags:
+    - robi-builder-3
+  script:
+    - docker build -t $IMAGE .
+    - docker push "$IMAGE"
+
+
+.scan_template: &scan_definition
+  stage: scan
+  tags:
+    - robi-builder-3
+  script:
+    - curl -s -u "$SONAR_TOKEN:" $SONAR_HOST_URL/api/projects/create -d project=$CI_PROJECT_NAME-$APP_ENV -d name=$CI_PROJECT_NAME-$APP_ENV
+    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$CI_PROJECT_NAME-$APP_ENV -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1200 -Dsonar.exclusions=Docker*,**/docker/**,**/resources/vendors/**,**/config/**,public/css/**,public/js/**,public/vendors/**,node_modules/**,packages/backend/dist/**"
+    - sonar-scanner -X
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stage"
+
+.deploy_template:
+  tags:
+    - robi-builder-3
+  script:
+    - git clone -b $CI_COMMIT_BRANCH https://$HELM_GIT_ACCESS_TOKEN@$HELM_REPO_GIT_URL $CI_PROJECT_NAME-helm-chart
+    - cd $CI_PROJECT_NAME-helm-chart
+    - sed -i "s/backstage:.*/backstage:\ $TAG/g" values-$CI_COMMIT_BRANCH.yaml
+    - git config --local user.email $GITLAB_USER_EMAIL
+    - git config --local user.name $GITLAB_USER_LOGIN
+    - git commit -am "Update image of $CI_PROJECT_NAME with $TAG. Commit Message:- $CI_COMMIT_MESSAGE"
+    - git push origin $CI_COMMIT_BRANCH
+  after_script:
+    - rm -rf $CI_PROJECT_NAME-helm-chart
+
+build-app:
+  <<: *build_definition
+
+scan-sonar:
+  <<: *scan_definition
+
+update-helm-chart:
+  extends: .deploy_template
+  stage: deploy
+  when: manual
