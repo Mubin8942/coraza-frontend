@@ -1,3 +1,50 @@
+/* Console theme tokens (shared with the sign-in page) */
+:root {
+  --c-paper: #ffffff;
+  --c-ink: #17121a;
+  --c-ink-2: #4e4552;
+  --c-ink-3: #8a8089;
+  --c-rule: rgb(23 18 26 / 12%);
+  --c-crimson: #c30d42;
+  --c-red: #e20511;
+  --c-sun: #fbb833;
+  --c-plum-deep: #4a0e42;
+  --c-font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --c-font-display: 'Inter Variable', Inter, system-ui, sans-serif;
+  --c-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* shell: white surfaces separated by hairlines */
+.mantine-AppShell-header {
+  border-bottom: 1px solid var(--c-rule);
+  background: var(--c-paper);
+}
+
+.mantine-AppShell-navbar {
+  border-right: 1px solid var(--c-rule);
+  background: var(--c-paper);
+  padding: 12px 10px;
+  gap: 2px;
+}
+
+.mantine-AppShell-main {
+  background: var(--c-paper);
+}
+
+/* wide tables scroll inside their own box instead of widening the page
+   (on phones that pushed the header controls off-screen) */
+.ant-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .monaco-editor,
 .monaco-editor .overflow-guard {
   border-radius: var(--mantine-radius-sm);
@@ -20,7 +67,7 @@
   height: 100%;
 
   &:focus-within {
-    border-color: var(--mantine-color-blue-6);
+    border-color: var(--mantine-color-crimson-6);
   }
 }
 

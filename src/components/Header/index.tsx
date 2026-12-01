@@ -26,11 +26,13 @@ import {
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import apisixLogo from '@/assets/apisix-logo.svg';
+import robiLogo from '@/assets/robi-logo.svg';
 import IconDocs from '~icons/tabler/book';
 
+import classes from './Header.module.css';
 import { LanguageMenu } from './LanguageMenu';
 import { SettingModalBtn } from './SettingModalBtn';
+import { UserMenu } from './UserMenu';
 
 const DOCS_URL = 'https://apisix.apache.org/docs/';
 
@@ -39,7 +41,8 @@ const docsAnchorProps = {
   href: DOCS_URL,
   target: '_blank',
   rel: 'noopener noreferrer',
-  variant: 'light',
+  variant: 'subtle',
+  color: 'dark',
 } as const;
 
 /**
@@ -75,7 +78,7 @@ const DocsBtn = () => {
 const Logo = () => {
   const { t } = useTranslation();
   return (
-    <Image src={apisixLogo} alt={t('apisix.logo')} w={24} h={24} fit="fill" />
+    <Image src={robiLogo} alt={t('auth.robiLogo')} w={37} h={30} fit="contain" />
   );
 };
 
@@ -105,12 +108,16 @@ export const Header: FC<HeaderProps> = (props) => {
               identifies the app, so drop the wordmark rather than the
               control labels — showing the active language is the point of
               the language button. */}
-          <Text visibleFrom="sm">{t('apisix.dashboard')}</Text>
+          <span className={classes.divider} aria-hidden />
+          <Text visibleFrom="sm" className={classes.product}>
+            {t('auth.console')}
+          </Text>
         </Group>
         <Group h="100%" gap="sm" wrap="nowrap">
           <DocsBtn />
           <SettingModalBtn />
           <LanguageMenu />
+          <UserMenu />
         </Group>
       </Group>
     </AppShell.Header>

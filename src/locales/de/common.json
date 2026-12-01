@@ -423,5 +423,76 @@
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
     "toggleNavigation": "Toggle navigation"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · API-Sicherheit",
+    "headline1": "Jede Anfrage,",
+    "headline2": "geprüft.",
+    "brandLede": "Routen, Upstreams und Coraza-WAF-Richtlinien des API-Gateways an einem Ort verwalten.",
+    "console": "Coraza Gateway Console",
+    "signIn": "Anmelden",
+    "lede": "Melden Sie sich mit Ihrem Robi-Microsoft-Konto an.",
+    "ledeLocalOnly": "Melden Sie sich mit Ihrem Konto an.",
+    "continueMicrosoft": "Weiter mit Microsoft",
+    "useLocal": "Lokales Konto verwenden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "usernamePlaceholder": "ihr.benutzername",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "submit": "Anmelden",
+    "signingIn": "Anmeldung…",
+    "authorizedOnly": "Nur für berechtigte Benutzer",
+    "robiLogo": "Robi",
+    "loading": "Wird geladen…",
+    "buildLabel": "Build",
+    "errors": {
+      "invalid_credentials": "Benutzername oder Passwort ist falsch.",
+      "locked": "Zu viele Fehlversuche. Versuchen Sie es in {{minutes}} Min. erneut.",
+      "store_unavailable": "Die Anmeldung ist vorübergehend nicht verfügbar.",
+      "network": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung.",
+      "invalid_request": "Geben Sie Benutzername und Passwort ein.",
+      "azure_denied": "Die Microsoft-Anmeldung wurde abgebrochen.",
+      "azure_forbidden": "Ihr Microsoft-Konto ist für diese Konsole nicht zugelassen.",
+      "azure_state": "Der Anmeldeversuch ist abgelaufen. Bitte erneut versuchen.",
+      "azure_failed": "Die Microsoft-Anmeldung ist fehlgeschlagen.",
+      "azure_unavailable": "Die Microsoft-Anmeldung ist derzeit nicht verfügbar.",
+      "unknown": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    },
+    "change": {
+      "title": "Neues Passwort festlegen",
+      "forcedLede": "Das Standardpasswort muss geändert werden, bevor Sie fortfahren.",
+      "lede": "Neues Passwort für {{name}} wählen.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "confirm": "Neues Passwort bestätigen",
+      "submit": "Passwort ändern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "signOut": "Abmelden",
+      "rulesTitle": "Ihr neues Passwort braucht",
+      "rules": {
+        "length": "Mindestens 12 Zeichen",
+        "mix": "Drei von: Klein-, Großbuchstabe, Ziffer, Sonderzeichen",
+        "username": "Keinen Teil Ihres Benutzernamens"
+      },
+      "errors": {
+        "mismatch": "Die neuen Passwörter stimmen nicht überein.",
+        "wrong_current_password": "Das aktuelle Passwort ist falsch.",
+        "too_short": "Mindestens 12 Zeichen verwenden.",
+        "too_long": "Höchstens 128 Zeichen verwenden.",
+        "too_simple": "Drei von: Klein-, Großbuchstabe, Ziffer, Sonderzeichen verwenden.",
+        "contains_username": "Das Passwort darf den Benutzernamen nicht enthalten.",
+        "same_as_current": "Wählen Sie ein anderes als das aktuelle Passwort."
+      },
+      "done": "Passwort geändert."
+    },
+    "user": {
+      "menu": "Konto",
+      "changePassword": "Passwort ändern",
+      "signOut": "Abmelden",
+      "viaMicrosoft": "Microsoft-Konto",
+      "localAccount": "Lokales Konto"
+    }
   }
 }

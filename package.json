@@ -10,13 +10,17 @@
     "lint:fix": "pnpm lint --fix",
     "preview": "vite preview",
     "test": "vitest run src",
+    "test:server": "node --test 'server/test/*.test.mjs'",
     "refresh:gateway-schema": "node scripts/refresh-gateway-schema.mjs",
     "prepare": "husky",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "start": "node server/index.mjs"
   },
   "dependencies": {
     "@ant-design/pro-components": "^2.8.7",
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
+    "@fontsource-variable/inter": "5.2.5",
+    "@fontsource/jetbrains-mono": "5.2.5",
     "@hookform/resolvers": "5.0.1",
     "@mantine/core": "^8.3.18",
     "@mantine/hooks": "^8.3.18",

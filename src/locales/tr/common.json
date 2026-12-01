@@ -423,5 +423,76 @@
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
     "toggleNavigation": "Toggle navigation"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · API Güvenliği",
+    "headline1": "Her istek,",
+    "headline2": "denetlenir.",
+    "brandLede": "API ağ geçidinin rotalarını, upstream'lerini ve Coraza WAF politikalarını tek yerden yönetin.",
+    "console": "Coraza Gateway Console",
+    "signIn": "Oturum aç",
+    "lede": "Devam etmek için Robi Microsoft hesabınızı kullanın.",
+    "ledeLocalOnly": "Devam etmek için hesabınızla oturum açın.",
+    "continueMicrosoft": "Microsoft ile devam et",
+    "useLocal": "Yerel hesap kullan",
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "usernamePlaceholder": "kullanici.adiniz",
+    "showPassword": "Parolayı göster",
+    "hidePassword": "Parolayı gizle",
+    "submit": "Oturum aç",
+    "signingIn": "Oturum açılıyor…",
+    "authorizedOnly": "Yalnızca yetkili kullanıcılar",
+    "robiLogo": "Robi",
+    "loading": "Yükleniyor…",
+    "buildLabel": "Sürüm",
+    "errors": {
+      "invalid_credentials": "Kullanıcı adı veya parola yanlış.",
+      "locked": "Çok fazla başarısız deneme. {{minutes}} dk sonra tekrar deneyin.",
+      "store_unavailable": "Oturum açma geçici olarak kullanılamıyor.",
+      "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
+      "invalid_request": "Kullanıcı adınızı ve parolanızı girin.",
+      "azure_denied": "Microsoft ile oturum açma iptal edildi.",
+      "azure_forbidden": "Microsoft hesabınızın bu konsola erişimi yok.",
+      "azure_state": "Oturum açma denemesinin süresi doldu. Tekrar deneyin.",
+      "azure_failed": "Microsoft ile oturum açma başarısız oldu.",
+      "azure_unavailable": "Microsoft ile oturum açma şu anda kullanılamıyor.",
+      "unknown": "Bir şeyler ters gitti. Tekrar deneyin."
+    },
+    "change": {
+      "title": "Yeni parola belirleyin",
+      "forcedLede": "Devam etmeden önce varsayılan parola değiştirilmelidir.",
+      "lede": "{{name}} için yeni bir parola seçin.",
+      "current": "Mevcut parola",
+      "new": "Yeni parola",
+      "confirm": "Yeni parolayı onaylayın",
+      "submit": "Parolayı güncelle",
+      "saving": "Kaydediliyor…",
+      "cancel": "İptal",
+      "signOut": "Oturumu kapat",
+      "rulesTitle": "Yeni parolanızda olması gerekenler",
+      "rules": {
+        "length": "En az 12 karakter",
+        "mix": "Şunlardan üçü: küçük harf, büyük harf, rakam, sembol",
+        "username": "Kullanıcı adınızın hiçbir parçası"
+      },
+      "errors": {
+        "mismatch": "Yeni parolalar eşleşmiyor.",
+        "wrong_current_password": "Mevcut parola yanlış.",
+        "too_short": "En az 12 karakter kullanın.",
+        "too_long": "En fazla 128 karakter kullanın.",
+        "too_simple": "Şunlardan en az üçünü kullanın: küçük harf, büyük harf, rakam, sembol.",
+        "contains_username": "Parola kullanıcı adınızı içermemeli.",
+        "same_as_current": "Mevcut paroladan farklı bir parola seçin."
+      },
+      "done": "Parola güncellendi."
+    },
+    "user": {
+      "menu": "Hesap",
+      "changePassword": "Parolayı değiştir",
+      "signOut": "Oturumu kapat",
+      "viaMicrosoft": "Microsoft hesabı",
+      "localAccount": "Yerel hesap"
+    }
   }
 }

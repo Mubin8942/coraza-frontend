@@ -14,11 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import './styles/global.css';
 
-import { createTheme, MantineProvider } from '@mantine/core';
+import { MantineProvider } from '@mantine/core';
 import { ModalsProvider } from '@mantine/modals';
 import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -27,8 +31,11 @@ import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
 import { queryClient, router } from './config/global';
+import { initAuth } from './config/initAuth';
+import { theme } from './config/theme';
 
-const theme = createTheme({});
+// Find out how this console signs in before routes start loading data
+void initAuth();
 
 // Render the app
 const rootElement = document.getElementById('root')!;

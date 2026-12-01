@@ -16,7 +16,16 @@ ARG GIT_SHA=unknown
 ENV VITE_GIT_SHA=$GIT_SHA
 RUN pnpm run build && test -f dist/index.html
 
-# ---- Stage 2: serve with nginx (non-root, port 8080) ----
-FROM nginxinc/nginx-unprivileged:1.27-alpine
-COPY --from=build /src/dist/ /usr/share/nginx/html/ui/
+# ---- Stage 2: console server (sign-in + Admin API gateway + static UI) ----
+# Plain Node.js, no npm dependencies at runtime. Runs as the unprivileged
+# "node" user on port 8080, like the nginx image it replaces; the code
+# stays owned by root, so the process cannot modify it.
+FROM node:22-alpine
+ENV NODE_ENV=production PORT=8080
+WORKDIR /app
+COPY server/*.mjs ./server/
+COPY --from=build /src/dist/ ./dist/
+USER node
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/ui/auth/health || exit 1
+CMD ["node", "server/index.mjs"]

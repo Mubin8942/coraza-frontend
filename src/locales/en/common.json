@@ -423,5 +423,76 @@
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
     "toggleNavigation": "Toggle navigation"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · API Security",
+    "headline1": "Every request,",
+    "headline2": "inspected.",
+    "brandLede": "Manage routes, upstreams and Coraza WAF policies for the API gateway — in one place.",
+    "console": "Coraza Gateway Console",
+    "signIn": "Sign in",
+    "lede": "Use your Robi Microsoft account to continue.",
+    "ledeLocalOnly": "Sign in with your account to continue.",
+    "continueMicrosoft": "Continue with Microsoft",
+    "useLocal": "Use a local account",
+    "username": "Username",
+    "password": "Password",
+    "usernamePlaceholder": "your.username",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "signingIn": "Signing in…",
+    "authorizedOnly": "Authorized users only",
+    "robiLogo": "Robi",
+    "loading": "Loading…",
+    "buildLabel": "Build",
+    "errors": {
+      "invalid_credentials": "Wrong username or password.",
+      "locked": "Too many failed attempts. Try again in {{minutes}} min.",
+      "store_unavailable": "Sign-in is temporarily unavailable. Try again shortly.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "invalid_request": "Enter your username and password.",
+      "azure_denied": "Microsoft sign-in was cancelled.",
+      "azure_forbidden": "Your Microsoft account is not allowed to use this console.",
+      "azure_state": "Your sign-in attempt expired. Please try again.",
+      "azure_failed": "Microsoft sign-in failed. Please try again.",
+      "azure_unavailable": "Microsoft sign-in is unavailable right now.",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "change": {
+      "title": "Set a new password",
+      "forcedLede": "The default password must be changed before you continue.",
+      "lede": "Choose a new password for {{name}}.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "submit": "Update password",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "signOut": "Sign out",
+      "rulesTitle": "Your new password needs",
+      "rules": {
+        "length": "At least 12 characters",
+        "mix": "Three of: lowercase, uppercase, number, symbol",
+        "username": "No part of your username"
+      },
+      "errors": {
+        "mismatch": "The new passwords do not match.",
+        "wrong_current_password": "The current password is wrong.",
+        "too_short": "Use at least 12 characters.",
+        "too_long": "Use at most 128 characters.",
+        "too_simple": "Use at least three of: lowercase, uppercase, number, symbol.",
+        "contains_username": "The password must not contain your username.",
+        "same_as_current": "Choose a password different from the current one."
+      },
+      "done": "Password updated."
+    },
+    "user": {
+      "menu": "Account",
+      "changePassword": "Change password",
+      "signOut": "Sign out",
+      "viaMicrosoft": "Microsoft account",
+      "localAccount": "Local account"
+    }
   }
 }

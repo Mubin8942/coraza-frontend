@@ -1,0 +1,39 @@
+.link {
+  position: relative;
+  height: 38px;
+  border-radius: 6px;
+  color: var(--c-ink-2);
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+}
+.link:hover {
+  background: #faf6f8;
+  color: var(--c-ink);
+}
+.link[data-active],
+.link[data-active]:hover {
+  background: rgb(195 13 66 / 6%);
+  color: var(--c-ink);
+}
+.link[data-active] .label {
+  font-weight: 600;
+}
+.link[data-active]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--c-crimson);
+}
+.section {
+  color: var(--c-ink-3);
+}
+.link[data-active] .section {
+  color: var(--c-crimson);
+}
+.label {
+  font-size: 14px;
+}
