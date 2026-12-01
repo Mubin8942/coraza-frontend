@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
@@ -22,12 +23,26 @@ import react from '@vitejs/plugin-react-swc';
 import postcssPresetMantine from 'postcss-preset-mantine';
 import postcssSimpleVars from 'postcss-simple-vars';
 import UnpluginIcons from 'unplugin-icons/vite';
-import UnpluginInfo from 'unplugin-info/vite';
 import { defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
 import { API_PREFIX, BASE_PATH } from './src/config/constant';
 import i18nProgress from './vite-plugin-i18n-progress';
+
+// Commit SHA shown in the Settings modal. Docker/CI builds pass it in via
+// VITE_GIT_SHA (the build image has no git binary and no .git dir); local
+// builds fall back to asking git, and never fail if git is unavailable.
+if (!process.env.VITE_GIT_SHA) {
+  try {
+    process.env.VITE_GIT_SHA = execSync('git rev-parse HEAD', {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString()
+      .trim();
+  } catch {
+    process.env.VITE_GIT_SHA = 'unknown';
+  }
+}
 
 const inDevContainer = process.env.REMOTE_CONTAINERS === 'true';
 
@@ -91,7 +106,6 @@ export default defineConfig({
       compiler: 'jsx',
       jsx: 'react',
     }),
-    UnpluginInfo(),
     TanStackRouterVite({
       target: 'react',
       autoCodeSplitting: true,
