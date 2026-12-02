@@ -1,5 +1,6 @@
 .page {
-  max-width: 1320px;
+  /* use the full content width, like the other pages */
+  width: 100%;
   padding-bottom: 32px;
 }
 .top {
