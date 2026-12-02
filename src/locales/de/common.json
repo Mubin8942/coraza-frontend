@@ -373,7 +373,9 @@
     "ssls": "SSLs",
     "streamRoutes": "Stream Routen",
     "upstreams": "Upstreams",
-    "dashboard": "Übersicht"
+    "dashboard": "Übersicht",
+    "pluginManagement": "Plugin Management",
+    "customPlugins": "Custom Plugins"
   },
   "ssls": {
     "singular": "SSL"
@@ -537,5 +539,80 @@
   },
   "dashboard": {
     "singular": "Übersicht"
+  },
+  "pluginManagement": {
+    "singular": "Plugin Management",
+    "title": "Plugin Management",
+    "lede": "Reusable plugin bundles, global plugin settings and your own Lua — in one place.",
+    "tabs": {
+      "configs": "Plugin Configs",
+      "metadata": "Plugin Metadata",
+      "custom": "Custom Plugins"
+    },
+    "hints": {
+      "configs": "Bundles of plugin settings. Attach one to many routes; change it once and every route follows.",
+      "metadata": "Global settings per plugin, shared by every route that uses it — for example a logger's log format.",
+      "custom": "Your own Lua, live in seconds — no image build, no restart. Each custom plugin is stored as a plugin config; attach it to a route like any other."
+    }
+  },
+  "customPlugins": {
+    "singular": "Custom Plugin",
+    "add": "Add Custom Plugin",
+    "edit": "Edit Custom Plugin",
+    "table": {
+      "name": "Name",
+      "runsAt": "Runs at",
+      "usedBy": "Used by",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "usedBy_one": "{{count}} route",
+    "usedBy_other": "{{count}} routes",
+    "notUsed": "not attached",
+    "live": "Live",
+    "editBtn": "Edit",
+    "empty": "No custom plugins yet. Add one to run your own Lua on the gateway.",
+    "note": "Custom plugins run with the gateway's full rights. Only paste code you have reviewed.",
+    "form": {
+      "plugin": "Plugin",
+      "name": "Name",
+      "namePlaceholder": "block-scanners",
+      "nameHint": "Letters, digits, dot, dash and underscore. Also the plugin config ID used to attach it.",
+      "desc": "Description",
+      "descPlaceholder": "What this plugin does",
+      "runsAt": "Runs at",
+      "code": "Lua code",
+      "save": "Save & go live",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "howTitle": "How it works",
+      "how": "Your code is saved to the gateway's etcd and every APISIX node picks it up within seconds.",
+      "how1": "Write return function(conf, ctx) … end",
+      "how2": "Return a status (and body) to stop the request",
+      "how3": "Use apisix.core for headers, logging and JSON",
+      "how4": "Attach it to routes on the route page, under Plugin Config (ID = the name above)",
+      "warnTitle": "Full gateway rights.",
+      "warnBody": "This code can read and change any request. Only paste code you have reviewed."
+    },
+    "errors": {
+      "name": "Use 1–64 letters, digits, dot, dash or underscore for the name.",
+      "empty": "Paste the Lua code.",
+      "noFunction": "The code must return a function: return function(conf, ctx) … end",
+      "exists": "A plugin config with this name already exists. Choose another name.",
+      "save": "The gateway rejected the code:",
+      "notFound": "This custom plugin does not exist."
+    },
+    "saved": "Custom plugin saved. It is live within a few seconds."
+  },
+  "pageHeader": {
+    "new": "New",
+    "detail": "Detail",
+    "sections": {
+      "traffic": "Traffic",
+      "access": "Access",
+      "security": "Security",
+      "plugins": "Plugins"
+    }
   }
 }

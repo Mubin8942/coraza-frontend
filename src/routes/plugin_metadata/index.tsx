@@ -14,18 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createFileRoute } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
 
-import PageHeader from '@/components/page/PageHeader';
+import { createFileRoute } from '@tanstack/react-router';
+
 import { PluginMetadata } from '@/components/page-slice/plugin_metadata/PluginMetadata';
+import { PluginManagementHeader } from '@/components/plugins/PluginManagementHeader';
 
 function RouteComponent() {
-  const { t } = useTranslation();
-
   return (
     <>
-      <PageHeader title={t('sources.pluginMetadata')} />
+      <PluginManagementHeader active="metadata" />
       <PluginMetadata />
     </>
   );

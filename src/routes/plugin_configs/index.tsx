@@ -24,8 +24,8 @@ import { getPluginConfigListQueryOptions, usePluginConfigList } from '@/apis/hoo
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
+import { PluginManagementHeader } from '@/components/plugins/PluginManagementHeader';
 import { AntdConfigProvider } from '@/config/antdConfigProvider';
 import { API_PLUGIN_CONFIGS } from '@/config/constant';
 import { queryClient } from '@/config/global';
@@ -132,10 +132,9 @@ function PluginConfigsList() {
 }
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
     <>
-      <PageHeader title={t('sources.pluginConfigs')} />
+      <PluginManagementHeader active="configs" />
       <PluginConfigsList />
     </>
   );
