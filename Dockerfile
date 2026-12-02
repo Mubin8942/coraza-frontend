@@ -23,8 +23,10 @@ RUN pnpm run build && test -f dist/index.html
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
-COPY server/*.mjs ./server/
-COPY --from=build /src/dist/ ./dist/
+# Explicit modes: the CI checkout can be owner-only (0600, root), which uid
+# 1000 cannot read. 0555 = readable by all, writable by no one.
+COPY --chmod=0555 server/*.mjs ./server/
+COPY --from=build --chmod=0555 /src/dist/ ./dist/
 # numeric uid of the image's "node" user, so Kubernetes runAsNonRoot can verify it
 USER 1000:1000
 EXPOSE 8080
