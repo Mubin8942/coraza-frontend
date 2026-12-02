@@ -58,8 +58,13 @@ if (!sessionSecret) {
 const localLogin = flag(env.LOCAL_LOGIN, true);
 const azureVars = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_REDIRECT_URI'];
 const azureSet = azureVars.filter((k) => env[k]);
-if (azureSet.length && azureSet.length < azureVars.length) die(`Microsoft sign-in needs all of ${azureVars.join(', ')}`);
-const azure = azureSet.length
+const azureComplete = azureSet.length === azureVars.length;
+if (azureSet.length && !azureComplete) {
+  // a half-filled config should not take the whole console down: keep
+  // local sign-in running and say exactly what is missing
+  log({ event: 'warning', msg: `Microsoft sign-in disabled: missing ${azureVars.filter((k) => !env[k]).join(', ')}` });
+}
+const azure = azureComplete
   ? new AzureOidc({
       tenantId: env.AZURE_TENANT_ID,
       clientId: env.AZURE_CLIENT_ID,

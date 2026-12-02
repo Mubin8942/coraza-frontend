@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { AzureOidc } from '../oidc.mjs';
 import { checkPasswordPolicy, hashPassword, verifyPassword } from '../password.mjs';
 import { FailureLimiter } from '../ratelimit.mjs';
 import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from '../session.mjs';
@@ -163,5 +164,20 @@ describe('failure limiter', () => {
     l.fail('k');
     assert.equal(l.lockedFor('k'), 0);
     for (let i = 0; i < 100; i++) l.fail(`x${i}`);
+  });
+});
+
+describe('Microsoft Entra ID settings', () => {
+  it('uses the Microsoft endpoint when no authority is configured', async () => {
+    const urls = [];
+    const fetchImpl = async (url) => {
+      urls.push(url);
+      return new Response(JSON.stringify({ issuer: 'x', authorization_endpoint: 'https://login.microsoftonline.com/t/oauth2/v2.0/authorize', token_endpoint: 'x', jwks_uri: 'x' }), { headers: { 'content-type': 'application/json' } });
+    };
+    // index.mjs passes `authority: undefined` and `allowedGroups: []` when unset
+    const az = new AzureOidc({ tenantId: 'tenant-1', clientId: 'c', clientSecret: 's', redirectUri: 'https://x/ui/auth/callback', authority: undefined, allowedGroups: undefined }, { fetchImpl });
+    const loc = await az.authorizationUrl({ state: 's', nonce: 'n', verifier: 'v'.repeat(43) });
+    assert.equal(urls[0], 'https://login.microsoftonline.com/tenant-1/v2.0/.well-known/openid-configuration');
+    assert.ok(loc.startsWith('https://login.microsoftonline.com/t/oauth2/v2.0/authorize?'));
   });
 });

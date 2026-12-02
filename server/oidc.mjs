@@ -54,10 +54,11 @@ export class AzureOidc {
    * cfg: { tenantId, clientId, clientSecret, redirectUri, authority?, allowedGroups?: string[] }
    */
   constructor(cfg, { fetchImpl = fetch, now = () => Date.now() } = {}) {
+    // undefined/empty settings must not override the defaults
     this.#cfg = {
-      authority: `https://login.microsoftonline.com/${cfg.tenantId}/v2.0`,
-      allowedGroups: [],
       ...cfg,
+      authority: cfg.authority || `https://login.microsoftonline.com/${cfg.tenantId}/v2.0`,
+      allowedGroups: cfg.allowedGroups || [],
     };
     this.#fetch = fetchImpl;
     this.#now = now;
