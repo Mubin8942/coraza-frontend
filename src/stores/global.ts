@@ -17,6 +17,8 @@
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 
+import type { AuthConfig, SessionUser } from '@/config/auth';
+
 // Admin key with persistent storage
 export const adminKeyAtom = atomWithStorage<string>(
   'settings:adminKey',
@@ -29,3 +31,18 @@ export const adminKeyAtom = atomWithStorage<string>(
 
 // Settings modal visibility state
 export const isSettingsOpenAtom = atom<boolean>(false);
+
+// Sign-in state. 'legacy': no console server, the admin key is used
+// directly (original behaviour). 'anonymous'/'authenticated': the console
+// server holds the admin key and the browser has a session cookie.
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'legacy' }
+  | { status: 'anonymous'; config: AuthConfig }
+  | { status: 'authenticated'; config: AuthConfig; user: SessionUser };
+
+export const authAtom = atom<AuthState>({ status: 'loading' });
+
+export const isSessionModeAtom = atom(
+  (get) => get(authAtom).status !== 'legacy'
+);

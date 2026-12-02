@@ -51,7 +51,7 @@ export const PluginCard = (props: PluginCardProps) => {
           <Button
             size="compact-xs"
             variant="light"
-            color="blue"
+            color="crimson"
             onClick={() => onAdd?.(name)}
           >
             {t('form.btn.add')}
@@ -71,7 +71,7 @@ export const PluginCard = (props: PluginCardProps) => {
             <Button
               size="compact-xs"
               variant="light"
-              color="blue"
+              color="crimson"
               onClick={() => onEdit?.(name)}
             >
               {t('form.btn.edit')}

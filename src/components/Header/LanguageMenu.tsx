@@ -14,20 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Anchor, Button, Menu } from '@mantine/core';
+import { Anchor, Button, Menu, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import i18nProgress from 'virtual:i18n-progress';
 
 import type { Resources } from '@/config/i18n';
+import { LangMap } from '@/config/languages';
 import IconLanguage from '~icons/tabler/language';
 
-const LangMap: Record<keyof Resources, string> = {
-  en: 'English',
-  de: 'Deutsch',
-  zh: '中文',
-  es: 'Español',
-  tr: 'Türkçe',
-};
 
 const TranslationProgress = ({ lang }: { lang: string }) => {
   const percent = i18nProgress[lang as keyof typeof i18nProgress]?.percent;
@@ -60,12 +54,16 @@ export const LanguageMenu = () => {
             the control's purpose and contains the visible text, so it
             satisfies WCAG 2.5.3 (Label in Name). */}
         <Button
-          variant="light"
+          variant="subtle"
+          color="dark"
           size="compact-sm"
           leftSection={<IconLanguage aria-hidden focusable="false" />}
           aria-label={`${t('a11y.selectLanguage')}: ${currentLabel}`}
         >
-          {currentLabel}
+          {/* icon only on phones, so the account menu still fits */}
+          <Text span visibleFrom="sm" inherit>
+            {currentLabel}
+          </Text>
         </Button>
       </Menu.Target>
       <Menu.Dropdown>

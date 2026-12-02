@@ -1,0 +1,362 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+// The console server: dashboard files, sign-in (local accounts and
+// Microsoft Entra ID) and the Admin API gateway. The browser never sees
+// the APISIX admin key: a signed-in session is turned into the key here.
+import { checkPasswordPolicy, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword } from './password.mjs';
+import { proxyAdmin } from './proxy.mjs';
+import { FailureLimiter } from './ratelimit.mjs';
+import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from './session.mjs';
+import { serveStatic } from './static.mjs';
+import { isValidUsername, StoreUnavailableError } from './store.mjs';
+import { OidcError, randomToken } from './oidc.mjs';
+
+const ADMIN_PREFIX = '/apisix/admin';
+const SESSION_COOKIE = 'console_session';
+const OIDC_COOKIE = 'console_oidc';
+const CSRF_HEADER = 'x-console-request';
+const MAX_JSON = 8 * 1024;
+const USER_CACHE_MS = 5000;
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
+
+/**
+ * cfg: {
+ *   basePath, adminUrl, adminKey, allowApiKeyPassthrough, sessionSecret,
+ *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger
+ * }
+ * deps: { store, files, azure (AzureOidc|null), now }
+ */
+export const createApp = (cfg, deps) => {
+  const base = cfg.basePath;
+  const authBase = `${base}/auth`;
+  const now = deps.now || (() => Date.now());
+  const nowSec = () => Math.floor(now() / 1000);
+  const sessionKey = deriveKey(cfg.sessionSecret, 'session');
+  const oidcKey = deriveKey(cfg.sessionSecret, 'oidc-state');
+  const log = cfg.logger || ((e) => process.stdout.write(`${JSON.stringify({ t: new Date().toISOString(), ...e })}\n`));
+  const userLimiter = new FailureLimiter({ max: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
+  const ipLimiter = new FailureLimiter({ max: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
+  const userCache = new Map();
+
+  // ---------- helpers ----------
+  const securityHeaders = (res) => {
+    res.setHeader('content-security-policy', CSP);
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('x-frame-options', 'DENY');
+    res.setHeader('referrer-policy', 'same-origin');
+    res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    res.setHeader('cross-origin-opener-policy', 'same-origin');
+    if (cfg.cookieSecure) res.setHeader('strict-transport-security', 'max-age=31536000');
+  };
+  const json = (res, status, obj, extra = {}) => {
+    const b = JSON.stringify(obj);
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra });
+    res.end(b);
+  };
+  const redirect = (res, location, cookies = []) => {
+    const h = { location, 'cache-control': 'no-store' };
+    if (cookies.length) h['set-cookie'] = cookies;
+    res.writeHead(302, h).end();
+  };
+  const clientIp = (req) => {
+    if (cfg.trustProxy) {
+      // the reverse proxy appends the peer it saw; the last hop is trustworthy
+      const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+      if (xff.length) return xff[xff.length - 1];
+    }
+    return req.socket.remoteAddress || 'unknown';
+  };
+  const readJson = (req) =>
+    new Promise((resolve) => {
+      const type = String(req.headers['content-type'] || '');
+      if (!type.startsWith('application/json')) return resolve(null);
+      let size = 0;
+      const chunks = [];
+      req.on('data', (c) => {
+        size += c.length;
+        if (size > MAX_JSON) {
+          // stop buffering, let the rest drain, and answer normally
+          req.removeAllListeners('data');
+          req.resume();
+          return resolve(null);
+        }
+        chunks.push(c);
+      });
+      req.on('end', () => {
+        try {
+          const v = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          resolve(v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+        } catch {
+          resolve(null);
+        }
+      });
+      req.on('error', () => resolve(null));
+    });
+
+  // Same-origin check for anything that changes state. A cross-site page
+  // cannot add a custom header without a CORS preflight, which we never
+  // grant, and browsers report the real origin.
+  const sameOrigin = (req) => {
+    if (req.headers[CSRF_HEADER] !== '1') return false;
+    const site = req.headers['sec-fetch-site'];
+    if (site && site !== 'same-origin' && site !== 'none') return false;
+    const origin = req.headers.origin;
+    if (origin) {
+      let host;
+      try {
+        host = new URL(origin).host;
+      } catch {
+        return false;
+      }
+      const fwdHost = cfg.trustProxy ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim() : '';
+      if (host !== req.headers.host && host !== fwdHost) return false;
+    }
+    return true;
+  };
+
+  const getUser = async (username, { fresh = false } = {}) => {
+    const c = userCache.get(username);
+    if (!fresh && c && now() - c.at < USER_CACHE_MS) return c.rec;
+    const rec = await deps.store.getUser(username);
+    userCache.set(username, { rec, at: now() });
+    if (userCache.size > 1000) userCache.delete(userCache.keys().next().value);
+    return rec;
+  };
+
+  const sessionCookie = (claims) => {
+    const exp = nowSec() + cfg.sessionTtlSec;
+    const token = signToken({ ...claims, iat: nowSec(), exp }, sessionKey);
+    return serializeCookie(SESSION_COOKIE, token, { maxAge: cfg.sessionTtlSec, secure: cfg.cookieSecure, sameSite: 'Lax' });
+  };
+  const clearCookie = (name, path = '/') => serializeCookie(name, '', { maxAge: 0, path, secure: cfg.cookieSecure });
+
+  /** Returns { name, source, mustChangePassword } or null. */
+  const getSession = async (req) => {
+    const token = parseCookies(req.headers.cookie)[SESSION_COOKIE];
+    if (!token) return null;
+    const p = verifyToken(token, sessionKey, nowSec());
+    if (!p || typeof p.sub !== 'string') return null;
+    if (p.src === 'azure') {
+      if (!deps.azure) return null;
+      return { name: p.sub, source: 'azure', mustChangePassword: false };
+    }
+    if (p.src !== 'local' || !cfg.localLogin) return null;
+    const rec = await getUser(p.sub);
+    // password changed (or account removed) since this session was issued
+    if (!rec || rec.version !== p.ver) return null;
+    return { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange };
+  };
+
+  const publicUser = (s) => ({ name: s.name, source: s.source, mustChangePassword: s.mustChangePassword });
+
+  // ---------- auth endpoints ----------
+  const handleAuth = async (req, res, sub, url) => {
+    if (sub === '/health') return json(res, 200, { status: 'ok' });
+
+    if (sub === '/config' && req.method === 'GET') {
+      return json(res, 200, { mode: 'session', local: cfg.localLogin, azure: !!deps.azure });
+    }
+
+    if (sub === '/me' && req.method === 'GET') {
+      const s = await getSession(req);
+      return s ? json(res, 200, { user: publicUser(s) }) : json(res, 401, { error: 'unauthenticated' });
+    }
+
+    if (sub === '/login' && req.method === 'POST') {
+      if (!cfg.localLogin) return json(res, 404, { error: 'disabled' });
+      if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+      const ip = clientIp(req);
+      const body = await readJson(req);
+      const username = typeof body?.username === 'string' ? body.username.trim() : '';
+      const password = body?.password;
+      if (!body || !isValidUsername(username) || typeof password !== 'string' || !password || password.length > MAX_PASSWORD_LENGTH) {
+        return json(res, 400, { error: 'invalid_request' });
+      }
+      const userKey = `u:${username.toLowerCase()}`;
+      const ipKey = `ip:${ip}`;
+      const locked = Math.max(userLimiter.lockedFor(userKey), ipLimiter.lockedFor(ipKey));
+      if (locked) {
+        log({ event: 'login_locked', user: username, ip });
+        return json(res, 429, { error: 'locked', retryAfter: Math.ceil(locked / 1000) }, { 'retry-after': String(Math.ceil(locked / 1000)) });
+      }
+      const rec = await getUser(username, { fresh: true });
+      const ok = await verifyPassword(password, rec?.hash);
+      if (!ok) {
+        userLimiter.fail(userKey);
+        ipLimiter.fail(ipKey);
+        log({ event: 'login_failed', user: username, ip });
+        return json(res, 401, { error: 'invalid_credentials' });
+      }
+      userLimiter.reset(userKey);
+      log({ event: 'login', source: 'local', user: rec.username, ip });
+      const s = { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange };
+      return json(res, 200, { user: s }, { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: rec.version }) });
+    }
+
+    if (sub === '/change-password' && req.method === 'POST') {
+      if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+      const s = await getSession(req);
+      if (!s) return json(res, 401, { error: 'unauthenticated' });
+      if (s.source !== 'local') return json(res, 400, { error: 'not_local' });
+      const body = await readJson(req);
+      const current = body?.currentPassword;
+      const next = body?.newPassword;
+      if (typeof current !== 'string' || typeof next !== 'string') return json(res, 400, { error: 'invalid_request' });
+      const ip = clientIp(req);
+      const userKey = `u:${s.name.toLowerCase()}`;
+      const locked = userLimiter.lockedFor(userKey);
+      if (locked) return json(res, 429, { error: 'locked', retryAfter: Math.ceil(locked / 1000) });
+      const rec = await getUser(s.name, { fresh: true });
+      if (!rec || !(await verifyPassword(current, rec.hash))) {
+        userLimiter.fail(userKey);
+        log({ event: 'password_change_failed', user: s.name, ip });
+        return json(res, 400, { error: 'wrong_current_password' });
+      }
+      const policy = checkPasswordPolicy(next, { username: rec.username, current });
+      if (policy) return json(res, 400, { error: policy });
+      if (await verifyPassword(next, rec.hash)) return json(res, 400, { error: 'same_as_current' });
+      const updated = { ...rec, hash: await hashPassword(next), mustChange: false, version: rec.version + 1, updatedAt: new Date(now()).toISOString() };
+      await deps.store.putUser(updated);
+      userCache.delete(rec.username);
+      userLimiter.reset(userKey);
+      log({ event: 'password_changed', user: rec.username, ip });
+      return json(
+        res,
+        200,
+        { user: { name: rec.username, source: 'local', mustChangePassword: false } },
+        { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: updated.version }) }
+      );
+    }
+
+    if (sub === '/logout' && req.method === 'POST') {
+      if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+      const s = await getSession(req).catch(() => null);
+      if (s) log({ event: 'logout', user: s.name, ip: clientIp(req) });
+      res.writeHead(204, { 'set-cookie': clearCookie(SESSION_COOKIE), 'cache-control': 'no-store' }).end();
+      return;
+    }
+
+    if (sub === '/azure/login' && req.method === 'GET') {
+      if (!deps.azure) return json(res, 404, { error: 'disabled' });
+      const st = { state: randomToken(), nonce: randomToken(), verifier: randomToken(48), exp: nowSec() + 600 };
+      let location;
+      try {
+        location = await deps.azure.authorizationUrl(st);
+      } catch (e) {
+        log({ event: 'azure_error', stage: 'authorize', error: e.message });
+        return redirect(res, `${base}/login?error=azure_unavailable`);
+      }
+      const cookie = serializeCookie(OIDC_COOKIE, signToken(st, oidcKey), {
+        maxAge: 600, path: `${authBase}/`, secure: cfg.cookieSecure, sameSite: 'Lax',
+      });
+      return redirect(res, location, [cookie]);
+    }
+
+    if (sub === '/callback' && req.method === 'GET') {
+      if (!deps.azure) return json(res, 404, { error: 'disabled' });
+      const clear = clearCookie(OIDC_COOKIE, `${authBase}/`);
+      const fail = (code, detail) => {
+        log({ event: 'azure_login_failed', code, detail, ip: clientIp(req) });
+        return redirect(res, `${base}/login?error=${code}`, [clear]);
+      };
+      const st = verifyToken(parseCookies(req.headers.cookie)[OIDC_COOKIE], oidcKey, nowSec());
+      const q = url.searchParams;
+      if (q.get('error')) return fail('azure_denied', q.get('error'));
+      const state = q.get('state');
+      if (!st || typeof state !== 'string' || state !== st.state) return fail('azure_state', 'state mismatch');
+      try {
+        const idToken = await deps.azure.exchangeCode(q.get('code'), st.verifier);
+        const who = await deps.azure.verifyIdToken(idToken, st.nonce);
+        log({ event: 'login', source: 'azure', user: who.name, ip: clientIp(req) });
+        return redirect(res, `${base}/`, [clear, sessionCookie({ sub: who.name, src: 'azure' })]);
+      } catch (e) {
+        if (e instanceof OidcError) return fail(e.code === 'forbidden' ? 'azure_forbidden' : 'azure_failed', e.message);
+        throw e;
+      }
+    }
+
+    return json(res, 404, { error: 'not_found' });
+  };
+
+  // ---------- Admin API gateway ----------
+  const handleAdmin = async (req, res, pathname, search) => {
+    const s = await getSession(req);
+    if (s) {
+      if (s.mustChangePassword) return json(res, 403, { error_msg: 'password change required' });
+      if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error_msg: 'forbidden' });
+      return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: cfg.adminKey, clientIp: clientIp(req) });
+    }
+    const key = req.headers['x-api-key'];
+    if (cfg.allowApiKeyPassthrough && typeof key === 'string' && key) {
+      // scripts that already hold the admin key keep working; APISIX checks it
+      return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: key, clientIp: clientIp(req) });
+    }
+    return json(res, 401, { error_msg: 'sign-in required' });
+  };
+
+  // ---------- router ----------
+  return async (req, res) => {
+    securityHeaders(res);
+    let url;
+    try {
+      url = new URL(req.url, 'http://console.local');
+    } catch {
+      return json(res, 400, { error: 'bad_request' });
+    }
+    // WHATWG URL parsing already resolved dot segments (also %2e forms)
+    const p = url.pathname;
+    try {
+      if (p === '/' || p === base) return redirect(res, `${base}/`);
+      if (p === ADMIN_PREFIX || p.startsWith(`${ADMIN_PREFIX}/`)) return await handleAdmin(req, res, p, url.search);
+      if (p.startsWith(`${authBase}/`)) return await handleAuth(req, res, p.slice(authBase.length), url);
+      if (p.startsWith(`${base}/`)) {
+        let rel;
+        try {
+          rel = decodeURIComponent(p.slice(base.length + 1));
+        } catch {
+          return json(res, 400, { error: 'bad_request' });
+        }
+        if (rel.includes('\0') || rel.split('/').includes('..')) return json(res, 400, { error: 'bad_request' });
+        return serveStatic(deps.files, req, res, rel);
+      }
+      return json(res, 404, { error: 'not_found' });
+    } catch (e) {
+      if (e instanceof StoreUnavailableError) {
+        log({ event: 'store_error', error: e.message });
+        if (!res.headersSent) return json(res, 503, { error: 'store_unavailable', error_msg: 'user store unavailable' });
+        return res.destroy();
+      }
+      log({ event: 'error', error: e.stack || String(e) });
+      if (!res.headersSent) return json(res, 500, { error: 'internal' });
+      res.destroy();
+    }
+  };
+};

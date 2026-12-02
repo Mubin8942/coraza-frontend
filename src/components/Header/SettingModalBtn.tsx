@@ -28,7 +28,8 @@ export const SettingModalBtn = () => {
   return (
     <ActionIcon
       onClick={() => setIsSettingsOpen(true)}
-      variant="light"
+      variant="subtle"
+      color="dark"
       size="sm"
       aria-label={t('a11y.openSettings')}
     >

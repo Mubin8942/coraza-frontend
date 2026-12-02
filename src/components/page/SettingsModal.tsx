@@ -22,11 +22,15 @@ import {
   Text,
 } from '@mantine/core';
 import { useDebouncedCallback } from '@mantine/hooks';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { useTranslation } from 'react-i18next';
 
 import { queryClient } from '@/config/global';
-import { adminKeyAtom, isSettingsOpenAtom } from '@/stores/global';
+import {
+  adminKeyAtom,
+  isSessionModeAtom,
+  isSettingsOpenAtom,
+} from '@/stores/global';
 
 const REFRESH_DEBOUNCE_MS = 500;
 const sha = import.meta.env.VITE_GIT_SHA;
@@ -81,6 +85,8 @@ const UICommitSha = () => {
 export const SettingsModal = () => {
   const { t } = useTranslation();
   const [isSettingsOpen, setIsSettingsOpen] = useAtom(isSettingsOpenAtom);
+  // with the console server the admin key lives on the server only
+  const isSessionMode = useAtomValue(isSessionModeAtom);
 
   return (
     <Modal
@@ -89,8 +95,12 @@ export const SettingsModal = () => {
       centered
       title={t('settings.title')}
     >
-      <AdminKey />
-      <Divider my="lg" />
+      {!isSessionMode && (
+        <>
+          <AdminKey />
+          <Divider my="lg" />
+        </>
+      )}
       <UICommitSha />
     </Modal>
   );

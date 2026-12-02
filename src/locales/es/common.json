@@ -423,5 +423,76 @@
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
     "toggleNavigation": "Toggle navigation"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · Seguridad de API",
+    "headline1": "Cada solicitud,",
+    "headline2": "inspeccionada.",
+    "brandLede": "Gestione rutas, upstreams y políticas WAF de Coraza del gateway de API en un solo lugar.",
+    "console": "Coraza Gateway Console",
+    "signIn": "Iniciar sesión",
+    "lede": "Use su cuenta Microsoft de Robi para continuar.",
+    "ledeLocalOnly": "Inicie sesión con su cuenta para continuar.",
+    "continueMicrosoft": "Continuar con Microsoft",
+    "useLocal": "Usar una cuenta local",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "usernamePlaceholder": "su.usuario",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "submit": "Iniciar sesión",
+    "signingIn": "Iniciando sesión…",
+    "authorizedOnly": "Solo usuarios autorizados",
+    "robiLogo": "Robi",
+    "loading": "Cargando…",
+    "buildLabel": "Versión",
+    "errors": {
+      "invalid_credentials": "Usuario o contraseña incorrectos.",
+      "locked": "Demasiados intentos fallidos. Inténtelo de nuevo en {{minutes}} min.",
+      "store_unavailable": "El inicio de sesión no está disponible temporalmente.",
+      "network": "No se pudo contactar con el servidor. Compruebe su conexión.",
+      "invalid_request": "Introduzca su usuario y contraseña.",
+      "azure_denied": "Se canceló el inicio de sesión con Microsoft.",
+      "azure_forbidden": "Su cuenta Microsoft no tiene acceso a esta consola.",
+      "azure_state": "El intento de inicio de sesión caducó. Inténtelo de nuevo.",
+      "azure_failed": "Falló el inicio de sesión con Microsoft.",
+      "azure_unavailable": "El inicio de sesión con Microsoft no está disponible ahora.",
+      "unknown": "Algo salió mal. Inténtelo de nuevo."
+    },
+    "change": {
+      "title": "Establecer una nueva contraseña",
+      "forcedLede": "Debe cambiar la contraseña predeterminada antes de continuar.",
+      "lede": "Elija una nueva contraseña para {{name}}.",
+      "current": "Contraseña actual",
+      "new": "Nueva contraseña",
+      "confirm": "Confirmar nueva contraseña",
+      "submit": "Actualizar contraseña",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "signOut": "Cerrar sesión",
+      "rulesTitle": "Su nueva contraseña necesita",
+      "rules": {
+        "length": "Al menos 12 caracteres",
+        "mix": "Tres de: minúscula, mayúscula, número, símbolo",
+        "username": "Ninguna parte de su usuario"
+      },
+      "errors": {
+        "mismatch": "Las contraseñas nuevas no coinciden.",
+        "wrong_current_password": "La contraseña actual es incorrecta.",
+        "too_short": "Use al menos 12 caracteres.",
+        "too_long": "Use como máximo 128 caracteres.",
+        "too_simple": "Use al menos tres de: minúscula, mayúscula, número, símbolo.",
+        "contains_username": "La contraseña no debe contener su usuario.",
+        "same_as_current": "Elija una contraseña distinta de la actual."
+      },
+      "done": "Contraseña actualizada."
+    },
+    "user": {
+      "menu": "Cuenta",
+      "changePassword": "Cambiar contraseña",
+      "signOut": "Cerrar sesión",
+      "viaMicrosoft": "Cuenta Microsoft",
+      "localAccount": "Cuenta local"
+    }
   }
 }

@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 
 import { navRoutes } from '@/config/navRoutes';
 
+import classes from './Navbar.module.css';
+
 const MantineLinkComponent = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
   (props, ref) => {
     return <NavLink ref={ref} {...props} />;
@@ -48,6 +50,11 @@ export const Navbar = () => {
           {...route}
           key={route.to}
           label={t(`sources.${route.label}`)}
+          classNames={{
+            root: classes.link,
+            label: classes.label,
+            section: classes.section,
+          }}
           // decorative: the link's accessible name must stay the label alone
           leftSection={<Icon aria-hidden focusable="false" />}
         />

@@ -24,14 +24,33 @@ import {
   API_HEADER_KEY,
   API_PREFIX,
   API_TIMEOUT_MS,
+  CONSOLE_REQUEST_HEADER,
   SKIP_INTERCEPTOR_HEADER,
 } from '@/config/constant';
-import { adminKeyAtom, isSettingsOpenAtom } from '@/stores/global';
+import { adminKeyAtom, authAtom, isSettingsOpenAtom } from '@/stores/global';
 import { isNotFoundError } from '@/utils/error';
 
 export const req = axios.create({ timeout: API_TIMEOUT_MS });
 
-req.interceptors.request.use((conf) => {
+/**
+ * Resolves once the dashboard knows whether a console server is present
+ * (session mode) or not (legacy admin-key mode). Requests wait for it, so
+ * pages that prefetch on load are authenticated the right way.
+ */
+const waitForAuth = () =>
+  new Promise<void>((resolve) => {
+    const store = getDefaultStore();
+    if (store.get(authAtom).status !== 'loading') return resolve();
+    const unsub = store.sub(authAtom, () => {
+      if (store.get(authAtom).status !== 'loading') {
+        unsub();
+        resolve();
+      }
+    });
+  });
+
+req.interceptors.request.use(async (conf) => {
+  await waitForAuth();
   conf.paramsSerializer = (p) => {
     // from { filter: { service_id: 1 } }
     // to `filter=service_id%3D1`
@@ -43,8 +62,14 @@ req.interceptors.request.use((conf) => {
     });
   };
   conf.baseURL = API_PREFIX;
-  const adminKey = getDefaultStore().get(adminKeyAtom);
-  conf.headers.set(API_HEADER_KEY, adminKey);
+  const store = getDefaultStore();
+  // With the console server the session cookie authenticates the request
+  // and the server adds the admin key; the browser only sends the key in
+  // legacy mode (no console server).
+  if (store.get(authAtom).status === 'legacy') {
+    conf.headers.set(API_HEADER_KEY, store.get(adminKeyAtom));
+  }
+  conf.headers.set(CONSOLE_REQUEST_HEADER, '1');
   return conf;
 });
 
@@ -80,6 +105,26 @@ req.interceptors.response.use(
     if (err.response) {
       if (matchSkipInterceptor(err)) return Promise.reject(err);
       const res = err.response as AxiosResponse<APISIXRespErr>;
+      const store = getDefaultStore();
+      const auth = store.get(authAtom);
+      // Session expired or ended elsewhere: go back to the sign-in page
+      // (the auth gate redirects) instead of showing the raw error.
+      if (
+        res.status === HttpStatusCode.Unauthorized &&
+        (auth.status === 'authenticated' || auth.status === 'anonymous')
+      ) {
+        store.set(authAtom, { status: 'anonymous', config: auth.config });
+        return Promise.reject(err);
+      }
+      // Pages may prefetch while the forced password change is pending;
+      // the sign-in page already explains it, so no toast.
+      if (
+        res.status === HttpStatusCode.Forbidden &&
+        auth.status === 'authenticated' &&
+        auth.user.mustChangePassword
+      ) {
+        return Promise.reject(err);
+      }
       const d = res.data;
       const message = d?.error_msg || d?.message || `Error status: ${res.status}`;
       // A 404 on a read is data — "this does not exist" — which the page
@@ -101,7 +146,7 @@ req.interceptors.response.use(
       // DELETE/PUT show success toasts and fed `{}` into `onSuccess`
       // handlers and suspense queries, crashing detail/add pages.
       if (res.status === HttpStatusCode.Unauthorized) {
-        getDefaultStore().set(isSettingsOpenAtom, true);
+        store.set(isSettingsOpenAtom, true);
       }
     } else if (!axios.isCancel(err)) {
       // Network-level failure: no response at all (backend down/unreachable,

@@ -112,7 +112,7 @@ const TOC = (props: Pick<TableOfContentsProps, 'reinitializeRef'>) => {
   return (
     <TableOfContents
       variant="light"
-      color="blue"
+      color="crimson"
       size="sm"
       radius="sm"
       style={{

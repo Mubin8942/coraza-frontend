@@ -25,6 +25,8 @@ import zhCN from 'antd/locale/zh_CN';
 import type { PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { antdTheme } from './theme';
+
 // antd's own locale must follow the app language, or antd-rendered
 // surfaces (pagination, table controls) stay English after a switch
 // (#3417).
@@ -45,11 +47,7 @@ export const AntdConfigProvider = (props: PropsWithChildren) => {
       virtual
       locale={antdLocales[i18n.language] ?? enUS}
       renderEmpty={() => <div>{t('noData')}</div>}
-      theme={{
-        token: {
-          borderRadiusSM: 2,
-        },
-      }}
+      theme={antdTheme}
     >
       {children}
     </ConfigProvider>
