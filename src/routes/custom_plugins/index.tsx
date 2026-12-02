@@ -17,12 +17,18 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { RouteLinkBtn } from '@/components/Btn';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { customPluginsQueryKey, usePluginInventory } from '@/components/plugins/customPlugin';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import {
+  customPluginApi,
+  customPluginsQueryKey,
+  describeModule,
+  usageKey,
+  usePluginInventory,
+} from '@/components/plugins/customPlugin';
 import classes from '@/components/plugins/PluginManagement.module.css';
 import { PluginManagementHeader } from '@/components/plugins/PluginManagementHeader';
-import { API_PLUGIN_CONFIGS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import { timeAgo } from '@/utils/relativeTime';
 
@@ -42,6 +48,7 @@ const CustomPluginList = () => {
           <thead>
             <tr>
               <th>{t('customPlugins.table.name')}</th>
+              <th>{t('customPlugins.table.type')}</th>
               <th>{t('customPlugins.table.runsAt')}</th>
               <th>{t('customPlugins.table.usedBy')}</th>
               <th>{t('customPlugins.table.status')}</th>
@@ -51,22 +58,45 @@ const CustomPluginList = () => {
           </thead>
           <tbody>
             {plugins.map((p) => {
-              const used = data?.usedBy.get(p.id) ?? 0;
+              const used = data?.usedBy.get(usageKey(p)) ?? 0;
+              const mod = p.kind === 'module' ? describeModule(p.code) : null;
               return (
-                <tr key={p.id}>
+                <tr key={usageKey(p)}>
                   <td>
                     <div className={classes.name}>{p.name}</div>
                     {p.desc && <div className={classes.desc}>{p.desc}</div>}
                   </td>
                   <td>
-                    <span className={classes.phase} data-phase={p.phase}>
-                      {p.phase}
+                    <span className={classes.kind} data-kind={p.kind}>
+                      {t(p.kind === 'module' ? 'customPlugins.kind.module' : 'customPlugins.kind.snippet')}
                     </span>
+                  </td>
+                  <td>
+                    {mod ? (
+                      <div className={classes.phases}>
+                        {mod.phases.map((ph) => (
+                          <span key={ph} className={classes.phase} data-phase={ph}>
+                            {ph}
+                          </span>
+                        ))}
+                        {mod.priority !== undefined && (
+                          <span className={classes.prio}>{t('customPlugins.priority', { value: mod.priority })}</span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className={classes.phase} data-phase={p.phase}>
+                        {p.phase}
+                      </span>
+                    )}
                   </td>
                   <td className={classes.mono}>
                     {used === 0
                       ? t('customPlugins.notUsed')
-                      : t(used === 1 ? 'customPlugins.usedBy_one' : 'customPlugins.usedBy_other', { count: used })}
+                      : p.kind === 'module'
+                        ? t(used === 1 ? 'customPlugins.usedByPlaces_one' : 'customPlugins.usedByPlaces_other', {
+                            count: used,
+                          })
+                        : t(used === 1 ? 'customPlugins.usedBy_one' : 'customPlugins.usedBy_other', { count: used })}
                   </td>
                   <td>
                     <span className={classes.live}>{t('customPlugins.live')}</span>
@@ -74,11 +104,19 @@ const CustomPluginList = () => {
                   <td className={classes.mono}>{p.updateTime ? timeAgo(p.updateTime) : '–'}</td>
                   <td>
                     <div className={classes.actions}>
-                      <ToDetailPageBtn to="/custom_plugins/detail/$id" params={{ id: p.id }} />
+                      <RouteLinkBtn
+                        size="compact-xs"
+                        variant="light"
+                        to="/custom_plugins/detail/$id"
+                        params={{ id: p.id }}
+                        search={{ kind: p.kind }}
+                      >
+                        {t('form.btn.view')}
+                      </RouteLinkBtn>
                       <DeleteResourceBtn
                         name={t('customPlugins.singular')}
                         target={p.name}
-                        api={`${API_PLUGIN_CONFIGS}/${p.id}`}
+                        api={customPluginApi(p)}
                         onSuccess={refresh}
                       />
                     </div>

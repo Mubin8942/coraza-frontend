@@ -18,14 +18,16 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import PageHeader from '@/components/page/PageHeader';
+import { usePluginInventory } from '@/components/plugins/customPlugin';
 import { CustomPluginForm } from '@/components/plugins/CustomPluginForm';
 
 function RouteComponent() {
   const { t } = useTranslation();
+  const { data } = usePluginInventory();
   return (
     <>
       <PageHeader title={t('customPlugins.add')} />
-      <CustomPluginForm mode="add" />
+      <CustomPluginForm mode="add" modulesSupported={data?.modulesSupported ?? true} />
     </>
   );
 }
