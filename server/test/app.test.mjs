@@ -99,7 +99,7 @@ describe('local sign-in', () => {
 
   it('reports the sign-in methods', async () => {
     const r = await fetch(`${a.url}/ui/auth/config`);
-    assert.deepEqual(await r.json(), { mode: 'session', local: true, azure: false });
+    assert.deepEqual(await r.json(), { mode: 'session', local: true, azure: false, version: '' });
   });
   it('requires the same-origin header and origin', async () => {
     const body = JSON.stringify({ username: 'admin', password: 'admin' });
@@ -283,10 +283,20 @@ describe('API key callers and settings', () => {
     const { cookie } = await login(a.url);
     await a.close();
     const b = await startApp({ localLogin: false });
-    assert.deepEqual(await (await fetch(`${b.url}/ui/auth/config`)).json(), { mode: 'session', local: false, azure: false });
+    assert.deepEqual(await (await fetch(`${b.url}/ui/auth/config`)).json(), { mode: 'session', local: false, azure: false, version: '' });
     assert.equal((await login(b.url)).res.status, 404);
     assert.equal((await fetch(`${b.url}/ui/auth/me`, { headers: { cookie } })).status, 401);
     await b.close();
+  });
+  it('reports the app version and explains an unconfigured Microsoft button', async () => {
+    const a = await startApp({ appVersion: 'v0.0.1' });
+    assert.equal((await (await fetch(`${a.url}/ui/auth/config`)).json()).version, 'v0.0.1');
+    for (const p of ['/ui/auth/azure/login', '/ui/auth/callback?code=x&state=y']) {
+      const r = await fetch(`${a.url}${p}`, { redirect: 'manual' });
+      assert.equal(r.status, 302);
+      assert.equal(r.headers.get('location'), '/ui/login?error=azure_unavailable');
+    }
+    await a.close();
   });
   it('answers 503 when the user store is down', async () => {
     const down = { getUser: async () => { throw new StoreUnavailableError('down'); }, putUser: async () => { throw new StoreUnavailableError('down'); } };

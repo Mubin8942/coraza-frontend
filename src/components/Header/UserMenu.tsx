@@ -14,24 +14,36 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Menu, Text, UnstyledButton } from '@mantine/core';
+
+import { Menu, UnstyledButton } from '@mantine/core';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useAtom } from 'jotai';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { logout } from '@/config/auth';
 import { BASE_PATH } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import { authAtom } from '@/stores/global';
+import IconChevron from '~icons/tabler/chevron-down';
 import IconKey from '~icons/tabler/key';
 import IconLogout from '~icons/tabler/logout';
 
 import classes from './Header.module.css';
 
+/** "jane.doe@robi.com.bd" -> "JD", "admin" -> "AD" */
+const initials = (name: string) => {
+  const local = name.split('@')[0];
+  const parts = local.split(/[._\s-]+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : local.slice(0, 2);
+  return letters.toUpperCase();
+};
+
 export const UserMenu = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [auth, setAuth] = useAtom(authAtom);
+  const [opened, setOpened] = useState(false);
   const here = useRouterState({
     select: (s) => {
       const p = s.location.pathname;
@@ -40,6 +52,7 @@ export const UserMenu = () => {
   });
   if (auth.status !== 'authenticated') return null;
   const { user } = auth;
+  const sourceLabel = user.source === 'azure' ? t('auth.user.viaMicrosoft') : t('auth.user.localAccount');
 
   const signOut = async () => {
     await logout().catch(() => undefined);
@@ -48,24 +61,35 @@ export const UserMenu = () => {
   };
 
   return (
-    <Menu shadow="md" width={240} position="bottom-end">
+    <Menu shadow="lg" width={280} position="bottom-end" offset={10} opened={opened} onChange={setOpened} radius="md">
       <Menu.Target>
-        <UnstyledButton className={classes.user} aria-label={`${t('auth.user.menu')}: ${user.name}`}>
+        <UnstyledButton
+          className={classes.user}
+          data-open={opened || undefined}
+          aria-label={`${t('auth.user.menu')}: ${user.name}`}
+        >
           <span className={classes.avatar} aria-hidden>
-            {user.name.slice(0, 1).toUpperCase()}
+            {initials(user.name)}
           </span>
-          <span className={classes.userName}>{user.name}</span>
+          <span className={classes.who}>
+            <span className={classes.userName}>{user.name}</span>
+            <span className={classes.userSource}>{sourceLabel}</span>
+          </span>
+          <IconChevron className={classes.chevron} aria-hidden focusable="false" />
         </UnstyledButton>
       </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Label>
-          <Text size="sm" fw={600} c="var(--c-ink)" truncate>
-            {user.name}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {user.source === 'azure' ? t('auth.user.viaMicrosoft') : t('auth.user.localAccount')}
-          </Text>
-        </Menu.Label>
+      <Menu.Dropdown className={classes.dropdown}>
+        <div className={classes.card}>
+          <span className={`${classes.avatar} ${classes.avatarLg}`} aria-hidden>
+            {initials(user.name)}
+          </span>
+          <div className={classes.cardText}>
+            <div className={classes.cardName}>{user.name}</div>
+            <span className={classes.badge} data-source={user.source}>
+              {sourceLabel}
+            </span>
+          </div>
+        </div>
         <Menu.Divider />
         {user.source === 'local' && (
           <Menu.Item

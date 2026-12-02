@@ -22,7 +22,13 @@ import { BASE_PATH, CONSOLE_REQUEST_HEADER } from './constant';
 
 export const AUTH_BASE = `${BASE_PATH}/auth`;
 
-export type AuthConfig = { mode: 'session'; local: boolean; azure: boolean };
+export type AuthConfig = {
+  mode: 'session';
+  local: boolean;
+  azure: boolean;
+  /** APP_VERSION of the deployment, shown on the sign-in page */
+  version?: string;
+};
 export type SessionUser = {
   name: string;
   source: 'local' | 'azure';

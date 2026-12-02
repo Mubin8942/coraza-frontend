@@ -30,7 +30,8 @@ export const FormSubmitBtn = (
 ) => {
   const form = useFormContext();
   const { isSubmitting } = useFormState(form);
-  return <Button type="submit" loading={isSubmitting} {...props} />;
+  // primary style (ink, crimson on hover); callers may still override variant
+  return <Button type="submit" variant="gradient" loading={isSubmitting} {...props} />;
 };
 
 export type FormCancelBtnProps = Pick<LinkProps, 'to' | 'params'>;

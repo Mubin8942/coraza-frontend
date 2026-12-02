@@ -372,7 +372,8 @@
     "services": "Services",
     "ssls": "SSLs",
     "streamRoutes": "Stream Routen",
-    "upstreams": "Upstreams"
+    "upstreams": "Upstreams",
+    "dashboard": "Übersicht"
   },
   "ssls": {
     "singular": "SSL"
@@ -494,5 +495,47 @@
       "viaMicrosoft": "Microsoft-Konto",
       "localAccount": "Lokales Konto"
     }
+  },
+  "overview": {
+    "eyebrow": "Overview",
+    "title": "Gateway at a glance",
+    "refresh": "Refresh",
+    "updated": "Updated {{time}}",
+    "unavailable": "Not available on this gateway.",
+    "waf": {
+      "title": "Coraza WAF coverage",
+      "protected": "{{n}} of {{total}} routes inspected by Coraza",
+      "none": "No routes yet.",
+      "global": "A global rule applies Coraza to every route.",
+      "allGood": "Every route is inspected by Coraza.",
+      "missingTitle": "Routes without Coraza",
+      "more": "+{{n}} more"
+    },
+    "ssl": {
+      "title": "SSL certificates",
+      "empty": "No certificates.",
+      "expiresIn": "expires in {{days}} d",
+      "expired": "expired",
+      "noDate": "no expiry date"
+    },
+    "recent": {
+      "title": "Recent changes",
+      "empty": "Nothing changed yet."
+    },
+    "plugins": {
+      "title": "Plugins in use",
+      "empty": "No plugins enabled yet."
+    },
+    "upstreams": {
+      "title": "Upstreams",
+      "empty": "No upstreams yet.",
+      "nodes_one": "{{count}} node",
+      "nodes_other": "{{count}} nodes",
+      "totalNodes_one": "{{count}} backend node",
+      "totalNodes_other": "{{count}} backend nodes"
+    }
+  },
+  "dashboard": {
+    "singular": "Übersicht"
   }
 }

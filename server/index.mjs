@@ -28,6 +28,7 @@
 //   SESSION_TTL_HOURS     default 8
 //   COOKIE_SECURE         "false" only for plain-http local testing (default: true)
 //   API_KEY_PASSTHROUGH   "false" rejects X-API-KEY callers without a session (default: true)
+//   APP_VERSION           shown on the sign-in page (e.g. v0.0.1)
 //   PORT                  default 8080
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
@@ -113,6 +114,7 @@ const app = createApp(
     localLogin,
     trustProxy: flag(env.TRUST_PROXY, true),
     logger: log,
+    appVersion: (env.APP_VERSION || '').slice(0, 40),
   },
   { store, files, azure }
 );

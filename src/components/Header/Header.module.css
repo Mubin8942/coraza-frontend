@@ -5,55 +5,167 @@
 }
 .product {
   font-family: var(--c-mono);
-  font-size: 11.5px;
+  font-size: 13.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--c-ink);
   white-space: nowrap;
 }
+
+/* settings: square button matching the account pill */
+.iconBtn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--c-rule);
+  color: var(--c-ink-2);
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.iconBtn svg {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.iconBtn:hover {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
+.iconBtn:hover svg {
+  transform: rotate(60deg);
+}
+
+/* account pill */
 .user {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 10px 3px 3px;
-  border-radius: 6px;
+  gap: 10px;
+  height: 40px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 10px;
   border: 1px solid var(--c-rule);
-  transition: border-color 0.2s, background 0.2s;
+  background: var(--c-paper);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.user:hover {
+.user:hover,
+.user[data-open] {
   border-color: var(--c-ink);
+  box-shadow: 0 6px 18px -10px rgb(23 18 26 / 35%);
 }
+.iconBtn:focus-visible,
 .user:focus-visible {
   outline: 2px solid var(--c-red);
   outline-offset: 2px;
 }
 .avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 7px;
   display: grid;
   place-items: center;
   background: var(--c-plum-deep);
   color: #fff;
   font: 600 12px var(--c-font);
+  letter-spacing: 0.04em;
+  position: relative;
+}
+/* small "signed in" dot */
+.avatar::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2fb36b;
+  border: 2px solid var(--c-paper);
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
 }
 .userName {
-  max-width: 160px;
+  max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--c-ink);
 }
+.userSource {
+  font-family: var(--c-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+.chevron {
+  width: 15px;
+  height: 15px;
+  color: var(--c-ink-3);
+  transition: transform 0.25s;
+}
+.user[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
+/* dropdown */
+.dropdown {
+  padding: 6px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px 12px;
+}
+.avatarLg {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.cardText {
+  min-width: 0;
+}
+.cardName {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--c-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+.badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--c-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgb(23 18 26 / 6%);
+  color: var(--c-ink-2);
+}
+.badge[data-source='azure'] {
+  background: rgb(0 120 212 / 10%);
+  color: #0063b1;
+}
+
 @media (max-width: 48em) {
-  .divider {
-    display: none;
-  }
-  .userName {
+  .divider,
+  .who {
     display: none;
   }
   .user {
-    padding: 3px;
+    padding: 4px 8px 4px 4px;
   }
 }

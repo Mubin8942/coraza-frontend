@@ -50,7 +50,7 @@ const CSP = [
 /**
  * cfg: {
  *   basePath, adminUrl, adminKey, allowApiKeyPassthrough, sessionSecret,
- *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger
+ *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger, appVersion
  * }
  * deps: { store, files, azure (AzureOidc|null), now }
  */
@@ -182,7 +182,7 @@ export const createApp = (cfg, deps) => {
     if (sub === '/health') return json(res, 200, { status: 'ok' });
 
     if (sub === '/config' && req.method === 'GET') {
-      return json(res, 200, { mode: 'session', local: cfg.localLogin, azure: !!deps.azure });
+      return json(res, 200, { mode: 'session', local: cfg.localLogin, azure: !!deps.azure, version: cfg.appVersion || '' });
     }
 
     if (sub === '/me' && req.method === 'GET') {
@@ -265,7 +265,8 @@ export const createApp = (cfg, deps) => {
     }
 
     if (sub === '/azure/login' && req.method === 'GET') {
-      if (!deps.azure) return json(res, 404, { error: 'disabled' });
+      // the button is always shown; until Azure is configured it explains why it cannot sign in
+      if (!deps.azure) return redirect(res, `${base}/login?error=azure_unavailable`);
       const st = { state: randomToken(), nonce: randomToken(), verifier: randomToken(48), exp: nowSec() + 600 };
       let location;
       try {
@@ -281,7 +282,7 @@ export const createApp = (cfg, deps) => {
     }
 
     if (sub === '/callback' && req.method === 'GET') {
-      if (!deps.azure) return json(res, 404, { error: 'disabled' });
+      if (!deps.azure) return redirect(res, `${base}/login?error=azure_unavailable`);
       const clear = clearCookie(OIDC_COOKIE, `${authBase}/`);
       const fail = (code, detail) => {
         log({ event: 'azure_login_failed', code, detail, ip: clientIp(req) });
