@@ -57,4 +57,3 @@ scan-sonar:
 update-helm-chart:
   extends: .deploy_template
   stage: deploy
-  when: manual
