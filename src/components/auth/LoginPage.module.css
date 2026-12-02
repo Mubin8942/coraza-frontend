@@ -245,7 +245,15 @@
   outline: none;
   padding: 0 34px 0 0;
 }
-.field input::placeholder { color: #b2a9ae; font-weight: 400; }
+.field input::placeholder {
+  /* same typeface as the field label above it */
+  font-family: var(--c-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--c-ink-3);
+  opacity: 0.75;
+}
 .line {
   position: absolute;
   left: 0;

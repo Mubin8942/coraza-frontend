@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Menu } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useNavigate } from '@tanstack/react-router';
 import { clsx } from 'clsx';
@@ -38,13 +37,9 @@ import {
   logout,
   safeRedirect,
 } from '@/config/auth';
-import type { Resources } from '@/config/i18n';
-import { LangMap } from '@/config/languages';
 import { authAtom } from '@/stores/global';
 
 import classes from './LoginPage.module.css';
-
-const SHA = (import.meta.env.VITE_GIT_SHA || '').slice(0, 7);
 
 // server error code -> translation key
 const SIGNIN_ERRORS = {
@@ -220,31 +215,7 @@ const BrandPanel = () => {
   );
 };
 
-const LoginLanguage = () => {
-  const { i18n } = useTranslation();
-  const current = (i18n.resolvedLanguage ?? i18n.language) as keyof Resources;
-  return (
-    <Menu shadow="md" width={160} position="top-end">
-      <Menu.Target>
-        <button type="button" className={classes.lang}>
-          {LangMap[current] ?? current}
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden>
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </button>
-      </Menu.Target>
-      <Menu.Dropdown>
-        {Object.keys(LangMap).map((lang) => (
-          <Menu.Item key={lang} disabled={lang === current} onClick={() => i18n.changeLanguage(lang)}>
-            {LangMap[lang as keyof Resources]}
-          </Menu.Item>
-        ))}
-      </Menu.Dropdown>
-    </Menu>
-  );
-};
-
-const Shell = ({ children }: { children: ReactNode }) => {
+const Shell = ({ children, version }: { children: ReactNode; version?: string }) => {
   const { t } = useTranslation();
   return (
     <div className={classes.page}>
@@ -258,14 +229,11 @@ const Shell = ({ children }: { children: ReactNode }) => {
             </svg>
             {t('auth.authorizedOnly')}
           </span>
-          <span className={classes.meta}>
-            <LoginLanguage />
-            {SHA && (
-              <span className={classes.sha} title={t('auth.buildLabel')}>
-                {SHA}
-              </span>
-            )}
-          </span>
+          {version && (
+            <span className={classes.sha} title={t('auth.buildLabel')}>
+              {version}
+            </span>
+          )}
         </footer>
       </main>
     </div>
@@ -338,12 +306,12 @@ const SignInView = ({ local, azure, redirect, initialError }: SignInProps) => {
         {t('auth.signIn')}
         <span className={classes.dot}>.</span>
       </h1>
-      <p className={classes.lede}>{azure ? t('auth.lede') : t('auth.ledeLocalOnly')}</p>
-      {azure && <MicrosoftButton />}
+      <p className={classes.lede}>{t('auth.lede')}</p>
+      {/* always offered; until Azure is configured the server explains why it cannot sign in */}
+      <MicrosoftButton />
       {local && (
         <>
-          {azure && (
-            <button
+          <button
               type="button"
               className={clsx(classes.alt, open && classes.altOpen)}
               aria-expanded={open}
@@ -355,7 +323,6 @@ const SignInView = ({ local, azure, redirect, initialError }: SignInProps) => {
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </button>
-          )}
           <div className={clsx(classes.local, open && classes.localOpen)} id={formId}>
             <div inert={!open}>
               <form className={classes.form} onSubmit={submit} noValidate>
@@ -476,14 +443,14 @@ export const LoginPage = ({ search }: { search: LoginSearch }) => {
 
   if (auth.status === 'authenticated' && wantsChange) {
     return (
-      <Shell>
+      <Shell version={auth.config.version}>
         <ChangePasswordView forced={auth.user.mustChangePassword} name={auth.user.name} redirect={redirect} />
       </Shell>
     );
   }
   if (auth.status !== 'anonymous') return null;
   return (
-    <Shell>
+    <Shell version={auth.config.version}>
       <SignInView local={auth.config.local} azure={auth.config.azure} redirect={redirect} initialError={search.error} />
     </Shell>
   );

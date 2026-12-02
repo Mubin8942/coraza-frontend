@@ -38,6 +38,35 @@ body {
   background: var(--c-paper);
 }
 
+/* Primary actions ("Add Service", "Save", "Edit"): ink, and on hover a
+   crimson fill slides in from the left, like "Continue with Microsoft" */
+.mantine-Button-root[data-variant='gradient'] {
+  --button-bg: var(--c-ink) !important;
+  background:
+    linear-gradient(var(--c-crimson), var(--c-crimson)) left / 0% 100% no-repeat,
+    var(--c-ink);
+  border: 0;
+  transition:
+    background-size 0.45s cubic-bezier(0.7, 0, 0.2, 1),
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s;
+}
+.mantine-Button-root[data-variant='gradient']:hover:not(:disabled, [data-disabled], [data-loading]) {
+  background-size: 100% 100%, auto;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -12px rgb(195 13 66 / 60%);
+}
+.mantine-Button-root[data-variant='gradient'] .mantine-Button-section {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mantine-Button-root[data-variant='gradient']:hover .mantine-Button-section[data-position='left'] {
+  transform: rotate(90deg);
+}
+.mantine-Button-root[data-variant='gradient']:focus-visible {
+  outline: 3px solid var(--c-red);
+  outline-offset: 2px;
+}
+
 /* wide tables scroll inside their own box instead of widening the page
    (on phones that pushed the header controls off-screen) */
 .ant-table-wrapper {

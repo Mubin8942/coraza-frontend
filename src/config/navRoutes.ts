@@ -22,6 +22,7 @@ import IconStreamRoutes from '~icons/tabler/arrows-right-left';
 import IconSSLs from '~icons/tabler/certificate';
 import IconProtos from '~icons/tabler/file-code';
 import IconSecrets from '~icons/tabler/key';
+import IconDashboard from '~icons/tabler/layout-dashboard';
 import IconPluginConfigs from '~icons/tabler/puzzle';
 import IconRoutes from '~icons/tabler/route';
 import IconUpstreams from '~icons/tabler/server-2';
@@ -42,6 +43,12 @@ export type NavRoute = {
   icon: NavIcon;
 };
 export const navRoutes: NavRoute[] = [
+  // first entry: the landing page after sign-in (see routes/index.tsx)
+  {
+    to: '/dashboard',
+    label: 'dashboard',
+    icon: IconDashboard,
+  },
   {
     to: '/services',
     label: 'services',

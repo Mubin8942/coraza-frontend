@@ -14,26 +14,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ActionIcon } from '@mantine/core';
+import { UnstyledButton } from '@mantine/core';
 import { useSetAtom } from 'jotai';
 import { useTranslation } from 'react-i18next';
 
 import { isSettingsOpenAtom } from '@/stores/global';
 import IconSettings from '~icons/tabler/settings';
 
+import classes from './Header.module.css';
+
 export const SettingModalBtn = () => {
   const setIsSettingsOpen = useSetAtom(isSettingsOpenAtom);
   const { t } = useTranslation();
 
   return (
-    <ActionIcon
+    <UnstyledButton
+      className={classes.iconBtn}
       onClick={() => setIsSettingsOpen(true)}
-      variant="subtle"
-      color="dark"
-      size="sm"
       aria-label={t('a11y.openSettings')}
     >
-      <IconSettings />
-    </ActionIcon>
+      <IconSettings aria-hidden focusable="false" />
+    </UnstyledButton>
   );
 };

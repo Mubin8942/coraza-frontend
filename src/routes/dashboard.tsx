@@ -15,12 +15,10 @@
  * limitations under the License.
  */
 
-import type { Resources } from '@/config/i18n';
+import { createFileRoute } from '@tanstack/react-router';
 
-export const LangMap: Record<keyof Resources, string> = {
-  en: 'English',
-  de: 'Deutsch',
-  zh: '中文',
-  es: 'Español',
-  tr: 'Türkçe',
-};
+import { Overview } from '@/components/dashboard/Overview';
+
+export const Route = createFileRoute('/dashboard')({
+  component: Overview,
+});
