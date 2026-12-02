@@ -27,7 +27,6 @@ import IconPluginConfigs from '~icons/tabler/puzzle';
 import IconRoutes from '~icons/tabler/route';
 import IconUpstreams from '~icons/tabler/server-2';
 import IconServices from '~icons/tabler/stack-2';
-import IconPluginMetadata from '~icons/tabler/tags';
 import IconConsumers from '~icons/tabler/user';
 import IconConsumerGroups from '~icons/tabler/users';
 import IconGlobalRules from '~icons/tabler/world';
@@ -41,6 +40,8 @@ export type NavRoute = {
   to: FileRouteTypes['to'];
   label: keyof Resources['en']['common']['sources'];
   icon: NavIcon;
+  /** extra path prefixes that also highlight this entry */
+  activePaths?: string[];
 };
 export const navRoutes: NavRoute[] = [
   // first entry: the landing page after sign-in (see routes/index.tsx)
@@ -89,15 +90,12 @@ export const navRoutes: NavRoute[] = [
     label: 'globalRules',
     icon: IconGlobalRules,
   },
-  {
-    to: '/plugin_metadata',
-    label: 'pluginMetadata',
-    icon: IconPluginMetadata,
-  },
+  // one entry for the tabbed Plugin Management page (configs, metadata, custom)
   {
     to: '/plugin_configs',
-    label: 'pluginConfigs',
+    label: 'pluginManagement',
     icon: IconPluginConfigs,
+    activePaths: ['/plugin_configs', '/plugin_metadata', '/custom_plugins'],
   },
   {
     to: '/secrets',

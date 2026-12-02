@@ -35,6 +35,10 @@ const segmentToLabel: Record<string, SourceLabel> = {
     navRoutes.map((r) => [r.to.replace(/^\//, ''), r.label])
   ),
   credentials: 'credentials',
+  // tabs of Plugin Management
+  plugin_configs: 'pluginConfigs',
+  plugin_metadata: 'pluginMetadata',
+  custom_plugins: 'customPlugins',
 };
 
 const isParam = (seg: string) => seg.startsWith('$');

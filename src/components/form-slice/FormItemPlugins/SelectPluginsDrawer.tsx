@@ -68,7 +68,7 @@ export const SelectPluginsDrawer = (props: SelectPluginsDrawerProps) => {
         />
       </Drawer>
       {!disabled && (
-        <Button ml={8} onClick={() => setOpened(true)}>
+        <Button ml={8} variant="gradient" onClick={() => setOpened(true)}>
           {t('form.plugins.selectPlugins.title')}
         </Button>
       )}

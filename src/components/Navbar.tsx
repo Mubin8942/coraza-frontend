@@ -15,11 +15,12 @@
  * limitations under the License.
  */
 import { AppShellNavbar, NavLink, type NavLinkProps } from '@mantine/core';
-import { createLink } from '@tanstack/react-router';
+import { createLink, useRouterState } from '@tanstack/react-router';
 import type { FC } from 'react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { BASE_PATH } from '@/config/constant';
 import { navRoutes } from '@/config/navRoutes';
 
 import classes from './Navbar.module.css';
@@ -41,14 +42,20 @@ export const NavbarLink: FC<NavbarLinkProps> = (props) => {
   return <CreatedLinkComponent key={props.to} href={props.to} {...props} />;
 };
 
+const stripBase = (p: string) =>
+  p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
+
 export const Navbar = () => {
   const { t } = useTranslation();
+  const path = useRouterState({ select: (st) => stripBase(st.location.pathname) });
+  const isUnder = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
   return (
     <AppShellNavbar>
-      {navRoutes.map(({ icon: Icon, ...route }) => (
+      {navRoutes.map(({ icon: Icon, activePaths, ...route }) => (
         <NavbarLink
           {...route}
           key={route.to}
+          active={(activePaths ?? [route.to]).some(isUnder)}
           label={t(`sources.${route.label}`)}
           classNames={{
             root: classes.link,

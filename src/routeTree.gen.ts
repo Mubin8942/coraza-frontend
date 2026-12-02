@@ -16,6 +16,8 @@ import { Route as Consumer_groupsIndexRouteImport } from './routes/consumer_grou
 import { Route as Consumer_groupsAddRouteImport } from './routes/consumer_groups/add'
 import { Route as ConsumersIndexRouteImport } from './routes/consumers/index'
 import { Route as ConsumersAddRouteImport } from './routes/consumers/add'
+import { Route as Custom_pluginsIndexRouteImport } from './routes/custom_plugins/index'
+import { Route as Custom_pluginsAddRouteImport } from './routes/custom_plugins/add'
 import { Route as Global_rulesIndexRouteImport } from './routes/global_rules/index'
 import { Route as Global_rulesAddRouteImport } from './routes/global_rules/add'
 import { Route as Plugin_configsIndexRouteImport } from './routes/plugin_configs/index'
@@ -37,6 +39,7 @@ import { Route as UpstreamsIndexRouteImport } from './routes/upstreams/index'
 import { Route as UpstreamsAddRouteImport } from './routes/upstreams/add'
 import { Route as Consumer_groupsDetailIdRouteImport } from './routes/consumer_groups/detail.$id'
 import { Route as ConsumersDetailUsernameRouteImport } from './routes/consumers/detail.$username'
+import { Route as Custom_pluginsDetailIdRouteImport } from './routes/custom_plugins/detail.$id'
 import { Route as Global_rulesDetailIdRouteImport } from './routes/global_rules/detail.$id'
 import { Route as Plugin_configsDetailIdRouteImport } from './routes/plugin_configs/detail.$id'
 import { Route as ProtosDetailIdRouteImport } from './routes/protos/detail.$id'
@@ -91,6 +94,16 @@ const ConsumersIndexRoute = ConsumersIndexRouteImport.update({
 const ConsumersAddRoute = ConsumersAddRouteImport.update({
   id: '/consumers/add',
   path: '/consumers/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Custom_pluginsIndexRoute = Custom_pluginsIndexRouteImport.update({
+  id: '/custom_plugins/',
+  path: '/custom_plugins/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Custom_pluginsAddRoute = Custom_pluginsAddRouteImport.update({
+  id: '/custom_plugins/add',
+  path: '/custom_plugins/add',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Global_rulesIndexRoute = Global_rulesIndexRouteImport.update({
@@ -196,6 +209,11 @@ const Consumer_groupsDetailIdRoute = Consumer_groupsDetailIdRouteImport.update({
 const ConsumersDetailUsernameRoute = ConsumersDetailUsernameRouteImport.update({
   id: '/consumers/detail/$username',
   path: '/consumers/detail/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Custom_pluginsDetailIdRoute = Custom_pluginsDetailIdRouteImport.update({
+  id: '/custom_plugins/detail/$id',
+  path: '/custom_plugins/detail/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Global_rulesDetailIdRoute = Global_rulesDetailIdRouteImport.update({
@@ -315,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
+  '/custom_plugins/add': typeof Custom_pluginsAddRoute
   '/global_rules/add': typeof Global_rulesAddRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
   '/protos/add': typeof ProtosAddRoute
@@ -326,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/upstreams/add': typeof UpstreamsAddRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
+  '/custom_plugins/': typeof Custom_pluginsIndexRoute
   '/global_rules/': typeof Global_rulesIndexRoute
   '/plugin_configs/': typeof Plugin_configsIndexRoute
   '/plugin_metadata/': typeof Plugin_metadataIndexRoute
@@ -338,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/upstreams/': typeof UpstreamsIndexRoute
   '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
   '/consumers/detail/$username': typeof ConsumersDetailUsernameRouteWithChildren
+  '/custom_plugins/detail/$id': typeof Custom_pluginsDetailIdRoute
   '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
   '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
   '/protos/detail/$id': typeof ProtosDetailIdRoute
@@ -365,6 +386,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
+  '/custom_plugins/add': typeof Custom_pluginsAddRoute
   '/global_rules/add': typeof Global_rulesAddRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
   '/protos/add': typeof ProtosAddRoute
@@ -376,6 +398,7 @@ export interface FileRoutesByTo {
   '/upstreams/add': typeof UpstreamsAddRoute
   '/consumer_groups': typeof Consumer_groupsIndexRoute
   '/consumers': typeof ConsumersIndexRoute
+  '/custom_plugins': typeof Custom_pluginsIndexRoute
   '/global_rules': typeof Global_rulesIndexRoute
   '/plugin_configs': typeof Plugin_configsIndexRoute
   '/plugin_metadata': typeof Plugin_metadataIndexRoute
@@ -387,6 +410,7 @@ export interface FileRoutesByTo {
   '/stream_routes': typeof Stream_routesIndexRoute
   '/upstreams': typeof UpstreamsIndexRoute
   '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
+  '/custom_plugins/detail/$id': typeof Custom_pluginsDetailIdRoute
   '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
   '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
   '/protos/detail/$id': typeof ProtosDetailIdRoute
@@ -414,6 +438,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
+  '/custom_plugins/add': typeof Custom_pluginsAddRoute
   '/global_rules/add': typeof Global_rulesAddRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
   '/protos/add': typeof ProtosAddRoute
@@ -425,6 +450,7 @@ export interface FileRoutesById {
   '/upstreams/add': typeof UpstreamsAddRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
+  '/custom_plugins/': typeof Custom_pluginsIndexRoute
   '/global_rules/': typeof Global_rulesIndexRoute
   '/plugin_configs/': typeof Plugin_configsIndexRoute
   '/plugin_metadata/': typeof Plugin_metadataIndexRoute
@@ -437,6 +463,7 @@ export interface FileRoutesById {
   '/upstreams/': typeof UpstreamsIndexRoute
   '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
   '/consumers/detail/$username': typeof ConsumersDetailUsernameRouteWithChildren
+  '/custom_plugins/detail/$id': typeof Custom_pluginsDetailIdRoute
   '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
   '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
   '/protos/detail/$id': typeof ProtosDetailIdRoute
@@ -466,6 +493,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/consumer_groups/add'
     | '/consumers/add'
+    | '/custom_plugins/add'
     | '/global_rules/add'
     | '/plugin_configs/add'
     | '/protos/add'
@@ -477,6 +505,7 @@ export interface FileRouteTypes {
     | '/upstreams/add'
     | '/consumer_groups/'
     | '/consumers/'
+    | '/custom_plugins/'
     | '/global_rules/'
     | '/plugin_configs/'
     | '/plugin_metadata/'
@@ -489,6 +518,7 @@ export interface FileRouteTypes {
     | '/upstreams/'
     | '/consumer_groups/detail/$id'
     | '/consumers/detail/$username'
+    | '/custom_plugins/detail/$id'
     | '/global_rules/detail/$id'
     | '/plugin_configs/detail/$id'
     | '/protos/detail/$id'
@@ -516,6 +546,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/consumer_groups/add'
     | '/consumers/add'
+    | '/custom_plugins/add'
     | '/global_rules/add'
     | '/plugin_configs/add'
     | '/protos/add'
@@ -527,6 +558,7 @@ export interface FileRouteTypes {
     | '/upstreams/add'
     | '/consumer_groups'
     | '/consumers'
+    | '/custom_plugins'
     | '/global_rules'
     | '/plugin_configs'
     | '/plugin_metadata'
@@ -538,6 +570,7 @@ export interface FileRouteTypes {
     | '/stream_routes'
     | '/upstreams'
     | '/consumer_groups/detail/$id'
+    | '/custom_plugins/detail/$id'
     | '/global_rules/detail/$id'
     | '/plugin_configs/detail/$id'
     | '/protos/detail/$id'
@@ -564,6 +597,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/consumer_groups/add'
     | '/consumers/add'
+    | '/custom_plugins/add'
     | '/global_rules/add'
     | '/plugin_configs/add'
     | '/protos/add'
@@ -575,6 +609,7 @@ export interface FileRouteTypes {
     | '/upstreams/add'
     | '/consumer_groups/'
     | '/consumers/'
+    | '/custom_plugins/'
     | '/global_rules/'
     | '/plugin_configs/'
     | '/plugin_metadata/'
@@ -587,6 +622,7 @@ export interface FileRouteTypes {
     | '/upstreams/'
     | '/consumer_groups/detail/$id'
     | '/consumers/detail/$username'
+    | '/custom_plugins/detail/$id'
     | '/global_rules/detail/$id'
     | '/plugin_configs/detail/$id'
     | '/protos/detail/$id'
@@ -615,6 +651,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   Consumer_groupsAddRoute: typeof Consumer_groupsAddRoute
   ConsumersAddRoute: typeof ConsumersAddRoute
+  Custom_pluginsAddRoute: typeof Custom_pluginsAddRoute
   Global_rulesAddRoute: typeof Global_rulesAddRoute
   Plugin_configsAddRoute: typeof Plugin_configsAddRoute
   ProtosAddRoute: typeof ProtosAddRoute
@@ -626,6 +663,7 @@ export interface RootRouteChildren {
   UpstreamsAddRoute: typeof UpstreamsAddRoute
   Consumer_groupsIndexRoute: typeof Consumer_groupsIndexRoute
   ConsumersIndexRoute: typeof ConsumersIndexRoute
+  Custom_pluginsIndexRoute: typeof Custom_pluginsIndexRoute
   Global_rulesIndexRoute: typeof Global_rulesIndexRoute
   Plugin_configsIndexRoute: typeof Plugin_configsIndexRoute
   Plugin_metadataIndexRoute: typeof Plugin_metadataIndexRoute
@@ -638,6 +676,7 @@ export interface RootRouteChildren {
   UpstreamsIndexRoute: typeof UpstreamsIndexRoute
   Consumer_groupsDetailIdRoute: typeof Consumer_groupsDetailIdRoute
   ConsumersDetailUsernameRoute: typeof ConsumersDetailUsernameRouteWithChildren
+  Custom_pluginsDetailIdRoute: typeof Custom_pluginsDetailIdRoute
   Global_rulesDetailIdRoute: typeof Global_rulesDetailIdRoute
   Plugin_configsDetailIdRoute: typeof Plugin_configsDetailIdRoute
   ProtosDetailIdRoute: typeof ProtosDetailIdRoute
@@ -698,6 +737,20 @@ declare module '@tanstack/react-router' {
       path: '/consumers/add'
       fullPath: '/consumers/add'
       preLoaderRoute: typeof ConsumersAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/custom_plugins/': {
+      id: '/custom_plugins/'
+      path: '/custom_plugins'
+      fullPath: '/custom_plugins/'
+      preLoaderRoute: typeof Custom_pluginsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/custom_plugins/add': {
+      id: '/custom_plugins/add'
+      path: '/custom_plugins/add'
+      fullPath: '/custom_plugins/add'
+      preLoaderRoute: typeof Custom_pluginsAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/global_rules/': {
@@ -845,6 +898,13 @@ declare module '@tanstack/react-router' {
       path: '/consumers/detail/$username'
       fullPath: '/consumers/detail/$username'
       preLoaderRoute: typeof ConsumersDetailUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/custom_plugins/detail/$id': {
+      id: '/custom_plugins/detail/$id'
+      path: '/custom_plugins/detail/$id'
+      fullPath: '/custom_plugins/detail/$id'
+      preLoaderRoute: typeof Custom_pluginsDetailIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/global_rules/detail/$id': {
@@ -1045,6 +1105,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   Consumer_groupsAddRoute: Consumer_groupsAddRoute,
   ConsumersAddRoute: ConsumersAddRoute,
+  Custom_pluginsAddRoute: Custom_pluginsAddRoute,
   Global_rulesAddRoute: Global_rulesAddRoute,
   Plugin_configsAddRoute: Plugin_configsAddRoute,
   ProtosAddRoute: ProtosAddRoute,
@@ -1056,6 +1117,7 @@ const rootRouteChildren: RootRouteChildren = {
   UpstreamsAddRoute: UpstreamsAddRoute,
   Consumer_groupsIndexRoute: Consumer_groupsIndexRoute,
   ConsumersIndexRoute: ConsumersIndexRoute,
+  Custom_pluginsIndexRoute: Custom_pluginsIndexRoute,
   Global_rulesIndexRoute: Global_rulesIndexRoute,
   Plugin_configsIndexRoute: Plugin_configsIndexRoute,
   Plugin_metadataIndexRoute: Plugin_metadataIndexRoute,
@@ -1068,6 +1130,7 @@ const rootRouteChildren: RootRouteChildren = {
   UpstreamsIndexRoute: UpstreamsIndexRoute,
   Consumer_groupsDetailIdRoute: Consumer_groupsDetailIdRoute,
   ConsumersDetailUsernameRoute: ConsumersDetailUsernameRouteWithChildren,
+  Custom_pluginsDetailIdRoute: Custom_pluginsDetailIdRoute,
   Global_rulesDetailIdRoute: Global_rulesDetailIdRoute,
   Plugin_configsDetailIdRoute: Plugin_configsDetailIdRoute,
   ProtosDetailIdRoute: ProtosDetailIdRoute,

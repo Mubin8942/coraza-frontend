@@ -20,6 +20,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { NavRoute } from '@/config/navRoutes';
+import { timeAgo } from '@/utils/relativeTime';
 import IconArrow from '~icons/tabler/arrow-up-right';
 import IconRefresh from '~icons/tabler/refresh';
 import IconShield from '~icons/tabler/shield-check';
@@ -58,18 +59,6 @@ const DetailLink = ({ k, item, children, className }: { k: ResourceKey; item: It
     {children}
   </Link>
 );
-
-const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-const ago = (sec: number) => {
-  const diff = sec - Date.now() / 1000;
-  const steps: [Intl.RelativeTimeFormatUnit, number][] = [['second', 60], ['minute', 60], ['hour', 24], ['day', 30], ['month', 12], ['year', Infinity]];
-  let v = diff;
-  for (const [unit, size] of steps) {
-    if (Math.abs(v) < size) return rtf.format(Math.round(v), unit);
-    v /= size;
-  }
-  return '';
-};
 
 const Card = ({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) => (
   <section className={clsx(classes.card, className)}>
@@ -210,7 +199,7 @@ export const Overview = () => {
                   <DetailLink k={k} item={item} className={classes.rowLink}>
                     <span className={classes.kind}>{t(`sources.${META[k].label}`)}</span>
                     <span className={classes.rowName}>{nameOf(k, item)}</span>
-                    <span className={classes.when}>{ago(at)}</span>
+                    <span className={classes.when}>{timeAgo(at)}</span>
                   </DetailLink>
                 </li>
               ))}
