@@ -21,26 +21,29 @@ import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 
 import PageHeader from '@/components/page/PageHeader';
-import { fromPluginConfig, isCustom } from '@/components/plugins/customPlugin';
+import { customPluginApi, fromPluginConfig, fromPluginSource, isCustom, type Kind } from '@/components/plugins/customPlugin';
 import { CustomPluginForm } from '@/components/plugins/CustomPluginForm';
 import classes from '@/components/plugins/PluginManagement.module.css';
-import { API_PLUGIN_CONFIGS, SKIP_INTERCEPTOR_HEADER } from '@/config/constant';
+import { SKIP_INTERCEPTOR_HEADER } from '@/config/constant';
 import { req } from '@/config/req';
 
 function RouteComponent() {
   const { t } = useTranslation();
   const { id } = useParams({ from: '/custom_plugins/detail/$id' });
+  const { kind } = Route.useSearch();
   const { data, isLoading } = useQuery({
-    queryKey: ['custom-plugin', id],
+    queryKey: ['custom-plugin', kind, id],
     queryFn: async () => {
       try {
-        const res = await req.get(`${API_PLUGIN_CONFIGS}/${encodeURIComponent(id)}`, {
-          headers: { [SKIP_INTERCEPTOR_HEADER]: ['404'] },
+        const res = await req.get(customPluginApi({ kind, id }), {
+          headers: { [SKIP_INTERCEPTOR_HEADER]: ['400', '404'] },
         });
         const v = res.data?.value;
-        return v && isCustom(v) ? fromPluginConfig(v) : null;
+        if (!v) return null;
+        if (kind === 'module') return fromPluginSource(v);
+        return isCustom(v) ? fromPluginConfig(v) : null;
       } catch (err) {
-        if (isAxiosError(err) && err.response?.status === 404) return null;
+        if (isAxiosError(err) && [400, 404].includes(err.response?.status ?? 0)) return null;
         throw err;
       }
     },
@@ -62,4 +65,7 @@ function RouteComponent() {
 
 export const Route = createFileRoute('/custom_plugins/detail/$id')({
   component: RouteComponent,
+  validateSearch: (search: Record<string, unknown>): { kind: Kind } => ({
+    kind: search.kind === 'module' ? 'module' : 'snippet',
+  }),
 });

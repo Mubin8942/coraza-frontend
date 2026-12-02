@@ -37,6 +37,8 @@ export const API_CREDENTIALS = (username: string) =>
   `${API_CONSUMERS}/${username}/credentials` as const;
 export const API_SSLS = '/ssls';
 export const API_PLUGIN_CONFIGS = '/plugin_configs';
+/** full plugin modules stored in etcd (coraza-backend dynamic plugins) */
+export const API_PLUGIN_SOURCES = '/plugin_sources';
 
 export const SKIP_INTERCEPTOR_HEADER = '__dashboard__skipInterceptor';
 /**

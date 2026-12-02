@@ -552,7 +552,7 @@
     "hints": {
       "configs": "Bundles of plugin settings. Attach one to many routes; change it once and every route follows.",
       "metadata": "Global settings per plugin, shared by every route that uses it — for example a logger's log format.",
-      "custom": "Your own Lua, live in seconds — no image build, no restart. Each custom plugin is stored as a plugin config; attach it to a route like any other."
+      "custom": "Your own Lua, live in seconds — no image build, no restart. Snippets attach to routes as plugin configs; full plugins appear in every route's plugin list like built-in ones."
     }
   },
   "customPlugins": {
@@ -565,7 +565,8 @@
       "usedBy": "Used by",
       "status": "Status",
       "updated": "Updated",
-      "actions": "Actions"
+      "actions": "Actions",
+      "type": "Type"
     },
     "usedBy_one": "{{count}} route",
     "usedBy_other": "{{count}} routes",
@@ -593,7 +594,16 @@
       "how3": "Use apisix.core for headers, logging and JSON",
       "how4": "Attach it to routes on the route page, under Plugin Config (ID = the name above)",
       "warnTitle": "Full gateway rights.",
-      "warnBody": "This code can read and change any request. Only paste code you have reviewed."
+      "warnBody": "This code can read and change any request. Only paste code you have reviewed.",
+      "kind": "Type",
+      "moduleNameHint": "Lowercase letters, digits, dash and underscore. Must match name = \"…\" in the code.",
+      "moduleNamePlaceholder": "bola-guard",
+      "moduleCode": "Plugin module (Lua)",
+      "moduleHow1": "Write a module: local _M = { version, priority, name, schema } … return _M",
+      "moduleHow2": "Add phase functions such as _M.access(conf, ctx) or _M.header_filter(conf, ctx)",
+      "moduleHow3": "Pick a priority no other plugin uses; higher runs earlier",
+      "moduleHow4": "Enable it on a route, service or global rule from the plugin list, with per-route settings checked against your schema",
+      "moduleHow5": "Saving again replaces the code on every node, without a restart"
     },
     "errors": {
       "name": "Use 1–64 letters, digits, dot, dash or underscore for the name.",
@@ -601,9 +611,23 @@
       "noFunction": "The code must return a function: return function(conf, ctx) … end",
       "exists": "A plugin config with this name already exists. Choose another name.",
       "save": "The gateway rejected the code:",
-      "notFound": "This custom plugin does not exist."
+      "notFound": "This custom plugin does not exist.",
+      "moduleName": "Use 1–64 lowercase letters, digits, dash or underscore, starting with a letter or digit.",
+      "noModule": "The code must be a plugin module with a priority that ends with return _M.",
+      "saveModule": "The gateway rejected the plugin:"
     },
-    "saved": "Custom plugin saved. It is live within a few seconds."
+    "saved": "Custom plugin saved. It is live within a few seconds.",
+    "kind": {
+      "snippet": "Snippet",
+      "module": "Full plugin",
+      "snippetHint": "One Lua function run in a single phase. Attach it to routes as a plugin config.",
+      "moduleHint": "A complete APISIX plugin module with its own schema, priority and phases. It appears in every route's plugin list, like a built-in plugin.",
+      "moduleUnavailable": "Full plugins need the coraza-backend gateway image with dynamic plugins turned on."
+    },
+    "priority": "p{{value}}",
+    "usedByPlaces_one": "{{count}} place",
+    "usedByPlaces_other": "{{count}} places",
+    "savedModule": "Plugin saved. Within a few seconds it is live and listed in every route's plugins."
   },
   "pageHeader": {
     "new": "New",
