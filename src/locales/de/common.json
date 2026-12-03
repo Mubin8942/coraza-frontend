@@ -823,5 +823,49 @@
         "unknown": "Something went wrong. Try again."
       }
     }
+  },
+  "prefs": {
+    "eyebrow": "Personal",
+    "title": "Settings",
+    "lede": "Your own preferences for this console. Changes save on their own and follow you to any browser.",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeHint": "Light, dark, or the same as your computer.",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "preferences": "Preferences",
+    "startPage": "Start page",
+    "startPageHint": "The page you see after signing in.",
+    "pages": {
+      "dashboard": "Dashboard",
+      "routes": "Routes",
+      "services": "Services",
+      "upstreams": "Upstreams",
+      "consumers": "Consumers",
+      "plugin_configs": "Plugin Management"
+    },
+    "pageSize": "Rows per page",
+    "pageSizeHint": "How many items lists show at a time.",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "rows": "{{count}} rows",
+    "gatewayUrl": "Gateway URL for route tests",
+    "gatewayUrlHint": "Where the Test button on a route sends requests. Leave empty to use the console default.",
+    "gatewayUrlDefault": "Empty: uses {{url}}",
+    "gatewayUrlError": "Enter an http:// or https:// address, for example https://dev-rbs.robi.com.bd",
+    "account": "Account",
+    "name": "Name",
+    "signedInAs": "Signed in as",
+    "role": "Role",
+    "signInMethod": "Sign-in",
+    "connection": "Connection",
+    "about": "About",
+    "version": "Console version",
+    "unknown": "unknown",
+    "saved": "Saved.",
+    "saveFailed": "Not saved. Try again."
   }
 }

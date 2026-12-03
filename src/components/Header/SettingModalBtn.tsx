@@ -15,17 +15,16 @@
  * limitations under the License.
  */
 import { UnstyledButton } from '@mantine/core';
-import { useSetAtom } from 'jotai';
+import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useAccess } from '@/hooks/useAccess';
-import { isSettingsOpenAtom } from '@/stores/global';
 import IconSettings from '~icons/tabler/settings';
 
 import classes from './Header.module.css';
 
 export const SettingModalBtn = () => {
-  const setIsSettingsOpen = useSetAtom(isSettingsOpenAtom);
+  const navigate = useNavigate();
   const { t } = useTranslation();
   // nothing to configure for an account that cannot use the console yet
   if (useAccess().blocked) return null;
@@ -33,7 +32,7 @@ export const SettingModalBtn = () => {
   return (
     <UnstyledButton
       className={classes.iconBtn}
-      onClick={() => setIsSettingsOpen(true)}
+      onClick={() => navigate({ to: '/settings' })}
       aria-label={t('a11y.openSettings')}
     >
       <IconSettings aria-hidden focusable="false" />

@@ -35,7 +35,7 @@ export const defaultSettings = (sessionHours = 8) => ({
   sessionHours,
 });
 
-const isUrl = (v) => {
+export const isUrl = (v) => {
   try {
     const u = new URL(v);
     return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password && !u.search && !u.hash;
@@ -89,4 +89,46 @@ export const domainAllowed = (name, allowed) => {
   const at = String(name).lastIndexOf('@');
   if (at < 0) return false;
   return allowed.includes(String(name).slice(at + 1).toLowerCase());
+};
+
+// ---------- personal preferences (Settings page, every user) ----------
+export const THEMES = ['system', 'light', 'dark'];
+export const START_PAGES = ['/dashboard', '/routes', '/services', '/upstreams', '/consumers', '/plugin_configs'];
+export const PAGE_SIZES = [10, 20, 50, 100];
+export const defaultPrefs = () => ({ theme: 'system', startPage: '/dashboard', pageSize: 10, gatewayUrl: '' });
+
+/** Stored preferences, with anything missing or no longer valid replaced by the default. */
+export const readPrefs = (stored) => {
+  const d = defaultPrefs();
+  const p = stored && typeof stored === 'object' ? stored : {};
+  return {
+    theme: THEMES.includes(p.theme) ? p.theme : d.theme,
+    startPage: START_PAGES.includes(p.startPage) ? p.startPage : d.startPage,
+    pageSize: PAGE_SIZES.includes(p.pageSize) ? p.pageSize : d.pageSize,
+    gatewayUrl: typeof p.gatewayUrl === 'string' && (p.gatewayUrl === '' || isUrl(p.gatewayUrl)) ? p.gatewayUrl : d.gatewayUrl,
+  };
+};
+
+/** Checks a preferences change; returns { value } or { error: field }. */
+export const validatePrefs = (body, current) => {
+  if (!body || typeof body !== 'object') return { error: 'body' };
+  const next = { ...current };
+  if ('theme' in body) {
+    if (!THEMES.includes(body.theme)) return { error: 'theme' };
+    next.theme = body.theme;
+  }
+  if ('startPage' in body) {
+    if (!START_PAGES.includes(body.startPage)) return { error: 'startPage' };
+    next.startPage = body.startPage;
+  }
+  if ('pageSize' in body) {
+    if (!PAGE_SIZES.includes(body.pageSize)) return { error: 'pageSize' };
+    next.pageSize = body.pageSize;
+  }
+  if ('gatewayUrl' in body) {
+    const v = typeof body.gatewayUrl === 'string' ? body.gatewayUrl.trim().replace(/\/+$/, '') : null;
+    if (v === null || v.length > 256 || (v !== '' && !isUrl(v))) return { error: 'gatewayUrl' };
+    next.gatewayUrl = v;
+  }
+  return { value: next };
 };

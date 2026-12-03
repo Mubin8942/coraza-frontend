@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import type { AuthConfig, SessionUser } from '@/config/auth';
+import { type AuthConfig, DEFAULT_PREFS, type SessionUser } from '@/config/auth';
 
 import { accessOf } from './access';
 
@@ -28,6 +28,7 @@ const user = (over: Partial<SessionUser>): SessionUser => ({
   role: 'viewer',
   active: true,
   displayName: '',
+  prefs: DEFAULT_PREFS,
   ...over,
 });
 const as = (over: Partial<SessionUser>) => accessOf({ status: 'authenticated', config, user: user(over) });

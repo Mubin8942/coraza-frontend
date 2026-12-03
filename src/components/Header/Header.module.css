@@ -51,7 +51,7 @@
 .user:hover,
 .user[data-open] {
   border-color: var(--c-ink);
-  box-shadow: 0 6px 18px -10px rgb(23 18 26 / 35%);
+  box-shadow: 0 6px 18px -10px rgb(var(--c-ink-rgb) / 35%);
 }
 .iconBtn:focus-visible,
 .user:focus-visible {
@@ -152,7 +152,7 @@
   font-size: 9.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  background: rgb(23 18 26 / 6%);
+  background: rgb(var(--c-ink-rgb) / 6%);
   color: var(--c-ink-2);
 }
 .badge[data-role='admin'] {
@@ -161,7 +161,7 @@
 }
 .badge[data-role='editor'] {
   background: var(--c-ink);
-  color: #fff;
+  color: var(--c-paper);
 }
 .badge[data-role='pending'],
 .badge[data-role='none'] {

@@ -15,13 +15,36 @@
  * limitations under the License.
  */
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { getDefaultStore } from 'jotai';
 
+import { START_PAGES } from '@/config/auth';
 import { navRoutes } from '@/config/navRoutes';
+import { readLocalPrefs } from '@/hooks/usePrefs';
+import { authAtom } from '@/stores/global';
+
+/** Resolves once the sign-in state is known (it loads with the page). */
+const authReady = () =>
+  new Promise<void>((resolve) => {
+    const store = getDefaultStore();
+    if (store.get(authAtom).status !== 'loading') return resolve();
+    const unsub = store.sub(authAtom, () => {
+      if (store.get(authAtom).status !== 'loading') {
+        unsub();
+        resolve();
+      }
+    });
+  });
+
+/** The start page from Settings, or the dashboard. */
+const startPage = () => {
+  const auth = getDefaultStore().get(authAtom);
+  const p = auth.status === 'authenticated' ? auth.user.prefs?.startPage : auth.status === 'legacy' ? readLocalPrefs().startPage : undefined;
+  return p && START_PAGES.includes(p) ? p : navRoutes[0].to;
+};
 
 export const Route = createFileRoute('/')({
-  beforeLoad: () => {
-    throw redirect({
-      to: navRoutes[0].to,
-    });
+  beforeLoad: async () => {
+    await authReady();
+    throw redirect({ to: startPage() });
   },
 });

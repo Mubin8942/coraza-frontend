@@ -96,7 +96,7 @@
 .tile:hover {
   border-color: var(--c-ink);
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px -16px rgb(23 18 26 / 40%);
+  box-shadow: 0 12px 24px -16px rgb(var(--c-ink-rgb) / 40%);
 }
 .tile:hover::before {
   transform: scaleY(1);
@@ -207,7 +207,7 @@
   margin: 14px 0 6px;
   height: 8px;
   border-radius: 999px;
-  background: rgb(23 18 26 / 7%);
+  background: rgb(var(--c-ink-rgb) / 7%);
   overflow: hidden;
 }
 .bar span {
@@ -248,7 +248,7 @@
   padding: 0;
 }
 .list li + li {
-  border-top: 1px solid rgb(23 18 26 / 6%);
+  border-top: 1px solid rgb(var(--c-ink-rgb) / 6%);
 }
 .rowLink {
   display: flex;
@@ -263,7 +263,7 @@
   transition: background 0.15s;
 }
 .rowLink:hover {
-  background: #faf6f8;
+  background: var(--c-hover);
 }
 .rowName {
   font-weight: 500;
@@ -301,7 +301,7 @@
   border-radius: 999px;
   font-family: var(--c-mono);
   font-size: 11px;
-  background: rgb(23 18 26 / 6%);
+  background: rgb(var(--c-ink-rgb) / 6%);
   color: var(--c-ink-2);
 }
 .pill[data-tone='ok'] {
@@ -334,7 +334,7 @@
 .barSm {
   height: 6px;
   border-radius: 999px;
-  background: rgb(23 18 26 / 7%);
+  background: rgb(var(--c-ink-rgb) / 7%);
   overflow: hidden;
 }
 .barSm span {

@@ -14,7 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { getDefaultStore } from 'jotai';
 import { z } from 'zod';
+
+import { authAtom } from '@/stores/global';
+
+/** Rows per page from Settings, when the URL does not say. */
+const defaultPageSize = () => {
+  const auth = getDefaultStore().get(authAtom);
+  return auth.status === 'authenticated' ? (auth.user.prefs?.pageSize ?? 10) : 10;
+};
 
 
 // Search params come from the URL and can be arbitrary garbage
@@ -24,7 +33,7 @@ import { z } from 'zod';
 export const pageSearchSchema = z
   .object({
     page: z.coerce.number().int().min(1).catch(1),
-    page_size: z.coerce.number().int().min(1).catch(10),
+    page_size: z.coerce.number().int().min(1).catch(defaultPageSize),
     name: z.string().optional(),
     label: z.string().optional(),
   })
