@@ -57,6 +57,10 @@
     "info": {
       "create_time": "创建时间",
       "id": "ID",
+      "idHint": "留空则自动生成。可使用字母、数字、- _ 和 .（最多 64 个字符）。创建后不可修改。",
+      "idOptional": "ID（可选）",
+      "idPlaceholder": "例如 orders-api",
+      "idTaken": "ID \"{{id}}\" 已被使用，请换一个。",
       "title": "信息",
       "update_time": "更新时间"
     },

@@ -57,6 +57,10 @@
     "info": {
       "create_time": "Oluşturulma",
       "id": "ID",
+      "idHint": "Otomatik oluşturmak için boş bırakın. Harf, rakam, - _ ve . (en fazla 64). Sonradan değiştirilemez.",
+      "idOptional": "ID (isteğe bağlı)",
+      "idPlaceholder": "örn. orders-api",
+      "idTaken": "\"{{id}}\" ID'si zaten kullanılıyor. Başka bir tane seçin.",
       "title": "Bilgi",
       "update_time": "Güncellenme"
     },

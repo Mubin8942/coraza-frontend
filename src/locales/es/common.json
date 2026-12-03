@@ -57,6 +57,10 @@
     "info": {
       "create_time": "Creado en",
       "id": "ID",
+      "idHint": "Déjelo vacío para generar uno. Letras, dígitos, - _ y . (hasta 64). No se puede cambiar después.",
+      "idOptional": "ID (opcional)",
+      "idPlaceholder": "p. ej. orders-api",
+      "idTaken": "El ID \"{{id}}\" ya está en uso. Elija otro.",
       "title": "Información",
       "update_time": "Actualizado en"
     },

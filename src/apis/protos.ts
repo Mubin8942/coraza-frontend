@@ -16,6 +16,7 @@
  */
 import type { AxiosInstance } from 'axios';
 
+import { createWithOptionalId } from '@/apis/createWithId';
 import { API_PROTOS } from '@/config/constant';
 import type { APISIXType } from '@/types/schema/apisix';
 import type { PageSearchType } from '@/types/schema/pageSearch';
@@ -44,7 +45,8 @@ export const postProtoReq = (
   req: AxiosInstance,
   data: APISIXType['ProtoPost']
 ) => {
-  return req.post<APISIXType['ProtoPost'], APISIXType['RespProtoList']>(
+  return createWithOptionalId<APISIXType['RespProtoDetail']>(
+    req,
     API_PROTOS,
     data
   );

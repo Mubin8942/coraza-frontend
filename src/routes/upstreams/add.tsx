@@ -23,20 +23,24 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
+import { ignoreIdTaken } from '@/apis/createWithId';
 import { postUpstreamReq } from '@/apis/upstreams';
 import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
 import { FormPartUpstream } from '@/components/form-slice/FormPartUpstream';
 import { FormPartUpstreamSchema } from '@/components/form-slice/FormPartUpstream/schema';
 import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSectionCustomID } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
+import { useCustomIdError } from '@/hooks/useCustomIdError';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { APISIXCommon } from '@/types/schema/apisix/common';
 import { pipeProduce } from '@/utils/producer';
 
 const PostUpstreamSchema = FormPartUpstreamSchema.omit({
   id: true,
-});
+}).merge(APISIXCommon.CustomID);
 
 type PostUpstreamType = z.infer<typeof PostUpstreamSchema>;
 
@@ -49,9 +53,11 @@ const UpstreamAddForm = () => {
     mode: 'all',
   });
   const { bypass } = useUnsavedChangesGuard(form);
+  const onIdError = useCustomIdError(form.setError);
 
   const postUpstream = useMutation({
     mutationFn: (d: PostUpstreamType) => postUpstreamReq(req, pipeProduce(produceRmEmptyUpstreamFields)(d) as PostUpstreamType),
+    onError: onIdError,
     async onSuccess(data) {
       notifications.show({
         message: t('info.add.success', { name: t('upstreams.singular') }),
@@ -69,9 +75,12 @@ const UpstreamAddForm = () => {
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit((d) =>
-          postUpstream.mutateAsync(pipeProduce(produceRmEmptyUpstreamFields)(d))
+          postUpstream
+            .mutateAsync(pipeProduce(produceRmEmptyUpstreamFields)(d))
+            .catch(ignoreIdTaken)
         )}
       >
+        <FormSectionCustomID />
         <FormPartUpstream />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>

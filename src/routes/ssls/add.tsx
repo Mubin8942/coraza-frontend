@@ -22,6 +22,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ignoreIdTaken } from '@/apis/createWithId';
 import { postSSLReq } from '@/apis/ssls';
 import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
 import { FormPartSSL } from '@/components/form-slice/FormPartSSL';
@@ -30,9 +31,11 @@ import {
   type SSLPostType,
 } from '@/components/form-slice/FormPartSSL/schema';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSectionCustomID } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
+import { useCustomIdError } from '@/hooks/useCustomIdError';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
@@ -45,9 +48,11 @@ const SSLAddForm = () => {
     mode: 'all',
   });
   const { bypass } = useUnsavedChangesGuard(form);
+  const onIdError = useCustomIdError(form.setError);
 
   const postSSL = useMutation({
     mutationFn: (d: SSLPostType) => postSSLReq(req, pipeProduce()(d)),
+    onError: onIdError,
     async onSuccess() {
       notifications.show({
         message: t('info.add.success', { name: t('ssls.singular') }),
@@ -64,7 +69,8 @@ const SSLAddForm = () => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postSSL.mutateAsync(d))}>
+      <form onSubmit={form.handleSubmit((d) => postSSL.mutateAsync(d).catch(ignoreIdTaken))}>
+        <FormSectionCustomID />
         <FormPartSSL />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>

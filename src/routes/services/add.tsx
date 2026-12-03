@@ -22,14 +22,17 @@ import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ignoreIdTaken } from '@/apis/createWithId';
 import { postServiceReq, type ServicePostType } from '@/apis/services';
 import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
 import { FormPartService } from '@/components/form-slice/FormPartService';
 import { ServicePostSchema } from '@/components/form-slice/FormPartService/schema';
 import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSectionCustomID } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
+import { useCustomIdError } from '@/hooks/useCustomIdError';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
@@ -45,6 +48,7 @@ const ServiceAddForm = () => {
     mode: 'all',
   });
   const { bypass } = useUnsavedChangesGuard(form);
+  const onIdError = useCustomIdError(form.setError);
 
   const postService = useMutation({
     mutationFn: (d: ServicePostType) =>
@@ -52,6 +56,7 @@ const ServiceAddForm = () => {
         req,
         pipeProduce(produceRmUpstreamWhenHas('upstream_id'), produceRmEmptyUpstreamFields)(d) as ServicePostType
       ),
+    onError: onIdError,
     async onSuccess(res) {
       notifications.show({
         message: t('info.add.success', { name: t('services.singular') }),
@@ -67,7 +72,8 @@ const ServiceAddForm = () => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postService.mutateAsync(d as ServicePostType))}>
+      <form onSubmit={form.handleSubmit((d) => postService.mutateAsync(d as ServicePostType).catch(ignoreIdTaken))}>
+        <FormSectionCustomID />
         <FormPartService />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>

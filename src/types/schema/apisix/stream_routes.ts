@@ -57,7 +57,9 @@ export const StreamRoutePostSchema = StreamRoute.omit({
   create_time: true,
   update_time: true,
   id: true,
-}).merge(APISIXCommon.Basic);
+})
+  .merge(APISIXCommon.Basic)
+  .merge(APISIXCommon.CustomID);
 
 export type StreamRoutePostType = z.infer<typeof StreamRoutePostSchema>;
 

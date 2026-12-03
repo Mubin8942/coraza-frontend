@@ -38,7 +38,7 @@ export const APISIXServices = {
     id: true,
     create_time: true,
     update_time: true,
-  }),
+  }).merge(APISIXCommon.CustomID),
   ServicePut: Service.omit({
     create_time: true,
     update_time: true,

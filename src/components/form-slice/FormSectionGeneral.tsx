@@ -45,6 +45,32 @@ const FormItemID = () => {
   );
 };
 
+/**
+ * The ID field of add forms: optional. Empty lets the gateway generate an
+ * ID; a value creates the resource with that ID. IDs cannot be changed
+ * after creation (other resources refer to them), so edit pages show the
+ * ID read-only through `FormSectionGeneral`.
+ */
+export const FormSectionCustomID = () => {
+  const { control } = useFormContext<{ id?: string }>();
+  const { t } = useTranslation();
+  return (
+    <FormSection legend={t('form.general.title')}>
+      <FormItemTextInput
+        control={control}
+        name="id"
+        label={t('form.info.idOptional')}
+        description={t('form.info.idHint')}
+        placeholder={t('form.info.idPlaceholder')}
+        maxLength={64}
+        autoComplete="off"
+        spellCheck={false}
+        data-testid="custom-id"
+      />
+    </FormSection>
+  );
+};
+
 export type FormSectionGeneralProps = {
   /** will be default to `readOnly` */
   showDate?: boolean;

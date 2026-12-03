@@ -22,6 +22,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ignoreIdTaken } from '@/apis/createWithId';
 import { postStreamRouteReq } from '@/apis/stream_routes';
 import {
   FormCancelBtn,
@@ -35,9 +36,11 @@ import {
 } from '@/components/form-slice/FormPartStreamRoute/schema';
 import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSectionCustomID } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { req } from '@/config/req';
+import { useCustomIdError } from '@/hooks/useCustomIdError';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 
@@ -59,10 +62,12 @@ export const StreamRouteAddForm = (props: Props) => {
     defaultValues,
   });
   const { bypass } = useUnsavedChangesGuard(form);
+  const onIdError = useCustomIdError(form.setError);
 
   const postStreamRoute = useMutation({
     mutationFn: (d: StreamRoutePostType) =>
       postStreamRouteReq(req, produceStreamRoute(d)),
+    onError: onIdError,
     async onSuccess(res) {
       notifications.show({
         message: t('info.add.success', { name: t('streamRoutes.singular') }),
@@ -75,7 +80,8 @@ export const StreamRouteAddForm = (props: Props) => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postStreamRoute.mutateAsync(d))}>
+      <form onSubmit={form.handleSubmit((d) => postStreamRoute.mutateAsync(d).catch(ignoreIdTaken))}>
+        <FormSectionCustomID />
         <FormPartStreamRoute />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
