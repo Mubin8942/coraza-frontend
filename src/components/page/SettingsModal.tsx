@@ -35,7 +35,7 @@ import {
 const REFRESH_DEBOUNCE_MS = 500;
 const sha = import.meta.env.VITE_GIT_SHA;
 
-const AdminKey = () => {
+export const AdminKey = () => {
   const { t } = useTranslation();
   const [adminKey, setAdminKey] = useAtom(adminKeyAtom);
 

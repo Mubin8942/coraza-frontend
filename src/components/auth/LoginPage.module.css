@@ -163,7 +163,7 @@
   border-radius: 6px;
   cursor: pointer;
   background: var(--c-ink);
-  color: #fff;
+  color: var(--c-paper);
   font: 600 16px var(--c-font);
   letter-spacing: -0.005em;
   display: flex;
@@ -293,8 +293,8 @@
   font: 600 15px var(--c-font);
   transition: background 0.2s, color 0.2s;
 }
-.submit:hover:not(:disabled) { background: var(--c-ink); color: #fff; }
-.submitPrimary { background: var(--c-ink); color: #fff; }
+.submit:hover:not(:disabled) { background: var(--c-ink); color: var(--c-paper); }
+.submitPrimary { background: var(--c-ink); color: var(--c-paper); }
 .submitPrimary:hover:not(:disabled) { background: var(--c-crimson); border-color: var(--c-crimson); }
 .submit:disabled { opacity: 0.6; cursor: progress; }
 

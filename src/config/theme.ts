@@ -38,10 +38,25 @@ const crimson: MantineColorsTuple = [
   '#830028',
 ];
 
+// Dark theme greys, tinted towards the brand plum (Mantine uses [7] for
+// the page, [6] for inputs, [4] for borders, [0] for text)
+const dark: MantineColorsTuple = [
+  '#c9c1cc',
+  '#aba2ae',
+  '#8e8592',
+  '#5d5560',
+  '#3a333d',
+  '#2b252e',
+  '#1f1a22',
+  '#121014',
+  '#0f0d11',
+  '#0a080b',
+];
+
 export const theme = createTheme({
   primaryColor: 'crimson',
-  primaryShade: 6,
-  colors: { crimson },
+  primaryShade: { light: 6, dark: 5 },
+  colors: { crimson, dark },
   black: INK,
   fontFamily: FONT,
   fontFamilyMonospace: MONO,
@@ -61,7 +76,7 @@ export const theme = createTheme({
   cursorType: 'pointer',
   focusRing: 'auto',
   components: {
-    Title: { styles: { root: { letterSpacing: '-0.02em', color: INK } } },
+    Title: { styles: { root: { letterSpacing: '-0.02em', color: 'var(--c-ink)' } } },
     Badge: { defaultProps: { radius: 'xs' } },
     Modal: { defaultProps: { radius: 'md' } },
   },
@@ -83,6 +98,27 @@ export const antdTheme = {
       headerBg: '#FAF8F9',
       headerColor: '#4E4552',
       rowHoverBg: '#FBF6F8',
+    },
+  },
+};
+
+/** antd in the dark theme: same layout, dark surfaces. */
+export const antdDarkTheme = {
+  token: {
+    ...antdTheme.token,
+    colorPrimary: '#E64675',
+    colorLink: '#E64675',
+    colorText: '#F2EEF3',
+    colorBgContainer: '#121014',
+    colorBgElevated: '#1C171F',
+    colorBorder: 'rgba(255, 255, 255, 0.14)',
+    colorBorderSecondary: 'rgba(255, 255, 255, 0.08)',
+  },
+  components: {
+    Table: {
+      headerBg: '#1C171F',
+      headerColor: '#C4BBC7',
+      rowHoverBg: '#221B25',
     },
   },
 };

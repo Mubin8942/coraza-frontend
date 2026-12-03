@@ -23,7 +23,7 @@ import { FailureLimiter } from './ratelimit.mjs';
 import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from './session.mjs';
 import { serveStatic } from './static.mjs';
 import { isRole, PERMISSIONS, roleAllows, ROLES, temporaryPassword, withAccess } from './roles.mjs';
-import { defaultSettings, domainAllowed, SETTINGS_KEY, validateSettings } from './settings.mjs';
+import { defaultSettings, domainAllowed, readPrefs, SETTINGS_KEY, validatePrefs, validateSettings } from './settings.mjs';
 import { isValidId, isValidUsername, StoreUnavailableError } from './store.mjs';
 import { OidcError, randomToken } from './oidc.mjs';
 
@@ -195,6 +195,7 @@ export const createApp = (cfg, deps) => {
         role: rec?.active ? rec.role : null,
         active: !!rec?.active,
         displayName: rec?.displayName || '',
+        prefs: readPrefs(rec?.prefs),
       };
     }
     if (p.src !== 'local' || !cfg.localLogin) return null;
@@ -208,6 +209,7 @@ export const createApp = (cfg, deps) => {
       role: rec.active ? rec.role : null,
       active: rec.active,
       displayName: '',
+      prefs: readPrefs(rec.prefs),
     };
   };
 
@@ -218,6 +220,7 @@ export const createApp = (cfg, deps) => {
     role: s.role,
     active: s.active,
     displayName: s.displayName,
+    prefs: s.prefs || readPrefs(),
   });
 
   // First Microsoft sign-in creates the account inactive and without a role:
@@ -403,7 +406,7 @@ export const createApp = (cfg, deps) => {
       log({ event: 'login', source: 'local', user: rec.username, ip });
       await deps.store.putUser({ ...rec, lastLoginAt: new Date(now()).toISOString() }).catch(() => {});
       forget('local', rec.username);
-      const s = { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange, role: rec.active ? rec.role : null, active: rec.active, displayName: '' };
+      const s = { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange, role: rec.active ? rec.role : null, active: rec.active, displayName: '', prefs: readPrefs(rec.prefs) };
       return json(res, 200, { user: publicUser(s) }, { 'set-cookie': await sessionCookie({ sub: rec.username, src: 'local', ver: rec.version }) });
     }
 
@@ -437,9 +440,28 @@ export const createApp = (cfg, deps) => {
       return json(
         res,
         200,
-        { user: publicUser({ name: rec.username, source: 'local', mustChangePassword: false, role: rec.active ? rec.role : null, active: rec.active, displayName: '' }) },
+        { user: publicUser({ name: rec.username, source: 'local', mustChangePassword: false, role: rec.active ? rec.role : null, active: rec.active, displayName: '', prefs: readPrefs(rec.prefs) }) },
         { 'set-cookie': await sessionCookie({ sub: rec.username, src: 'local', ver: updated.version }) }
       );
+    }
+
+    // the signed-in user's own preferences (Settings page); any account may
+    // keep them, even one still waiting for activation
+    if (sub === '/preferences') {
+      if (req.method !== 'PUT') return json(res, 405, { error: 'method_not_allowed' });
+      if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+      const s = await getSession(req);
+      if (!s) return json(res, 401, { error: 'unauthenticated' });
+      const kind = s.source;
+      const raw = await deps.store.get(kind, s.name);
+      if (!raw) return json(res, 404, { error: 'not_found' });
+      const { value, error } = validatePrefs(await readJson(req), readPrefs(raw.prefs));
+      if (error) return json(res, 400, { error: 'invalid_request', field: error });
+      // re-read just before writing so a concurrent role or password change is kept
+      const latest = await deps.store.get(kind, s.name);
+      await deps.store.put(kind, { ...latest, prefs: value });
+      forget(kind, s.name);
+      return json(res, 200, { prefs: value });
     }
 
     if (sub === '/logout' && req.method === 'POST') {

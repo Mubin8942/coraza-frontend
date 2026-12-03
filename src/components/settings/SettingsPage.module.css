@@ -1,0 +1,213 @@
+.stack {
+  display: grid;
+  gap: 18px;
+  max-width: 1100px;
+  margin-top: 8px;
+}
+.card {
+  border: 1px solid var(--c-rule);
+  border-radius: 12px;
+  padding: 20px 22px;
+  background: var(--c-paper);
+}
+.head {
+  margin: 0 0 14px;
+  font-family: var(--c-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+  padding: 14px 0;
+  border-top: 1px solid rgb(var(--c-ink-rgb) / 7%);
+}
+.head + .row {
+  border-top: 0;
+  padding-top: 0;
+}
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.hint {
+  margin: 4px 0 0;
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--c-ink-3);
+}
+.control {
+  min-width: 0;
+}
+
+/* theme picker */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 200px));
+  gap: 14px;
+  margin-top: 14px;
+}
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--c-rule);
+  border-radius: 12px;
+  background: none;
+  color: var(--c-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.theme:hover {
+  border-color: rgb(var(--c-ink-rgb) / 30%);
+}
+.theme[data-active] {
+  border-color: var(--c-crimson);
+  box-shadow: 0 0 0 1px var(--c-crimson);
+}
+.theme:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 2px;
+}
+.themeName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.themeName svg {
+  width: 16px;
+  height: 16px;
+}
+/* small picture of the console in that theme */
+.preview {
+  position: relative;
+  display: block;
+  height: 86px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-ink-rgb) / 10%);
+  --pv-bg: #ffffff;
+  --pv-ink: #17121a;
+  --pv-rule: rgb(23 18 26 / 10%);
+  background: var(--pv-bg);
+}
+.preview[data-preview='dark'] {
+  --pv-bg: #121014;
+  --pv-ink: #f2eef3;
+  --pv-rule: rgb(255 255 255 / 12%);
+}
+.preview[data-preview='system'] {
+  background: linear-gradient(110deg, #ffffff 50%, #121014 50%);
+}
+.pBar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  border-bottom: 1px solid var(--pv-rule);
+}
+.pSide {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: 0;
+  width: 26%;
+  border-right: 1px solid var(--pv-rule);
+}
+.pLine {
+  position: absolute;
+  left: 34%;
+  top: 30px;
+  width: 52%;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--pv-ink);
+  opacity: 0.85;
+}
+.pLine[data-short] {
+  top: 46px;
+  width: 30%;
+  background: #c30d42;
+  opacity: 1;
+}
+.preview[data-preview='system'] .pBar,
+.preview[data-preview='system'] .pSide {
+  border-color: rgb(127 127 127 / 25%);
+}
+.preview[data-preview='system'] .pLine {
+  background: linear-gradient(110deg, #17121a 0 33%, #f2eef3 33%);
+}
+
+/* account / about */
+.facts {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 10px 18px;
+  margin: 0;
+  font-size: 14px;
+}
+.facts dt {
+  color: var(--c-ink-3);
+}
+.facts dd {
+  margin: 0;
+  color: var(--c-ink);
+  font-weight: 500;
+  word-break: break-word;
+}
+.mono {
+  font-family: var(--c-mono);
+  font-size: 13px;
+}
+.role {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--c-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgb(var(--c-ink-rgb) / 7%);
+  color: var(--c-ink-2);
+}
+.role[data-role='admin'] {
+  background: var(--c-crimson);
+  color: #fff;
+}
+.role[data-role='editor'] {
+  background: var(--c-ink);
+  color: var(--c-paper);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+@media (max-width: 62em) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .facts dd {
+    margin-bottom: 10px;
+  }
+}

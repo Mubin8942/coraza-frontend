@@ -32,6 +32,19 @@ export type AuthConfig = {
   gatewayUrl?: string;
 };
 export type Role = 'admin' | 'editor' | 'viewer';
+export type ThemePref = 'system' | 'light' | 'dark';
+export type StartPage = '/dashboard' | '/routes' | '/services' | '/upstreams' | '/consumers' | '/plugin_configs';
+export const START_PAGES: StartPage[] = ['/dashboard', '/routes', '/services', '/upstreams', '/consumers', '/plugin_configs'];
+export const PAGE_SIZES = [10, 20, 50, 100] as const;
+/** The user's own choices from the Settings page, kept on the console server. */
+export type Prefs = {
+  theme: ThemePref;
+  startPage: StartPage;
+  pageSize: (typeof PAGE_SIZES)[number];
+  /** '' = use the console-wide default from Admin Area > General */
+  gatewayUrl: string;
+};
+export const DEFAULT_PREFS: Prefs = { theme: 'system', startPage: '/dashboard', pageSize: 10, gatewayUrl: '' };
 export type SessionUser = {
   name: string;
   source: 'local' | 'azure';
@@ -42,6 +55,7 @@ export type SessionUser = {
   active: boolean;
   /** Microsoft display name, '' for local accounts */
   displayName: string;
+  prefs: Prefs;
 };
 
 export class AuthRequestError extends Error {
@@ -174,3 +188,6 @@ export const usersApi = {
   resetPassword: (u: Pick<ConsoleUser, 'source' | 'id'>) =>
     call<{ temporaryPassword: string }>(`${userPath(u)}/reset-password`, { method: 'POST' }),
 };
+
+export const savePrefs = (change: Partial<Prefs>) =>
+  call<{ prefs: Prefs }>('/preferences', { method: 'PUT', body: JSON.stringify(change) }).then((r) => r.prefs);

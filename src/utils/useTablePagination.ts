@@ -27,7 +27,8 @@ import {
 
 import type { UseSearchParams } from './useSearchParams';
 
-export type ListPageKeys = `${keyof FilterKeys<FileRoutesByTo, 's'>}/`;
+// list pages are the routes ending in "s"; /settings is a page, not a list
+export type ListPageKeys = `${Exclude<keyof FilterKeys<FileRoutesByTo, 's'>, '/settings'>}/`;
 type Props<T, P extends PageSearchType> = {
   data: APISIXListResponse<T>;
   /** if params is from useSearchParams, refetch is not needed */

@@ -380,6 +380,57 @@ describe('general settings', () => {
   });
 });
 
+describe('personal preferences', () => {
+  let a;
+  const c = {};
+  before(async () => {
+    a = await startApp();
+    c.admin = await signIn(a, 'admin', 'admin');
+    c.viewer = await signIn(a, 'viewer', await createUser(a, c.admin, 'viewer', 'viewer'));
+  });
+  after(() => a.close());
+  const put = (body, cookie, headers) => call(a, '/ui/auth/preferences', { method: 'PUT', cookie, body, headers });
+
+  it('every signed-in user keeps their own, returned by /me', async () => {
+    const r = await put({ theme: 'dark', startPage: '/routes', pageSize: 50, gatewayUrl: 'https://dev-rbs.robi.com.bd/' }, c.viewer);
+    assert.equal(r.status, 200);
+    assert.deepEqual((await r.json()).prefs, { theme: 'dark', startPage: '/routes', pageSize: 50, gatewayUrl: 'https://dev-rbs.robi.com.bd' });
+    a.clock.t += 6000;
+    const me = await (await call(a, '/ui/auth/me', { cookie: c.viewer })).json();
+    assert.equal(me.user.prefs.theme, 'dark');
+    // the admin's own are untouched
+    const adm = await (await call(a, '/ui/auth/me', { cookie: c.admin })).json();
+    assert.equal(adm.user.prefs.theme, 'system');
+  });
+
+  it('changing them keeps the password, role and session', async () => {
+    const before = await a.store.get('local', 'viewer');
+    await put({ theme: 'light' }, c.viewer);
+    const after = await a.store.get('local', 'viewer');
+    assert.equal(after.hash, before.hash);
+    assert.equal(after.version, before.version);
+    assert.equal(after.role, 'viewer');
+    assert.equal((await call(a, '/ui/auth/me', { cookie: c.viewer })).status, 200);
+  });
+
+  it('needs a session and the same-origin checks', async () => {
+    assert.equal((await put({ theme: 'dark' }, null)).status, 401);
+    assert.equal((await put({ theme: 'dark' }, c.viewer, { 'sec-fetch-site': 'cross-site' })).status, 403);
+    assert.equal((await call(a, '/ui/auth/preferences', { method: 'POST', cookie: c.viewer, body: {} })).status, 405);
+  });
+
+  it('rejects bad values and fields it does not own', async () => {
+    for (const body of [{ theme: 'neon' }, { startPage: '/admin/user-management' }, { startPage: 'https://evil.example' }, { pageSize: 7 }, { gatewayUrl: 'javascript:alert(1)' }, 'x']) {
+      assert.equal((await put(body, c.viewer)).status, 400, JSON.stringify(body));
+    }
+    const r = await put({ theme: 'dark', role: 'admin', active: true }, c.viewer);
+    assert.equal(r.status, 200);
+    a.clock.t += 6000;
+    const me = await (await call(a, '/ui/auth/me', { cookie: c.viewer })).json();
+    assert.equal(me.user.role, 'viewer');
+  });
+});
+
 describe('Microsoft accounts waiting for activation', () => {
   let a;
   before(async () => {

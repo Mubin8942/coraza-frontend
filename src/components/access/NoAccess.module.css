@@ -10,7 +10,7 @@
   border: 1px solid var(--c-rule);
   border-radius: 16px;
   background: var(--c-paper);
-  box-shadow: 0 1px 2px rgb(23 18 26 / 4%), 0 12px 32px -18px rgb(23 18 26 / 18%);
+  box-shadow: 0 1px 2px rgb(var(--c-ink-rgb) / 4%), 0 12px 32px -18px rgb(var(--c-ink-rgb) / 18%);
 }
 .icon {
   display: inline-flex;
@@ -60,7 +60,7 @@
   margin: 20px 0 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #faf8f9;
+  background: var(--c-surface-2);
   font-size: 13px;
 }
 .who dt {

@@ -16,7 +16,8 @@
  */
 import '@ant-design/v5-patch-for-react-19';
 
-import { ConfigProvider } from 'antd';
+import { useComputedColorScheme } from '@mantine/core';
+import { ConfigProvider, theme as antdThemes } from 'antd';
 import deDE from 'antd/locale/de_DE';
 import enUS from 'antd/locale/en_US';
 import esES from 'antd/locale/es_ES';
@@ -25,7 +26,7 @@ import zhCN from 'antd/locale/zh_CN';
 import type { PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { antdTheme } from './theme';
+import { antdDarkTheme, antdTheme } from './theme';
 
 // antd's own locale must follow the app language, or antd-rendered
 // surfaces (pagination, table controls) stay English after a switch
@@ -41,13 +42,18 @@ const antdLocales: Record<string, typeof enUS> = {
 export const AntdConfigProvider = (props: PropsWithChildren) => {
   const { children } = props;
   const { t, i18n } = useTranslation();
+  const scheme = useComputedColorScheme('light');
 
   return (
     <ConfigProvider
       virtual
       locale={antdLocales[i18n.language] ?? enUS}
       renderEmpty={() => <div>{t('noData')}</div>}
-      theme={antdTheme}
+      theme={
+        scheme === 'dark'
+          ? { ...antdDarkTheme, algorithm: antdThemes.darkAlgorithm }
+          : antdTheme
+      }
     >
       {children}
     </ConfigProvider>

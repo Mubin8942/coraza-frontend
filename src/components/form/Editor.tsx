@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { InputWrapper, type InputWrapperProps, Skeleton } from '@mantine/core';
+import { InputWrapper, type InputWrapperProps, Skeleton, useComputedColorScheme } from '@mantine/core';
 import { Editor } from '@monaco-editor/react';
 import { clsx } from 'clsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +38,6 @@ const options: monaco.editor.IStandaloneEditorConstructionOptions = {
   lineNumbersMinChars: 3,
   renderLineHighlight: 'none',
   lineDecorationsWidth: 0,
-  theme: 'vs-light',
   acceptSuggestionOnEnter: 'on',
   // auto adjust width and height to parent
   // see: https://github.com/Microsoft/monaco-editor/issues/543#issuecomment-321767059
@@ -54,6 +53,7 @@ type FormItemEditorProps<T extends FieldValues> = InputWrapperProps &
 export const FormItemEditor = <T extends FieldValues>(
   props: FormItemEditorProps<T>
 ) => {
+  const scheme = useComputedColorScheme('light');
   const { t } = useTranslation();
   const { controllerProps, restProps } = genControllerProps(props, '');
   const { customSchema, language, isLoading, required, ...wrapperProps } =
@@ -149,6 +149,7 @@ export const FormItemEditor = <T extends FieldValues>(
         />
       )}
       <Editor
+        theme={scheme === 'dark' ? 'vs-dark' : 'light'}
         wrapperProps={{
           className: clsx(
             'editor-wrapper',

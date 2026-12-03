@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { AppShell } from '@mantine/core';
+import { AppShell, useMantineColorScheme } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
@@ -25,6 +25,8 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import { useAtomValue } from 'jotai';
+import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
 import { NoAccess } from '@/components/access/NoAccess';
@@ -41,6 +43,8 @@ import {
 import i18n from '@/config/i18n';
 import { useAccess } from '@/hooks/useAccess';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { usePrefs } from '@/hooks/usePrefs';
+import { authAtom } from '@/stores/global';
 
 const stripBase = (p: string) =>
   p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
@@ -98,12 +102,29 @@ const RootShell = () => {
   );
 };
 
+/**
+ * Applies the theme from Settings. The sign-in page keeps its light design;
+ * the console follows the signed-in user's choice (or the system).
+ */
+const ThemeSync = ({ onLogin }: { onLogin: boolean }) => {
+  const { setColorScheme } = useMantineColorScheme();
+  const auth = useAtomValue(authAtom);
+  const { prefs } = usePrefs();
+  const known = auth.status === 'authenticated' || auth.status === 'legacy';
+  useEffect(() => {
+    if (onLogin) setColorScheme('light');
+    else if (known) setColorScheme(prefs.theme === 'system' ? 'auto' : prefs.theme);
+  }, [onLogin, known, prefs.theme, setColorScheme]);
+  return null;
+};
+
 const Root = () => {
   const isLogin = useRouterState({
     select: (s) => s.matches.some((m) => m.routeId === '/login'),
   });
   return (
     <I18nextProvider i18n={i18n}>
+      <ThemeSync onLogin={isLogin} />
       <AuthGate>{isLogin ? <Outlet /> : <RootShell />}</AuthGate>
     </I18nextProvider>
   );

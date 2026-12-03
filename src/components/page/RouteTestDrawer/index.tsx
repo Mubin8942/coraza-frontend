@@ -37,6 +37,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
+import { usePrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
 import IconClose from '~icons/tabler/x';
 
@@ -75,11 +76,14 @@ export const RouteTestDrawer = (props: Props) => {
   const route = routeQuery.data?.value;
 
   const auth = useAtomValue(authAtom);
-  // the user's own choice first, then the console-wide default (Admin Area > General)
+  const { prefs } = usePrefs();
+  // the user's own gateway (Settings), then the console-wide default
+  // (Admin Area > General); without the console server, the last one typed
   const [gatewayUrl, setGatewayUrl] = useState(
     () =>
-      localStorage.getItem(GATEWAY_URL_KEY) ||
+      prefs.gatewayUrl ||
       (auth.status === 'authenticated' ? auth.config.gatewayUrl : '') ||
+      (auth.status === 'legacy' ? localStorage.getItem(GATEWAY_URL_KEY) : '') ||
       ''
   );
   const [req, setReq] = useState<TestRequest | null>(null);
