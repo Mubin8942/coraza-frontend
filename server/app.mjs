@@ -23,6 +23,7 @@ import { FailureLimiter } from './ratelimit.mjs';
 import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from './session.mjs';
 import { serveStatic } from './static.mjs';
 import { isRole, PERMISSIONS, roleAllows, ROLES, temporaryPassword, withAccess } from './roles.mjs';
+import { defaultSettings, domainAllowed, SETTINGS_KEY, validateSettings } from './settings.mjs';
 import { isValidId, isValidUsername, StoreUnavailableError } from './store.mjs';
 import { OidcError, randomToken } from './oidc.mjs';
 
@@ -158,10 +159,22 @@ export const createApp = (cfg, deps) => {
   const getUser = (username, opts) => getRecord('local', username, opts);
   const forget = (kind, id) => userCache.delete(`${kind}:${id}`);
 
-  const sessionCookie = (claims) => {
-    const exp = nowSec() + cfg.sessionTtlSec;
+  // Admin Area > General, re-read at most every few seconds
+  let settingsCache = null;
+  const getSettings = async ({ fresh = false } = {}) => {
+    if (!fresh && settingsCache && now() - settingsCache.at < USER_CACHE_MS) return settingsCache.value;
+    const stored = await deps.store.get('meta', SETTINGS_KEY);
+    const { username: _k, updatedAt: _u, updatedBy: _b, ...saved } = stored || {};
+    const value = { ...defaultSettings(cfg.sessionTtlSec / 3600), ...saved };
+    settingsCache = { value, at: now() };
+    return value;
+  };
+
+  const sessionCookie = async (claims) => {
+    const ttl = Math.round((await getSettings()).sessionHours * 3600);
+    const exp = nowSec() + ttl;
     const token = signToken({ ...claims, iat: nowSec(), exp }, sessionKey);
-    return serializeCookie(SESSION_COOKIE, token, { maxAge: cfg.sessionTtlSec, secure: cfg.cookieSecure, sameSite: 'Lax' });
+    return serializeCookie(SESSION_COOKIE, token, { maxAge: ttl, secure: cfg.cookieSecure, sameSite: 'Lax' });
   };
   const clearCookie = (name, path = '/') => serializeCookie(name, '', { maxAge: 0, path, secure: cfg.cookieSecure });
 
@@ -212,7 +225,9 @@ export const createApp = (cfg, deps) => {
   const recordAzureSignIn = async (id, who) => {
     const at = new Date(now()).toISOString();
     const displayName = String(who.displayName || '').slice(0, 128);
-    const fresh = { username: id, source: 'azure', role: null, active: false, displayName, oid: who.oid || '', createdAt: at, updatedAt: at, lastLoginAt: at };
+    const s = await getSettings();
+    // with approval on, the role is only pre-selected; the account stays inactive
+    const fresh = { username: id, source: 'azure', role: s.defaultRole, active: !s.requireApproval, displayName, oid: who.oid || '', createdAt: at, updatedAt: at, lastLoginAt: at };
     if (await deps.store.put('azure', fresh, { ifAbsent: true })) {
       log({ event: 'user_registered', source: 'azure', user: id });
       forget('azure', id);
@@ -330,25 +345,13 @@ export const createApp = (cfg, deps) => {
   };
 
   const settingsView = async () => {
-    const all = await deps.store.listAll();
-    const count = (f) => all.filter(f).length;
+    const general = await getSettings({ fresh: true });
     return {
-      general: {
-        version: cfg.appVersion || '',
-        signIn: { local: cfg.localLogin, azure: !!deps.azure },
-        userStore: deps.store.constructor.name.replace(/Store$/, '').toLowerCase(),
-        users: {
-          total: all.length,
-          pending: count((u) => !u.active),
-          noRole: count((u) => u.active && !u.role),
-          admin: count((u) => u.active && u.role === 'admin'),
-          editor: count((u) => u.active && u.role === 'editor'),
-          viewer: count((u) => u.active && u.role === 'viewer'),
-        },
-      },
+      general,
+      microsoftSignIn: !!deps.azure,
       security: {
         permissions: PERMISSIONS,
-        sessionHours: Math.round((cfg.sessionTtlSec / 3600) * 10) / 10,
+        sessionHours: general.sessionHours,
         cookieSecure: !!cfg.cookieSecure,
         apiKeyPassthrough: !!cfg.allowApiKeyPassthrough,
         azureGroupsRestricted: !!deps.azure?.restrictsGroups,
@@ -363,7 +366,16 @@ export const createApp = (cfg, deps) => {
     if (sub === '/health') return json(res, 200, { status: 'ok' });
 
     if (sub === '/config' && req.method === 'GET') {
-      return json(res, 200, { mode: 'session', local: cfg.localLogin, azure: !!deps.azure, version: cfg.appVersion || '' });
+      // shown before sign-in too: the environment label and the test gateway are not secret
+      const s = await getSettings().catch(() => defaultSettings());
+      return json(res, 200, {
+        mode: 'session',
+        local: cfg.localLogin,
+        azure: !!deps.azure,
+        version: cfg.appVersion || '',
+        envName: s.envName,
+        gatewayUrl: s.gatewayUrl,
+      });
     }
 
     if (sub === '/me' && req.method === 'GET') {
@@ -401,7 +413,7 @@ export const createApp = (cfg, deps) => {
       await deps.store.putUser({ ...rec, lastLoginAt: new Date(now()).toISOString() }).catch(() => {});
       forget('local', rec.username);
       const s = { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange, role: rec.active ? rec.role : null, active: rec.active, displayName: '' };
-      return json(res, 200, { user: publicUser(s) }, { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: rec.version }) });
+      return json(res, 200, { user: publicUser(s) }, { 'set-cookie': await sessionCookie({ sub: rec.username, src: 'local', ver: rec.version }) });
     }
 
     if (sub === '/change-password' && req.method === 'POST') {
@@ -435,7 +447,7 @@ export const createApp = (cfg, deps) => {
         res,
         200,
         { user: publicUser({ name: rec.username, source: 'local', mustChangePassword: false, role: rec.active ? rec.role : null, active: rec.active, displayName: '' }) },
-        { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: updated.version }) }
+        { 'set-cookie': await sessionCookie({ sub: rec.username, src: 'local', ver: updated.version }) }
       );
     }
 
@@ -481,16 +493,17 @@ export const createApp = (cfg, deps) => {
         const who = await deps.azure.verifyIdToken(idToken, st.nonce);
         const id = String(who.name).toLowerCase();
         if (!isValidId('azure', id)) return fail('azure_failed', 'unusable sign-in name');
+        if (!domainAllowed(id, (await getSettings()).allowedDomains)) return fail('azure_forbidden', 'e-mail domain not allowed');
         const rec = await recordAzureSignIn(id, who);
         log({ event: 'login', source: 'azure', user: id, active: rec.active, role: rec.role, ip: clientIp(req) });
-        return redirect(res, `${base}/`, [clear, sessionCookie({ sub: id, src: 'azure' })]);
+        return redirect(res, `${base}/`, [clear, await sessionCookie({ sub: id, src: 'azure' })]);
       } catch (e) {
         if (e instanceof OidcError) return fail(e.code === 'forbidden' ? 'azure_forbidden' : 'azure_failed', e.message);
         throw e;
       }
     }
 
-    if (sub === '/users' || sub.startsWith('/users/') || sub === '/settings') {
+    if (sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general') {
       const s = await getSession(req);
       if (!s) return json(res, 401, { error: 'unauthenticated' });
       if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
@@ -498,6 +511,17 @@ export const createApp = (cfg, deps) => {
       if (sub === '/settings') {
         if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
         return json(res, 200, await settingsView());
+      }
+      if (sub === '/settings/general') {
+        if (req.method !== 'PUT') return json(res, 405, { error: 'method_not_allowed' });
+        if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+        const body = await readJson(req);
+        const { value, error } = validateSettings(body, await getSettings({ fresh: true }));
+        if (error) return json(res, 400, { error: 'invalid_request', field: error });
+        await deps.store.put('meta', { username: SETTINGS_KEY, ...value, updatedAt: new Date(now()).toISOString(), updatedBy: s.name });
+        settingsCache = null;
+        log({ event: 'settings_updated', by: s.name, ip: clientIp(req), ...value });
+        return json(res, 200, { general: value });
       }
       return handleUsers(req, res, sub.slice('/users'.length), s);
     }

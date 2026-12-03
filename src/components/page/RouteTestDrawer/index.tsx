@@ -32,10 +32,12 @@ import {
   TextInput,
 } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
+import { useAtomValue } from 'jotai';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
+import { authAtom } from '@/stores/global';
 import IconClose from '~icons/tabler/x';
 
 import { type LiveResult, sendLive } from './sendLive';
@@ -72,8 +74,13 @@ export const RouteTestDrawer = (props: Props) => {
   const routeQuery = useQuery({ ...getRouteQueryOptions(id), enabled: opened });
   const route = routeQuery.data?.value;
 
+  const auth = useAtomValue(authAtom);
+  // the user's own choice first, then the console-wide default (Admin Area > General)
   const [gatewayUrl, setGatewayUrl] = useState(
-    () => localStorage.getItem(GATEWAY_URL_KEY) ?? ''
+    () =>
+      localStorage.getItem(GATEWAY_URL_KEY) ||
+      (auth.status === 'authenticated' ? auth.config.gatewayUrl : '') ||
+      ''
   );
   const [req, setReq] = useState<TestRequest | null>(null);
   const [result, setResult] = useState<LiveResult | null>(null);

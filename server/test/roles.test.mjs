@@ -24,6 +24,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { checkPasswordPolicy } from '../password.mjs';
 import { roleAllows, temporaryPassword, withAccess } from '../roles.mjs';
+import { domainAllowed } from '../settings.mjs';
 import { EtcdStore, ensureBootstrapUser, FileStore, MemoryStore } from '../store.mjs';
 import { H, login, post, startApp } from './helpers.mjs';
 
@@ -308,14 +309,77 @@ describe('user management endpoints', () => {
     const s = await (await call(a, '/ui/auth/settings', { cookie: c.admin })).json();
     assert.equal(s.security.permissions.editor.delete, false);
     assert.equal(s.security.permissions.viewer.edit, false);
-    assert.equal(s.general.userStore, 'memory');
-    assert.ok(s.general.users.total >= 3);
+    assert.deepEqual(s.general, { envName: '', gatewayUrl: '', requireApproval: true, defaultRole: null, allowedDomains: [], sessionHours: 8 });
     assert.ok(!JSON.stringify(s).includes('server-side-admin-key'));
   });
 
   it('limits the request body size', async () => {
     const r = await call(a, '/ui/auth/users/local/viewer', { method: 'PATCH', cookie: c.admin, body: JSON.stringify({ role: 'viewer', pad: 'x'.repeat(20000) }) });
     assert.equal(r.status, 400);
+  });
+});
+
+describe('general settings', () => {
+  let a;
+  const c = {};
+  before(async () => {
+    a = await startApp();
+    c.admin = await signIn(a, 'admin', 'admin');
+    c.editor = await signIn(a, 'editor', await createUser(a, c.admin, 'editor', 'editor'));
+  });
+  after(() => a.close());
+  const save = (body, cookie = c.admin, headers) => call(a, '/ui/auth/settings/general', { method: 'PUT', cookie, body, headers });
+
+  it('only an administrator may change them, same-origin only', async () => {
+    assert.equal((await save({ envName: 'x' }, null)).status, 401);
+    assert.equal((await save({ envName: 'x' }, c.editor)).status, 403);
+    assert.equal((await save({ envName: 'x' }, c.admin, { 'sec-fetch-site': 'cross-site' })).status, 403);
+    assert.equal((await call(a, '/ui/auth/settings/general', { method: 'POST', cookie: c.admin, body: {} })).status, 405);
+  });
+
+  it('saves, applies to /config and is logged with who changed it', async () => {
+    const r = await save({ envName: ' Testing ', gatewayUrl: 'https://dev-rbs.robi.com.bd/', allowedDomains: ['Robi.com.bd', '@robi.com.bd'], sessionHours: 4 });
+    assert.equal(r.status, 200);
+    const g = (await r.json()).general;
+    assert.equal(g.envName, 'Testing');
+    assert.equal(g.gatewayUrl, 'https://dev-rbs.robi.com.bd');
+    assert.deepEqual(g.allowedDomains, ['robi.com.bd']);
+    const cfg = await (await fetch(`${a.url}/ui/auth/config`)).json();
+    assert.equal(cfg.envName, 'Testing');
+    assert.equal(cfg.gatewayUrl, 'https://dev-rbs.robi.com.bd');
+    assert.ok(a.logs.some((l) => l.event === 'settings_updated' && l.by === 'admin'));
+  });
+
+  it('new sessions use the saved session length', async () => {
+    const r = await login(a.url, 'editor', NEW_PW);
+    assert.match(r.res.headers.getSetCookie()[0], /Max-Age=14400/);
+  });
+
+  it('rejects bad values and keeps the old ones', async () => {
+    const bad = [
+      { envName: 'x'.repeat(25) },
+      { envName: '<script>' },
+      { gatewayUrl: 'javascript:alert(1)' },
+      { gatewayUrl: 'https://user:pw@gw.example' },
+      { gatewayUrl: 'ftp://gw.example' },
+      { gatewayUrl: 'https://gw.example/?a=1' },
+      { requireApproval: 'no' },
+      { defaultRole: 'admin' },
+      { allowedDomains: ['not a domain'] },
+      { allowedDomains: 'robi.com.bd' },
+      { allowedDomains: Array.from({ length: 21 }, (_, i) => `d${i}.com`) },
+      { sessionHours: 0 },
+      { sessionHours: 25 },
+      { sessionHours: 1.5 },
+      { requireApproval: false, defaultRole: null },
+    ];
+    for (const body of bad) {
+      const r = await save(body);
+      assert.equal(r.status, 400, JSON.stringify(body));
+    }
+    const s = await (await call(a, '/ui/auth/settings', { cookie: c.admin })).json();
+    assert.equal(s.general.envName, 'Testing');
+    assert.equal(s.general.sessionHours, 4);
   });
 });
 
@@ -364,6 +428,14 @@ describe('roles: units', () => {
       seen.add(p);
     }
     assert.equal(seen.size, 200);
+  });
+  it('domainAllowed', () => {
+    assert.equal(domainAllowed('a@robi.com.bd', []), true);
+    assert.equal(domainAllowed('a@robi.com.bd', ['robi.com.bd']), true);
+    assert.equal(domainAllowed('a@ROBI.com.bd', ['robi.com.bd']), true);
+    assert.equal(domainAllowed('a@evil.com', ['robi.com.bd']), false);
+    assert.equal(domainAllowed('a@robi.com.bd.evil.com', ['robi.com.bd']), false);
+    assert.equal(domainAllowed('no-at-sign', ['robi.com.bd']), false);
   });
   it('bootstrap admin/admin is not recreated while another active administrator exists', async () => {
     const s = new MemoryStore();

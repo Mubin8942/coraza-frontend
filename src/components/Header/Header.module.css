@@ -205,3 +205,16 @@
     padding: 4px 8px 4px 4px;
   }
 }
+/* environment label from Admin Area > General */
+.env {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(251 184 51 / 22%);
+  color: #7a4f00;
+  font-family: var(--c-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

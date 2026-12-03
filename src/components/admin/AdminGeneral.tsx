@@ -14,72 +14,177 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// General: what this console is and who uses it.
-import { Link } from '@tanstack/react-router';
-import { useAtomValue } from 'jotai';
+// General: console settings an administrator can change. Saved on the
+// console server for every user and every pod; the server checks them again.
+import { Button, NumberInput, Select, Switch, TagsInput, TextInput } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import { useMutation } from '@tanstack/react-query';
+import { useAtom } from 'jotai';
+import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AuthRequestError, type GeneralSettings, usersApi } from '@/config/auth';
+import { queryClient } from '@/config/global';
 import { authAtom } from '@/stores/global';
 
 import classes from './Admin.module.css';
-import { useConsoleSettings } from './useConsoleUsers';
+import { consoleSettingsKey, useConsoleSettings } from './useConsoleUsers';
 
-type Store = 'etcd' | 'file' | 'memory';
-const STORES: Store[] = ['etcd', 'file', 'memory'];
+type Field = keyof GeneralSettings;
+const FIELDS: Field[] = ['envName', 'gatewayUrl', 'requireApproval', 'defaultRole', 'allowedDomains', 'sessionHours'];
+const same = (a: GeneralSettings, b: GeneralSettings) => JSON.stringify(a) === JSON.stringify(b);
+
+const Row = ({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) => (
+  <div className={classes.setting}>
+    <div className={classes.settingText}>
+      <div className={classes.settingLabel}>{label}</div>
+      <p className={classes.settingHint}>{hint}</p>
+    </div>
+    <div className={classes.settingControl}>{children}</div>
+  </div>
+);
 
 export const AdminGeneral = () => {
   const { t } = useTranslation();
-  const auth = useAtomValue(authAtom);
+  const [auth, setAuth] = useAtom(authAtom);
   const { data, error } = useConsoleSettings();
+  const [form, setForm] = useState<GeneralSettings | null>(null);
+  const [bad, setBad] = useState<Field | null>(null);
+
+  useEffect(() => {
+    if (data && !form) setForm(data.general);
+  }, [data, form]);
+
+  const save = useMutation({
+    mutationFn: (g: GeneralSettings) => usersApi.saveGeneral(g),
+    onSuccess: async (r) => {
+      setForm(r.general);
+      setBad(null);
+      await queryClient.invalidateQueries({ queryKey: consoleSettingsKey });
+      // the header label and the test gateway follow at once
+      if (auth.status === 'authenticated') {
+        setAuth({ ...auth, config: { ...auth.config, envName: r.general.envName, gatewayUrl: r.general.gatewayUrl } });
+      }
+      notifications.show({ message: t('admin.general.saved'), color: 'green' });
+    },
+    onError: (e) => {
+      const field = e instanceof AuthRequestError ? (e.field as Field) : undefined;
+      setBad(field && FIELDS.includes(field) ? field : null);
+      notifications.show({ message: t('admin.general.saveFailed'), color: 'red' });
+    },
+  });
+
   if (error) return <p className={classes.empty}>{t('admin.users.errors.load')}</p>;
-  if (!data) return null;
-  const g = data.general;
-  type Tile = 'total' | 'admin' | 'editor' | 'viewer' | 'pending' | 'noRole';
-  const tiles: { key: Tile; value: number; tone?: string }[] = [
-    { key: 'total', value: g.users.total },
-    { key: 'admin', value: g.users.admin, tone: 'crimson' },
-    { key: 'editor', value: g.users.editor },
-    { key: 'viewer', value: g.users.viewer },
-    { key: 'pending', value: g.users.pending, tone: g.users.pending ? 'sun' : undefined },
-    { key: 'noRole', value: g.users.noRole, tone: g.users.noRole ? 'sun' : undefined },
-  ];
-  const methods = [g.signIn.azure && t('admin.general.microsoft'), g.signIn.local && t('admin.general.local')].filter(Boolean);
+  if (!data || !form) return null;
+  const set = <K extends Field>(k: K, v: GeneralSettings[K]) => {
+    setForm({ ...form, [k]: v });
+    if (bad === k) setBad(null);
+  };
+  const dirty = !same(form, data.general);
+  const err = (k: Field) => (bad === k ? t(`admin.general.errors.${k}`) : undefined);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    save.mutate(form);
+  };
+  // without approval a new account needs a role, or it would see nothing
+  const roleRequired = !form.requireApproval;
+
   return (
-    <div className={classes.stack}>
-      <section className={classes.tiles} aria-label={t('admin.general.usersTitle')}>
-        {tiles.map((x) => (
-          <div key={x.key} className={classes.tile} data-tone={x.tone}>
-            <span className={classes.tileValue}>{x.value}</span>
-            <span className={classes.tileLabel}>{t(`admin.general.tiles.${x.key}`)}</span>
-          </div>
-        ))}
-      </section>
-      {(g.users.pending > 0 || g.users.noRole > 0) && (
-        <p className={classes.pendingNote}>
-          {[
-            g.users.pending > 0 && t('admin.general.attentionPending', { count: g.users.pending }),
-            g.users.noRole > 0 && t('admin.general.attentionNoRole', { count: g.users.noRole }),
-          ]
-            .filter(Boolean)
-            .join(' ')}{' '}
-          <Link to="/admin/user-management" className={classes.linkBtn}>
-            {t('admin.general.openUsers')}
-          </Link>
-        </p>
-      )}
+    <form className={classes.stack} onSubmit={submit} aria-label={t('admin.tabs.general')}>
       <section className={classes.card}>
         <h2 className={classes.cardHead}>{t('admin.general.consoleTitle')}</h2>
-        <dl className={classes.facts}>
-          <dt>{t('admin.general.version')}</dt>
-          <dd>{g.version || '–'}</dd>
-          <dt>{t('admin.general.signIn')}</dt>
-          <dd>{methods.join(' · ') || '–'}</dd>
-          <dt>{t('admin.general.store')}</dt>
-          <dd>{t(`admin.general.stores.${STORES.includes(g.userStore as Store) ? (g.userStore as Store) : 'other'}`)}</dd>
-          <dt>{t('admin.general.you')}</dt>
-          <dd>{auth.status === 'authenticated' ? auth.user.name : '–'}</dd>
-        </dl>
+        <Row label={t('admin.general.envName')} hint={t('admin.general.envNameHint')}>
+          <TextInput
+            value={form.envName}
+            onChange={(e) => set('envName', e.currentTarget.value)}
+            placeholder={t('admin.general.envNamePlaceholder')}
+            maxLength={24}
+            error={err('envName')}
+            aria-label={t('admin.general.envName')}
+          />
+        </Row>
+        <Row label={t('admin.general.gatewayUrl')} hint={t('admin.general.gatewayUrlHint')}>
+          <TextInput
+            value={form.gatewayUrl}
+            onChange={(e) => set('gatewayUrl', e.currentTarget.value)}
+            placeholder="https://dev-rbs.robi.com.bd"
+            maxLength={256}
+            error={err('gatewayUrl')}
+            aria-label={t('admin.general.gatewayUrl')}
+            spellCheck={false}
+          />
+        </Row>
       </section>
-    </div>
+
+      <section className={classes.card}>
+        <h2 className={classes.cardHead}>{t('admin.general.microsoftTitle')}</h2>
+        {!data.microsoftSignIn && <p className={classes.cardText}>{t('admin.general.microsoftOff')}</p>}
+        <Row label={t('admin.general.requireApproval')} hint={t('admin.general.requireApprovalHint')}>
+          <Switch
+            checked={form.requireApproval}
+            onChange={(e) => set('requireApproval', e.currentTarget.checked)}
+            color="crimson"
+            label={form.requireApproval ? t('admin.security.on') : t('admin.security.off')}
+            aria-label={t('admin.general.requireApproval')}
+          />
+        </Row>
+        <Row
+          label={t('admin.general.defaultRole')}
+          hint={t(form.requireApproval ? 'admin.general.defaultRoleHintApproval' : 'admin.general.defaultRoleHintAuto')}
+        >
+          <Select
+            value={form.defaultRole ?? 'none'}
+            onChange={(v) => set('defaultRole', v === 'viewer' || v === 'editor' ? v : null)}
+            data={[
+              ...(roleRequired ? [] : [{ value: 'none', label: t('auth.role.none') }]),
+              { value: 'viewer', label: t('auth.role.viewer') },
+              { value: 'editor', label: t('auth.role.editor') },
+            ]}
+            allowDeselect={false}
+            error={err('defaultRole') ?? (roleRequired && !form.defaultRole ? t('admin.general.errors.defaultRole') : undefined)}
+            aria-label={t('admin.general.defaultRole')}
+          />
+        </Row>
+        <Row label={t('admin.general.allowedDomains')} hint={t('admin.general.allowedDomainsHint')}>
+          <TagsInput
+            value={form.allowedDomains}
+            onChange={(v) => set('allowedDomains', v.map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(Boolean))}
+            placeholder={form.allowedDomains.length ? '' : t('admin.general.allowedDomainsPlaceholder')}
+            maxTags={20}
+            splitChars={[',', ' ', ';']}
+            clearable
+            error={err('allowedDomains')}
+            aria-label={t('admin.general.allowedDomains')}
+          />
+        </Row>
+      </section>
+
+      <section className={classes.card}>
+        <h2 className={classes.cardHead}>{t('admin.general.sessionsTitle')}</h2>
+        <Row label={t('admin.general.sessionHours')} hint={t('admin.general.sessionHoursHint')}>
+          <NumberInput
+            value={form.sessionHours}
+            onChange={(v) => set('sessionHours', typeof v === 'number' ? v : Number(v) || 0)}
+            min={1}
+            max={24}
+            step={1}
+            allowDecimal={false}
+            suffix={` ${t('admin.general.hours')}`}
+            error={err('sessionHours')}
+            aria-label={t('admin.general.sessionHours')}
+          />
+        </Row>
+      </section>
+
+      <div className={classes.saveBar}>
+        <Button type="submit" variant="gradient" loading={save.isPending} disabled={!dirty || (roleRequired && !form.defaultRole)}>
+          {t('admin.general.save')}
+        </Button>
+        <Button variant="outline" color="dark" disabled={!dirty || save.isPending} onClick={() => setForm(data.general)}>
+          {t('admin.general.discard')}
+        </Button>
+        {dirty && <span className={classes.unsaved}>{t('admin.general.unsaved')}</span>}
+      </div>
+    </form>
   );
 };

@@ -22,6 +22,7 @@
 //  - FileStore: a JSON file, for single-instance or local development
 //  - MemoryStore: tests
 // getUser/putUser keep working for local accounts (kind 'local').
+// Kind 'meta' holds console settings ({ username: 'general', ... }).
 import { readFile, rename, writeFile } from 'node:fs/promises';
 
 import { hashPassword } from './password.mjs';
@@ -63,7 +64,7 @@ class UserStore {
 }
 
 export class MemoryStore extends UserStore {
-  #users = { local: new Map(), azure: new Map() };
+  #users = { local: new Map(), azure: new Map(), meta: new Map() };
   async get(kind, id) {
     const u = this.#users[kind].get(id);
     return u ? structuredClone(u) : null;
@@ -81,7 +82,7 @@ export class MemoryStore extends UserStore {
   }
 }
 
-// File layout: { "_format": 2, "local": { name: rec }, "azure": { id: rec } }.
+// File layout: { "_format": 2, "local": { name: rec }, "azure": { id: rec }, "meta": { key: rec } }.
 // A file from before Microsoft accounts were stored (a flat map of local
 // accounts) is read as-is and rewritten in the new layout on the next write.
 export class FileStore extends UserStore {
@@ -96,11 +97,11 @@ export class FileStore extends UserStore {
     try {
       all = JSON.parse(await readFile(this.#file, 'utf8'));
     } catch (e) {
-      if (e.code === 'ENOENT') return { local: {}, azure: {} };
+      if (e.code === 'ENOENT') return { local: {}, azure: {}, meta: {} };
       throw new StoreUnavailableError(`cannot read user file: ${e.message}`);
     }
-    if (all && all._format === 2) return { local: all.local || {}, azure: all.azure || {} };
-    return { local: all || {}, azure: {} };
+    if (all && all._format === 2) return { local: all.local || {}, azure: all.azure || {}, meta: all.meta || {} };
+    return { local: all || {}, azure: {}, meta: {} };
   }
   #write(fn) {
     const run = this.#lock.then(async () => {
@@ -158,7 +159,8 @@ export class EtcdStore extends UserStore {
   }
   // local accounts stay where they always were
   #dir(kind) {
-    return `${this.#prefix}/${kind === 'azure' ? 'azure_users' : 'users'}/`;
+    const dir = { azure: 'azure_users', meta: 'meta' }[kind] || 'users';
+    return `${this.#prefix}/${dir}/`;
   }
   #key(kind, id) {
     return this.#dir(kind) + (kind === 'azure' ? encodeURIComponent(id) : id);

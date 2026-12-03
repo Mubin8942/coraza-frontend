@@ -28,6 +28,10 @@ export type AuthConfig = {
   azure: boolean;
   /** APP_VERSION of the deployment, shown on the sign-in page */
   version?: string;
+  /** environment label from Admin Area > General, e.g. "Testing" */
+  envName?: string;
+  /** default gateway for the route Test drawer */
+  gatewayUrl?: string;
 };
 export type Role = 'admin' | 'editor' | 'viewer';
 export type SessionUser = {
@@ -46,7 +50,9 @@ export class AuthRequestError extends Error {
   constructor(
     public status: number,
     public code: string,
-    public retryAfter?: number
+    public retryAfter?: number,
+    /** the invalid field of a settings change */
+    public field?: string
   ) {
     super(code);
   }
@@ -65,7 +71,7 @@ const call = async <T>(path: string, init?: RequestInit): Promise<T> => {
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new AuthRequestError(res.status, body?.error || 'unknown', body?.retryAfter);
+    throw new AuthRequestError(res.status, body?.error || 'unknown', body?.retryAfter, body?.field);
   }
   return body as T;
 };
@@ -136,13 +142,17 @@ export type ConsoleUser = {
   lastLoginAt: string | null;
 };
 export type Permission = 'view' | 'test' | 'add' | 'edit' | 'delete' | 'manageUsers';
+export type GeneralSettings = {
+  envName: string;
+  gatewayUrl: string;
+  requireApproval: boolean;
+  defaultRole: Exclude<Role, 'admin'> | null;
+  allowedDomains: string[];
+  sessionHours: number;
+};
 export type ConsoleSettings = {
-  general: {
-    version: string;
-    signIn: { local: boolean; azure: boolean };
-    userStore: string;
-    users: Record<'total' | 'pending' | 'noRole' | Role, number>;
-  };
+  general: GeneralSettings;
+  microsoftSignIn: boolean;
   security: {
     permissions: Record<Role, Record<Permission, boolean>>;
     sessionHours: number;
@@ -160,6 +170,8 @@ const userPath = (u: Pick<ConsoleUser, 'source' | 'id'>) =>
 export const usersApi = {
   list: () => call<{ users: ConsoleUser[]; roles: Role[] }>('/users'),
   settings: () => call<ConsoleSettings>('/settings'),
+  saveGeneral: (general: GeneralSettings) =>
+    call<{ general: GeneralSettings }>('/settings/general', { method: 'PUT', body: JSON.stringify(general) }),
   create: (username: string, role: Role | null) =>
     call<{ user: ConsoleUser; temporaryPassword: string }>('/users', {
       method: 'POST',

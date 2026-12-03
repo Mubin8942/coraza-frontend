@@ -686,36 +686,44 @@
       "users": "User Management"
     },
     "hints": {
-      "general": "An overview of this console and its users.",
+      "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do, and how sign-in is protected. These come from the deployment's settings.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
     },
     "general": {
-      "usersTitle": "Users",
-      "tiles": {
-        "total": "Users",
-        "admin": "Admins",
-        "editor": "Editors",
-        "viewer": "Viewers",
-        "pending": "Waiting",
-        "noRole": "No role"
-      },
-      "openUsers": "Open User Management",
       "consoleTitle": "Console",
-      "version": "Version",
-      "signIn": "Sign-in methods",
-      "microsoft": "Microsoft Entra ID",
-      "local": "Local accounts",
-      "store": "Users are stored in",
-      "stores": {
-        "etcd": "etcd (shared by all console pods)",
-        "file": "A file on the console pod",
-        "memory": "Memory (lost on restart)",
-        "other": "Other"
-      },
-      "you": "Signed in as",
-      "attentionPending": "{{count}} waiting for activation.",
-      "attentionNoRole": "{{count}} active without a role."
+      "envName": "Environment name",
+      "envNameHint": "Shown next to the console name in the header, so everyone can see which environment they are in (for example Testing or Production).",
+      "envNamePlaceholder": "e.g. Testing",
+      "gatewayUrl": "Gateway URL for route tests",
+      "gatewayUrlHint": "Where the Test button on a route sends requests. Users can still change it for themselves in the test panel.",
+      "microsoftTitle": "Microsoft sign-in",
+      "microsoftOff": "Microsoft sign-in is not configured for this deployment. These settings apply once it is.",
+      "requireApproval": "Require approval for new accounts",
+      "requireApprovalHint": "When on, someone who signs in with Microsoft for the first time waits until an administrator activates them in User Management.",
+      "defaultRole": "Role for new accounts",
+      "defaultRoleHintApproval": "Pre-selected for new accounts, so you only need to activate them. You can still change it per user.",
+      "defaultRoleHintAuto": "New accounts get this role right away. Administrators are always chosen by hand.",
+      "allowedDomains": "Allowed e-mail domains",
+      "allowedDomainsHint": "Only Microsoft accounts from these domains can sign in. Leave empty to allow anyone in the tenant.",
+      "allowedDomainsPlaceholder": "e.g. robi.com.bd (press Enter)",
+      "sessionsTitle": "Sessions",
+      "sessionHours": "Session length",
+      "sessionHoursHint": "How long a sign-in lasts before the user must sign in again (1 to 24 hours). Applies to new sign-ins.",
+      "hours": "hours",
+      "save": "Save changes",
+      "discard": "Discard",
+      "unsaved": "You have unsaved changes.",
+      "saved": "Settings saved.",
+      "saveFailed": "Settings not saved. Check the highlighted field.",
+      "errors": {
+        "envName": "Up to 24 characters, no < or >.",
+        "gatewayUrl": "Enter an http:// or https:// address without a path query or password.",
+        "requireApproval": "Not a valid value.",
+        "defaultRole": "Pick a role: without approval, new accounts need one.",
+        "allowedDomains": "Enter domains like robi.com.bd (up to 20).",
+        "sessionHours": "Between 1 and 24 hours."
+      }
     },
     "security": {
       "rolesTitle": "Roles",
