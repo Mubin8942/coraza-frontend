@@ -56,6 +56,9 @@ i18n.use(initReactI18next).init({
   defaultNS,
   resources,
   fallbackLng: 'en',
+  // React escapes every rendered string already; escaping here too turned
+  // names like "Mubin/IT/..." into "Mubin&#x2F;IT&#x2F;..." on screen
+  interpolation: { escapeValue: false },
 });
 
 export default i18n;
