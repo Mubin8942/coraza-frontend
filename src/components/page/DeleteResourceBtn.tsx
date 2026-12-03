@@ -23,6 +23,7 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
+import { useAccess } from '@/hooks/useAccess';
 
 type DeleteResourceProps = {
   name: string;
@@ -47,6 +48,7 @@ export const DeleteResourceBtn = (props: DeleteResourceProps) => {
     ...btnProps
   } = props;
   const { t } = useTranslation();
+  const access = useAccess();
   const openModal = useCallbackRef(() =>
     modals.openConfirmModal({
       centered: true,
@@ -100,6 +102,8 @@ export const DeleteResourceBtn = (props: DeleteResourceProps) => {
           }),
     })
   );
+  // only administrators delete; the server refuses it for other roles too
+  if (!access.delete) return null;
   if (DeleteBtn) {
     return <DeleteBtn onClick={openModal} />;
   }

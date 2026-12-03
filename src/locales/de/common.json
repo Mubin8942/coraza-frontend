@@ -499,6 +499,13 @@
       "signOut": "Abmelden",
       "viaMicrosoft": "Microsoft-Konto",
       "localAccount": "Lokales Konto"
+    },
+    "role": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "none": "No role",
+      "pending": "Pending"
     }
   },
   "overview": {
@@ -640,6 +647,181 @@
       "access": "Access",
       "security": "Security",
       "plugins": "Plugins"
+    }
+  },
+  "access": {
+    "signedInAs": "Signed in as",
+    "checkAgain": "Check again",
+    "toDashboard": "Back to dashboard",
+    "inactive": {
+      "eyebrow": "Account pending",
+      "title": "Waiting for activation",
+      "text": "Your account was created when you signed in, but an administrator has to activate it and give it a role before you can use the console. You don't need to do anything else. Once it's activated, press \"Check again\" or sign in again."
+    },
+    "noRole": {
+      "eyebrow": "No role yet",
+      "title": "No role assigned",
+      "text": "Your account is active, but it doesn't have a role yet, so there is nothing you can see. Ask an administrator to give you the Viewer, Editor or Admin role, then press \"Check again\"."
+    },
+    "readOnly": {
+      "eyebrow": "Read-only",
+      "title": "You can't add things",
+      "text": "Your role can view and test everything, but not add or change it. Ask an administrator for the Editor role if you need to."
+    },
+    "adminOnly": {
+      "eyebrow": "Administrators only",
+      "title": "Admin Area is for admins",
+      "text": "Only users with the Admin role can open the Admin Area."
+    }
+  },
+  "admin": {
+    "navGroup": "Administration",
+    "title": "Admin Area",
+    "lede": "Console settings, security and the people who can use it.",
+    "pendingBadge_one": "{{count}} account waiting for activation",
+    "pendingBadge_other": "{{count}} accounts waiting for activation",
+    "tabs": {
+      "general": "General",
+      "security": "Security",
+      "users": "User Management"
+    },
+    "hints": {
+      "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
+      "security": "What each role may do. The console checks this on every request.",
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
+    },
+    "general": {
+      "consoleTitle": "Console",
+      "gatewayUrl": "Gateway URL for route tests",
+      "gatewayUrlHint": "Where the Test button on a route sends requests. Users can still change it for themselves in the test panel.",
+      "microsoftTitle": "Microsoft sign-in",
+      "microsoftOff": "Microsoft sign-in is not configured for this deployment. These settings apply once it is.",
+      "requireApproval": "Require approval for new accounts",
+      "requireApprovalHint": "When on, someone who signs in with Microsoft for the first time waits until an administrator activates them in User Management.",
+      "defaultRole": "Role for new accounts",
+      "defaultRoleHintApproval": "Pre-selected for new accounts, so you only need to activate them. You can still change it per user.",
+      "defaultRoleHintAuto": "New accounts get this role right away. Administrators are always chosen by hand.",
+      "allowedDomains": "Allowed e-mail domains",
+      "allowedDomainsHint": "Only Microsoft accounts from these domains can sign in. Leave empty to allow anyone in the tenant.",
+      "allowedDomainsPlaceholder": "e.g. robi.com.bd (press Enter)",
+      "sessionsTitle": "Sessions",
+      "sessionHours": "Session length",
+      "sessionHoursHint": "How long a sign-in lasts before the user must sign in again (1 to 24 hours). Applies to new sign-ins.",
+      "hours": "hours",
+      "save": "Save changes",
+      "discard": "Discard",
+      "unsaved": "You have unsaved changes.",
+      "saved": "Settings saved.",
+      "saveFailed": "Settings not saved. Check the highlighted field.",
+      "errors": {
+        "gatewayUrl": "Enter an http:// or https:// address without a path query or password.",
+        "requireApproval": "Not a valid value.",
+        "defaultRole": "Pick a role: without approval, new accounts need one.",
+        "allowedDomains": "Enter domains like robi.com.bd (up to 20).",
+        "sessionHours": "Between 1 and 24 hours."
+      }
+    },
+    "security": {
+      "rolesTitle": "Roles",
+      "rolesText": "The console server checks the role on every request to the gateway, so hiding a button is never the only protection.",
+      "permission": "Can",
+      "perms": {
+        "view": "View",
+        "test": "Test routes",
+        "add": "Add",
+        "edit": "Edit",
+        "delete": "Delete",
+        "manageUsers": "Manage users"
+      },
+      "permsHint": {
+        "view": "See every resource and setting",
+        "test": "Send test requests from a route's page",
+        "add": "Create routes, services, plugins and more",
+        "edit": "Change existing resources",
+        "delete": "Remove anything",
+        "manageUsers": "Use the Admin Area"
+      },
+      "allowed": "Allowed",
+      "denied": "Not allowed",
+      "noRoleText": "A user that is not active, or active without a role, can't see anything.",
+      "on": "On",
+      "off": "Off"
+    },
+    "users": {
+      "you": "You",
+      "never": "Never",
+      "search": "Search users",
+      "filter": {
+        "all": "All",
+        "pending": "Inactive",
+        "active": "Active"
+      },
+      "pendingTitle_one": "{{count}} account is waiting for activation.",
+      "pendingTitle_other": "{{count}} accounts are waiting for activation.",
+      "pendingText": "They signed in with Microsoft and can't see anything until you activate them and pick a role.",
+      "showPending": "Show them",
+      "table": {
+        "user": "User",
+        "signIn": "Sign-in",
+        "status": "Status",
+        "role": "Role",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "source": {
+        "azure": "Microsoft",
+        "local": "Local"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Waiting for activation",
+        "deactivated": "Deactivated"
+      },
+      "roleFor": "Role for {{user}}",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "resetPassword": "Reset password",
+      "empty": "No users match.",
+      "add": {
+        "button": "Add local user",
+        "title": "Add local user",
+        "username": "Username",
+        "usernameHint": "Letters, digits, . _ @ - (up to 64)",
+        "how": "The console creates a one-time password for you to pass on. The user must replace it at first sign-in.",
+        "submit": "Create user"
+      },
+      "tempPassword": {
+        "titleNew": "User created",
+        "titleReset": "Password reset",
+        "text": "One-time password for {{user}}:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "once": "This is shown only once. The user must choose a new password at first sign-in."
+      },
+      "delete": {
+        "title": "Delete user",
+        "text_local": "Delete the local account {{user}}? They are signed out at once.",
+        "text_azure": "Remove {{user}}? They are signed out. If they sign in with Microsoft again, they come back as a new, inactive account."
+      },
+      "done": {
+        "activated": "{{user}} is active.",
+        "activatedNoRole": "{{user}} is active but has no role yet. Pick one so they can see things.",
+        "deactivated": "{{user}} is deactivated.",
+        "role": "{{user}} is now {{role}}.",
+        "deleted": "{{user}} was removed."
+      },
+      "errors": {
+        "self": "You can't change or remove your own account here.",
+        "last_admin": "This would leave no active administrator.",
+        "exists": "A user with this name already exists.",
+        "invalid_request": "That value isn't allowed.",
+        "forbidden": "Only administrators can do this.",
+        "local_disabled": "Local sign-in is turned off.",
+        "not_found": "This user no longer exists.",
+        "username": "Use letters, digits, . _ @ - (up to 64).",
+        "load": "Couldn't load users.",
+        "unknown": "Something went wrong. Try again."
+      }
     }
   }
 }

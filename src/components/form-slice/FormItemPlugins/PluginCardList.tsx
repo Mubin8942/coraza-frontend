@@ -74,7 +74,7 @@ const PluginListItem = (props: PluginListItemProps) => {
         name={name}
         onAdd={() => onAdd?.(name)}
         onEdit={() => onEdit?.(name)}
-        onDelete={() => onDelete?.(name)}
+        onDelete={onDelete && (() => onDelete(name))}
         onView={() => onView?.(name)}
       />
     </li>

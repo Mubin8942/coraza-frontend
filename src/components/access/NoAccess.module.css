@@ -1,0 +1,84 @@
+.wrap {
+  display: flex;
+  justify-content: center;
+  padding: 72px 16px;
+}
+.card {
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 36px 32px;
+  border: 1px solid var(--c-rule);
+  border-radius: 16px;
+  background: var(--c-paper);
+  box-shadow: 0 1px 2px rgb(23 18 26 / 4%), 0 12px 32px -18px rgb(23 18 26 / 18%);
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(195 13 66 / 8%);
+  color: var(--c-crimson);
+  font-size: 22px;
+}
+.wrap[data-reason='inactive'] .icon {
+  background: rgb(251 184 51 / 16%);
+  color: #9a6400;
+}
+.eyebrow {
+  margin: 22px 0 6px;
+  font-family: var(--c-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--c-ink);
+}
+.dot {
+  color: var(--c-red);
+}
+.text {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--c-ink-2);
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #faf8f9;
+  font-size: 13px;
+}
+.who dt {
+  font-family: var(--c-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+.who dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--c-ink);
+  word-break: break-all;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}

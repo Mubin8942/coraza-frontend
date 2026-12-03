@@ -28,18 +28,29 @@ export type AuthConfig = {
   azure: boolean;
   /** APP_VERSION of the deployment, shown on the sign-in page */
   version?: string;
+  /** default gateway for the route Test drawer */
+  gatewayUrl?: string;
 };
+export type Role = 'admin' | 'editor' | 'viewer';
 export type SessionUser = {
   name: string;
   source: 'local' | 'azure';
   mustChangePassword: boolean;
+  /** null: no role assigned yet (or the account is not active) */
+  role: Role | null;
+  /** false: a Microsoft account waiting for activation, or deactivated */
+  active: boolean;
+  /** Microsoft display name, '' for local accounts */
+  displayName: string;
 };
 
 export class AuthRequestError extends Error {
   constructor(
     public status: number,
     public code: string,
-    public retryAfter?: number
+    public retryAfter?: number,
+    /** the invalid field of a settings change */
+    public field?: string
   ) {
     super(code);
   }
@@ -58,7 +69,7 @@ const call = async <T>(path: string, init?: RequestInit): Promise<T> => {
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new AuthRequestError(res.status, body?.error || 'unknown', body?.retryAfter);
+    throw new AuthRequestError(res.status, body?.error || 'unknown', body?.retryAfter, body?.field);
   }
   return body as T;
 };
@@ -115,4 +126,51 @@ export const safeRedirect = (target: unknown): string => {
     return '/';
   }
   return target === '/login' || target.startsWith('/login?') ? '/' : target;
+};
+
+// ---------- user management (administrators only, see server/app.mjs) ----------
+export type ConsoleUser = {
+  id: string;
+  source: 'local' | 'azure';
+  displayName: string;
+  role: Role | null;
+  active: boolean;
+  mustChangePassword: boolean;
+  createdAt: string | null;
+  lastLoginAt: string | null;
+};
+export type Permission = 'view' | 'test' | 'add' | 'edit' | 'delete' | 'manageUsers';
+export type GeneralSettings = {
+  gatewayUrl: string;
+  requireApproval: boolean;
+  defaultRole: Exclude<Role, 'admin'> | null;
+  allowedDomains: string[];
+  sessionHours: number;
+};
+export type ConsoleSettings = {
+  general: GeneralSettings;
+  microsoftSignIn: boolean;
+  security: {
+    permissions: Record<Role, Record<Permission, boolean>>;
+  };
+};
+
+const userPath = (u: Pick<ConsoleUser, 'source' | 'id'>) =>
+  `/users/${u.source}/${encodeURIComponent(u.id)}`;
+
+export const usersApi = {
+  list: () => call<{ users: ConsoleUser[]; roles: Role[] }>('/users'),
+  settings: () => call<ConsoleSettings>('/settings'),
+  saveGeneral: (general: GeneralSettings) =>
+    call<{ general: GeneralSettings }>('/settings/general', { method: 'PUT', body: JSON.stringify(general) }),
+  create: (username: string, role: Role | null) =>
+    call<{ user: ConsoleUser; temporaryPassword: string }>('/users', {
+      method: 'POST',
+      body: JSON.stringify({ username, role }),
+    }),
+  update: (u: Pick<ConsoleUser, 'source' | 'id'>, change: { role?: Role | null; active?: boolean }) =>
+    call<{ user: ConsoleUser }>(userPath(u), { method: 'PATCH', body: JSON.stringify(change) }),
+  remove: (u: Pick<ConsoleUser, 'source' | 'id'>) => call<void>(userPath(u), { method: 'DELETE' }),
+  resetPassword: (u: Pick<ConsoleUser, 'source' | 'id'>) =>
+    call<{ temporaryPassword: string }>(`${userPath(u)}/reset-password`, { method: 'POST' }),
 };

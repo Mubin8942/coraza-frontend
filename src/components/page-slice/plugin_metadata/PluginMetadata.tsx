@@ -32,6 +32,7 @@ import {
   PluginEditorDrawer,
 } from '@/components/form-slice/FormItemPlugins/PluginEditorDrawer';
 import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
+import { useAccess } from '@/hooks/useAccess';
 
 import { usePluginMetadataList } from './hooks';
 
@@ -140,25 +141,30 @@ export const PluginMetadata = () => {
     [deleteMetadata]
   );
 
+  const access = useAccess();
+
   return (
     <Drawer.Stack>
       <Group>
         <PluginCardListSearch search={search} setSearch={setSearch} />
+        {access.add && (
         <SelectPluginsDrawer
           plugins={unSelected}
           onAdd={(name) => handleOpen('add', name)}
           opened={selectPluginsOpened}
           setOpened={setSelectPluginsOpened}
         />
+        )}
       </Group>
       <PluginCardList
-        mode="edit"
+        mode={access.edit ? 'edit' : 'view'}
         placeholder={t('pluginMetadata.search')}
         mah="60vh"
         search={search}
         plugins={hasConfigNames}
-        onDelete={handleDelete}
+        onDelete={access.delete ? handleDelete : undefined}
         onEdit={(name) => handleOpen('edit', name)}
+        onView={(name) => handleOpen('view', name)}
       />
       <PluginEditorDrawer
         mode={mode}

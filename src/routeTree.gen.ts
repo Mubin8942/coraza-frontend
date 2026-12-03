@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminGeneralRouteImport } from './routes/admin/general'
+import { Route as AdminSecurityRouteImport } from './routes/admin/security'
+import { Route as AdminUserManagementRouteImport } from './routes/admin/user-management'
 import { Route as Consumer_groupsIndexRouteImport } from './routes/consumer_groups/index'
 import { Route as Consumer_groupsAddRouteImport } from './routes/consumer_groups/add'
 import { Route as ConsumersIndexRouteImport } from './routes/consumers/index'
@@ -74,6 +78,26 @@ const DashboardRoute = DashboardRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGeneralRoute = AdminGeneralRouteImport.update({
+  id: '/admin/general',
+  path: '/admin/general',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSecurityRoute = AdminSecurityRouteImport.update({
+  id: '/admin/security',
+  path: '/admin/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUserManagementRoute = AdminUserManagementRouteImport.update({
+  id: '/admin/user-management',
+  path: '/admin/user-management',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Consumer_groupsIndexRoute = Consumer_groupsIndexRouteImport.update({
@@ -331,6 +355,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/admin/general': typeof AdminGeneralRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/user-management': typeof AdminUserManagementRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
   '/custom_plugins/add': typeof Custom_pluginsAddRoute
@@ -343,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/ssls/add': typeof SslsAddRoute
   '/stream_routes/add': typeof Stream_routesAddRoute
   '/upstreams/add': typeof UpstreamsAddRoute
+  '/admin/': typeof AdminIndexRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
   '/custom_plugins/': typeof Custom_pluginsIndexRoute
@@ -384,6 +412,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/admin/general': typeof AdminGeneralRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/user-management': typeof AdminUserManagementRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
   '/custom_plugins/add': typeof Custom_pluginsAddRoute
@@ -396,6 +427,7 @@ export interface FileRoutesByTo {
   '/ssls/add': typeof SslsAddRoute
   '/stream_routes/add': typeof Stream_routesAddRoute
   '/upstreams/add': typeof UpstreamsAddRoute
+  '/admin': typeof AdminIndexRoute
   '/consumer_groups': typeof Consumer_groupsIndexRoute
   '/consumers': typeof ConsumersIndexRoute
   '/custom_plugins': typeof Custom_pluginsIndexRoute
@@ -436,6 +468,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/admin/general': typeof AdminGeneralRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/user-management': typeof AdminUserManagementRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
   '/custom_plugins/add': typeof Custom_pluginsAddRoute
@@ -448,6 +483,7 @@ export interface FileRoutesById {
   '/ssls/add': typeof SslsAddRoute
   '/stream_routes/add': typeof Stream_routesAddRoute
   '/upstreams/add': typeof UpstreamsAddRoute
+  '/admin/': typeof AdminIndexRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
   '/custom_plugins/': typeof Custom_pluginsIndexRoute
@@ -491,6 +527,9 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/admin/general'
+    | '/admin/security'
+    | '/admin/user-management'
     | '/consumer_groups/add'
     | '/consumers/add'
     | '/custom_plugins/add'
@@ -503,6 +542,7 @@ export interface FileRouteTypes {
     | '/ssls/add'
     | '/stream_routes/add'
     | '/upstreams/add'
+    | '/admin/'
     | '/consumer_groups/'
     | '/consumers/'
     | '/custom_plugins/'
@@ -544,6 +584,9 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/admin/general'
+    | '/admin/security'
+    | '/admin/user-management'
     | '/consumer_groups/add'
     | '/consumers/add'
     | '/custom_plugins/add'
@@ -556,6 +599,7 @@ export interface FileRouteTypes {
     | '/ssls/add'
     | '/stream_routes/add'
     | '/upstreams/add'
+    | '/admin'
     | '/consumer_groups'
     | '/consumers'
     | '/custom_plugins'
@@ -595,6 +639,9 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/admin/general'
+    | '/admin/security'
+    | '/admin/user-management'
     | '/consumer_groups/add'
     | '/consumers/add'
     | '/custom_plugins/add'
@@ -607,6 +654,7 @@ export interface FileRouteTypes {
     | '/ssls/add'
     | '/stream_routes/add'
     | '/upstreams/add'
+    | '/admin/'
     | '/consumer_groups/'
     | '/consumers/'
     | '/custom_plugins/'
@@ -649,6 +697,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
+  AdminGeneralRoute: typeof AdminGeneralRoute
+  AdminSecurityRoute: typeof AdminSecurityRoute
+  AdminUserManagementRoute: typeof AdminUserManagementRoute
   Consumer_groupsAddRoute: typeof Consumer_groupsAddRoute
   ConsumersAddRoute: typeof ConsumersAddRoute
   Custom_pluginsAddRoute: typeof Custom_pluginsAddRoute
@@ -661,6 +712,7 @@ export interface RootRouteChildren {
   SslsAddRoute: typeof SslsAddRoute
   Stream_routesAddRoute: typeof Stream_routesAddRoute
   UpstreamsAddRoute: typeof UpstreamsAddRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   Consumer_groupsIndexRoute: typeof Consumer_groupsIndexRoute
   ConsumersIndexRoute: typeof ConsumersIndexRoute
   Custom_pluginsIndexRoute: typeof Custom_pluginsIndexRoute
@@ -709,6 +761,34 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/general': {
+      id: '/admin/general'
+      path: '/admin/general'
+      fullPath: '/admin/general'
+      preLoaderRoute: typeof AdminGeneralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/security': {
+      id: '/admin/security'
+      path: '/admin/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof AdminSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/user-management': {
+      id: '/admin/user-management'
+      path: '/admin/user-management'
+      fullPath: '/admin/user-management'
+      preLoaderRoute: typeof AdminUserManagementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/consumer_groups/': {
@@ -1103,6 +1183,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
+  AdminGeneralRoute: AdminGeneralRoute,
+  AdminSecurityRoute: AdminSecurityRoute,
+  AdminUserManagementRoute: AdminUserManagementRoute,
   Consumer_groupsAddRoute: Consumer_groupsAddRoute,
   ConsumersAddRoute: ConsumersAddRoute,
   Custom_pluginsAddRoute: Custom_pluginsAddRoute,
@@ -1115,6 +1198,7 @@ const rootRouteChildren: RootRouteChildren = {
   SslsAddRoute: SslsAddRoute,
   Stream_routesAddRoute: Stream_routesAddRoute,
   UpstreamsAddRoute: UpstreamsAddRoute,
+  AdminIndexRoute: AdminIndexRoute,
   Consumer_groupsIndexRoute: Consumer_groupsIndexRoute,
   ConsumersIndexRoute: ConsumersIndexRoute,
   Custom_pluginsIndexRoute: Custom_pluginsIndexRoute,

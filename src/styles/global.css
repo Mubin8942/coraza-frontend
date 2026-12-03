@@ -56,6 +56,11 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 10px 22px -12px rgb(195 13 66 / 60%);
 }
+.mantine-Button-root[data-variant='gradient']:is(:disabled, [data-disabled]):not([data-loading]) {
+  background: rgb(23 18 26 / 8%);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
+}
 .mantine-Button-root[data-variant='gradient'] .mantine-Button-section {
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

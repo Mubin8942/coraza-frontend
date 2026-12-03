@@ -53,6 +53,9 @@ export const UserMenu = () => {
   if (auth.status !== 'authenticated') return null;
   const { user } = auth;
   const sourceLabel = user.source === 'azure' ? t('auth.user.viaMicrosoft') : t('auth.user.localAccount');
+  // the button shows what the user may do, not how they signed in
+  const roleKey = !user.active ? 'pending' : (user.role ?? 'none');
+  const roleLabel = t(`auth.role.${roleKey}`);
 
   const signOut = async () => {
     await logout().catch(() => undefined);
@@ -73,7 +76,9 @@ export const UserMenu = () => {
           </span>
           <span className={classes.who}>
             <span className={classes.userName}>{user.name}</span>
-            <span className={classes.userSource}>{sourceLabel}</span>
+            <span className={classes.userSource} data-role={roleKey}>
+              {roleLabel}
+            </span>
           </span>
           <IconChevron className={classes.chevron} aria-hidden focusable="false" />
         </UnstyledButton>
@@ -84,10 +89,14 @@ export const UserMenu = () => {
             {initials(user.name)}
           </span>
           <div className={classes.cardText}>
-            <div className={classes.cardName}>{user.name}</div>
-            <span className={classes.badge} data-source={user.source}>
-              {sourceLabel}
-            </span>
+            {user.displayName && <div className={classes.cardName}>{user.displayName}</div>}
+            <div className={user.displayName ? classes.cardSub : classes.cardName}>{user.name}</div>
+            <div className={classes.cardMeta}>
+              <span className={classes.badge} data-role={roleKey}>
+                {roleLabel}
+              </span>
+              <span className={classes.cardSource}>{sourceLabel}</span>
+            </div>
           </div>
         </div>
         <Menu.Divider />

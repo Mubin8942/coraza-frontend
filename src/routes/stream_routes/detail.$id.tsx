@@ -38,6 +38,7 @@ import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
+import { EditBtn } from '@/components/page/EditBtn';
 import PageHeader from '@/components/page/PageHeader';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { API_STREAM_ROUTES } from '@/config/constant';
@@ -135,13 +136,7 @@ export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
           }),
           extra: (
             <Group>
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="compact-sm"
-                variant="gradient"
-              >
-                {t('form.btn.edit')}
-              </Button>
+              <EditBtn onClick={() => setReadOnly(false)} />
               <DeleteResourceBtn
                 mode="detail"
                 name={t('streamRoutes.singular')}

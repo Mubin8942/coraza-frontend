@@ -136,7 +136,12 @@ export class AzureOidc {
     return tokens.id_token;
   }
 
-  /** Verifies the ID token and returns { name, oid, groups }. */
+  /** True when sign-in is limited to AZURE_ALLOWED_GROUPS. */
+  get restrictsGroups() {
+    return this.#cfg.allowedGroups.length > 0;
+  }
+
+  /** Verifies the ID token and returns { name, oid, displayName }. */
   async verifyIdToken(idToken, expectedNonce) {
     const parts = typeof idToken === 'string' ? idToken.split('.') : [];
     if (parts.length !== 3) throw new OidcError('bad_token', 'malformed JWT');
@@ -167,6 +172,7 @@ export class AzureOidc {
       if (!groups.some((g) => allowed.includes(g))) throw new OidcError('forbidden', 'not in an allowed group');
     }
     const name = String(c.preferred_username || c.email || c.upn || c.name || c.oid || 'azure-user').slice(0, 128);
-    return { name, oid: c.oid };
+    const displayName = typeof c.name === 'string' ? c.name.slice(0, 128) : '';
+    return { name, oid: c.oid, displayName };
   }
 }

@@ -26,6 +26,7 @@ import { RouteLinkBtn } from '@/components/Btn';
 import { SKIP_INTERCEPTOR_HEADER } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
+import { useAccess } from '@/hooks/useAccess';
 import { setupMonacoEditor } from '@/utils/monaco';
 
 import {
@@ -49,6 +50,9 @@ type Props = { mode: 'add' | 'edit'; initial?: CustomPlugin; modulesSupported?: 
 
 export const CustomPluginForm = ({ mode, initial, modulesSupported = true }: Props) => {
   const { t } = useTranslation();
+  const access = useAccess();
+  // viewers read the code; editors and administrators may save it
+  const canSave = mode === 'add' ? access.add : access.edit;
   const navigate = useNavigate();
   const [kind, setKind] = useState<Kind>(initial?.kind ?? 'snippet');
   const [id, setId] = useState(initial?.id ?? '');
@@ -199,6 +203,7 @@ export const CustomPluginForm = ({ mode, initial, modulesSupported = true }: Pro
               tabSize: 2,
               scrollBeyondLastLine: false,
               automaticLayout: true,
+              readOnly: !canSave,
             }}
           />
         </div>
@@ -208,9 +213,11 @@ export const CustomPluginForm = ({ mode, initial, modulesSupported = true }: Pro
           </div>
         )}
         <div className={classes.foot}>
-          <Button type="submit" variant="gradient" loading={busy}>
-            {t('customPlugins.form.save')}
-          </Button>
+          {canSave && (
+            <Button type="submit" variant="gradient" loading={busy}>
+              {t('customPlugins.form.save')}
+            </Button>
+          )}
           <RouteLinkBtn variant="outline" color="dark" to={'/custom_plugins' as never}>
             {t('customPlugins.form.cancel')}
           </RouteLinkBtn>

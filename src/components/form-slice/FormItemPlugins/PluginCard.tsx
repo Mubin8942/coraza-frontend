@@ -73,6 +73,7 @@ export const PluginCard = (props: PluginCardProps) => {
             >
               {t('form.btn.edit')}
             </Button>
+            {onDelete && (
             <Button
               size="compact-xs"
               variant="light"
@@ -96,6 +97,7 @@ export const PluginCard = (props: PluginCardProps) => {
             >
               {t('form.btn.delete')}
             </Button>
+            )}
           </>
         )}
       </Group>
