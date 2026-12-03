@@ -37,11 +37,16 @@ const DisplayDate = () => {
   );
 };
 
-const FormItemID = () => {
+const FormItemID = (props: { required?: boolean }) => {
   const { control } = useFormContext<APISIXType['Info']>();
   const { t } = useTranslation();
   return (
-    <FormItemTextInput control={control} name="id" label={t('form.info.id')} />
+    <FormItemTextInput
+      control={control}
+      name="id"
+      label={t('form.info.id')}
+      withAsterisk={props.required}
+    />
   );
 };
 
@@ -59,7 +64,7 @@ export const FormSectionCustomID = () => {
       <FormItemTextInput
         control={control}
         name="id"
-        label={t('form.info.idOptional')}
+        label={t('form.info.id')}
         description={t('form.info.idHint')}
         placeholder={t('form.info.idPlaceholder')}
         maxLength={64}
@@ -88,7 +93,7 @@ export const FormSectionGeneral = (props: FormSectionGeneralProps) => {
   // Using disable directly on the component will cause rhf to ignore the value
   return (
     <FormSection legend={t('form.general.title')} disabled={readOnly}>
-      {showID && <FormItemID />}
+      {showID && <FormItemID required={!readOnly} />}
       {showID && showDate && <Divider my="lg" />}
       <input type="hidden" {...register('create_time')} />
       <input type="hidden" {...register('update_time')} />

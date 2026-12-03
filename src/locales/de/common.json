@@ -58,7 +58,6 @@
       "create_time": "Erstellt am",
       "id": "ID",
       "idHint": "Leer lassen, um eine zu erzeugen. Buchstaben, Ziffern, - _ und . (bis 64). Kann später nicht geändert werden.",
-      "idOptional": "ID (optional)",
       "idPlaceholder": "z. B. orders-api",
       "idTaken": "Die ID \"{{id}}\" wird bereits verwendet. Bitte eine andere wählen.",
       "title": "Information",

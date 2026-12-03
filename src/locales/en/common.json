@@ -58,7 +58,6 @@
       "create_time": "Created At",
       "id": "ID",
       "idHint": "Leave empty to generate one. Letters, digits, - _ and . (up to 64). It cannot be changed later.",
-      "idOptional": "ID (optional)",
       "idPlaceholder": "e.g. orders-api",
       "idTaken": "ID \"{{id}}\" is already in use. Choose another one.",
       "title": "Information",

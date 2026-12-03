@@ -37,16 +37,19 @@ const VaultSecretForm = () => {
         control={control}
         name="uri"
         label={t('form.secrets.vault.uri')}
+        withAsterisk
       />
       <FormItemTextInput
         control={control}
         name="prefix"
         label={t('form.secrets.vault.prefix')}
+        withAsterisk
       />
       <FormItemPasswordInput
         control={control}
         name="token"
         label={t('form.secrets.vault.token')}
+        withAsterisk
       />
       <FormItemTextInput
         control={control}
@@ -67,11 +70,13 @@ const AWSSecretForm = () => {
         control={control}
         name="access_key_id"
         label={t('form.secrets.aws.access_key_id')}
+        withAsterisk
       />
       <FormItemPasswordInput
         control={control}
         name="secret_access_key"
         label={t('form.secrets.aws.secret_access_key')}
+        withAsterisk
       />
       <FormItemPasswordInput
         control={control}
