@@ -366,14 +366,13 @@ export const createApp = (cfg, deps) => {
     if (sub === '/health') return json(res, 200, { status: 'ok' });
 
     if (sub === '/config' && req.method === 'GET') {
-      // shown before sign-in too: the environment label and the test gateway are not secret
+      // the gateway URL for route tests is public, like the gateway itself
       const s = await getSettings().catch(() => defaultSettings());
       return json(res, 200, {
         mode: 'session',
         local: cfg.localLogin,
         azure: !!deps.azure,
         version: cfg.appVersion || '',
-        envName: s.envName,
         gatewayUrl: s.gatewayUrl,
       });
     }

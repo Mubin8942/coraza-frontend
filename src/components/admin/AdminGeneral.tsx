@@ -31,7 +31,7 @@ import classes from './Admin.module.css';
 import { consoleSettingsKey, useConsoleSettings } from './useConsoleUsers';
 
 type Field = keyof GeneralSettings;
-const FIELDS: Field[] = ['envName', 'gatewayUrl', 'requireApproval', 'defaultRole', 'allowedDomains', 'sessionHours'];
+const FIELDS: Field[] = ['gatewayUrl', 'requireApproval', 'defaultRole', 'allowedDomains', 'sessionHours'];
 const same = (a: GeneralSettings, b: GeneralSettings) => JSON.stringify(a) === JSON.stringify(b);
 
 const Row = ({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) => (
@@ -61,9 +61,9 @@ export const AdminGeneral = () => {
       setForm(r.general);
       setBad(null);
       await queryClient.invalidateQueries({ queryKey: consoleSettingsKey });
-      // the header label and the test gateway follow at once
+      // the route Test panel uses the new gateway at once
       if (auth.status === 'authenticated') {
-        setAuth({ ...auth, config: { ...auth.config, envName: r.general.envName, gatewayUrl: r.general.gatewayUrl } });
+        setAuth({ ...auth, config: { ...auth.config, gatewayUrl: r.general.gatewayUrl } });
       }
       notifications.show({ message: t('admin.general.saved'), color: 'green' });
     },
@@ -93,16 +93,6 @@ export const AdminGeneral = () => {
     <form className={classes.stack} onSubmit={submit} aria-label={t('admin.tabs.general')}>
       <section className={classes.card}>
         <h2 className={classes.cardHead}>{t('admin.general.consoleTitle')}</h2>
-        <Row label={t('admin.general.envName')} hint={t('admin.general.envNameHint')}>
-          <TextInput
-            value={form.envName}
-            onChange={(e) => set('envName', e.currentTarget.value)}
-            placeholder={t('admin.general.envNamePlaceholder')}
-            maxLength={24}
-            error={err('envName')}
-            aria-label={t('admin.general.envName')}
-          />
-        </Row>
         <Row label={t('admin.general.gatewayUrl')} hint={t('admin.general.gatewayUrlHint')}>
           <TextInput
             value={form.gatewayUrl}

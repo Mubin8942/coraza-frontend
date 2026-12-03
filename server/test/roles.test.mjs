@@ -309,7 +309,7 @@ describe('user management endpoints', () => {
     const s = await (await call(a, '/ui/auth/settings', { cookie: c.admin })).json();
     assert.equal(s.security.permissions.editor.delete, false);
     assert.equal(s.security.permissions.viewer.edit, false);
-    assert.deepEqual(s.general, { envName: '', gatewayUrl: '', requireApproval: true, defaultRole: null, allowedDomains: [], sessionHours: 8 });
+    assert.deepEqual(s.general, { gatewayUrl: '', requireApproval: true, defaultRole: null, allowedDomains: [], sessionHours: 8 });
     assert.ok(!JSON.stringify(s).includes('server-side-admin-key'));
   });
 
@@ -331,21 +331,20 @@ describe('general settings', () => {
   const save = (body, cookie = c.admin, headers) => call(a, '/ui/auth/settings/general', { method: 'PUT', cookie, body, headers });
 
   it('only an administrator may change them, same-origin only', async () => {
-    assert.equal((await save({ envName: 'x' }, null)).status, 401);
-    assert.equal((await save({ envName: 'x' }, c.editor)).status, 403);
-    assert.equal((await save({ envName: 'x' }, c.admin, { 'sec-fetch-site': 'cross-site' })).status, 403);
+    assert.equal((await save({ sessionHours: 2 }, null)).status, 401);
+    assert.equal((await save({ sessionHours: 2 }, c.editor)).status, 403);
+    assert.equal((await save({ sessionHours: 2 }, c.admin, { 'sec-fetch-site': 'cross-site' })).status, 403);
     assert.equal((await call(a, '/ui/auth/settings/general', { method: 'POST', cookie: c.admin, body: {} })).status, 405);
   });
 
   it('saves, applies to /config and is logged with who changed it', async () => {
-    const r = await save({ envName: ' Testing ', gatewayUrl: 'https://dev-rbs.robi.com.bd/', allowedDomains: ['Robi.com.bd', '@robi.com.bd'], sessionHours: 4 });
+    const r = await save({ gatewayUrl: 'https://dev-rbs.robi.com.bd/', allowedDomains: ['Robi.com.bd', '@robi.com.bd'], sessionHours: 4 });
     assert.equal(r.status, 200);
     const g = (await r.json()).general;
-    assert.equal(g.envName, 'Testing');
     assert.equal(g.gatewayUrl, 'https://dev-rbs.robi.com.bd');
     assert.deepEqual(g.allowedDomains, ['robi.com.bd']);
     const cfg = await (await fetch(`${a.url}/ui/auth/config`)).json();
-    assert.equal(cfg.envName, 'Testing');
+    assert.equal('envName' in cfg, false);
     assert.equal(cfg.gatewayUrl, 'https://dev-rbs.robi.com.bd');
     assert.ok(a.logs.some((l) => l.event === 'settings_updated' && l.by === 'admin'));
   });
@@ -357,8 +356,6 @@ describe('general settings', () => {
 
   it('rejects bad values and keeps the old ones', async () => {
     const bad = [
-      { envName: 'x'.repeat(25) },
-      { envName: '<script>' },
       { gatewayUrl: 'javascript:alert(1)' },
       { gatewayUrl: 'https://user:pw@gw.example' },
       { gatewayUrl: 'ftp://gw.example' },
@@ -378,7 +375,7 @@ describe('general settings', () => {
       assert.equal(r.status, 400, JSON.stringify(body));
     }
     const s = await (await call(a, '/ui/auth/settings', { cookie: c.admin })).json();
-    assert.equal(s.general.envName, 'Testing');
+    assert.equal(s.general.gatewayUrl, 'https://dev-rbs.robi.com.bd');
     assert.equal(s.general.sessionHours, 4);
   });
 });

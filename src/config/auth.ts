@@ -28,8 +28,6 @@ export type AuthConfig = {
   azure: boolean;
   /** APP_VERSION of the deployment, shown on the sign-in page */
   version?: string;
-  /** environment label from Admin Area > General, e.g. "Testing" */
-  envName?: string;
   /** default gateway for the route Test drawer */
   gatewayUrl?: string;
 };
@@ -143,7 +141,6 @@ export type ConsoleUser = {
 };
 export type Permission = 'view' | 'test' | 'add' | 'edit' | 'delete' | 'manageUsers';
 export type GeneralSettings = {
-  envName: string;
   gatewayUrl: string;
   requireApproval: boolean;
   defaultRole: Exclude<Role, 'admin'> | null;

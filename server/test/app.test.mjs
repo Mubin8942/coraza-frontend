@@ -99,7 +99,7 @@ describe('local sign-in', () => {
 
   it('reports the sign-in methods', async () => {
     const r = await fetch(`${a.url}/ui/auth/config`);
-    assert.deepEqual(await r.json(), { mode: 'session', local: true, azure: false, version: '', envName: '', gatewayUrl: '' });
+    assert.deepEqual(await r.json(), { mode: 'session', local: true, azure: false, version: '', gatewayUrl: '' });
   });
   it('requires the same-origin header and origin', async () => {
     const body = JSON.stringify({ username: 'admin', password: 'admin' });
@@ -283,7 +283,7 @@ describe('API key callers and settings', () => {
     const { cookie } = await login(a.url);
     await a.close();
     const b = await startApp({ localLogin: false });
-    assert.deepEqual(await (await fetch(`${b.url}/ui/auth/config`)).json(), { mode: 'session', local: false, azure: false, version: '', envName: '', gatewayUrl: '' });
+    assert.deepEqual(await (await fetch(`${b.url}/ui/auth/config`)).json(), { mode: 'session', local: false, azure: false, version: '', gatewayUrl: '' });
     assert.equal((await login(b.url)).res.status, 404);
     assert.equal((await fetch(`${b.url}/ui/auth/me`, { headers: { cookie } })).status, 401);
     await b.close();

@@ -23,8 +23,6 @@ const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{
 const MAX_DOMAINS = 20;
 
 export const defaultSettings = (sessionHours = 8) => ({
-  /** shown next to the product name in the header, e.g. "Testing" */
-  envName: '',
   /** where the route Test drawer sends requests, e.g. https://dev-rbs.robi.com.bd */
   gatewayUrl: '',
   /** new Microsoft accounts wait for an administrator */
@@ -54,12 +52,6 @@ const isUrl = (v) => {
 export const validateSettings = (body, current) => {
   if (!body || typeof body !== 'object') return { error: 'body' };
   const next = { ...current };
-  if ('envName' in body) {
-    const v = body.envName;
-     
-    if (typeof v !== 'string' || v.trim().length > 24 || /[\u0000-\u001f\u007f<>]/.test(v)) return { error: 'envName' };
-    next.envName = v.trim();
-  }
   if ('gatewayUrl' in body) {
     const v = typeof body.gatewayUrl === 'string' ? body.gatewayUrl.trim().replace(/\/+$/, '') : null;
     if (v === null || v.length > 256 || (v !== '' && !isUrl(v))) return { error: 'gatewayUrl' };

@@ -692,9 +692,6 @@
     },
     "general": {
       "consoleTitle": "Console",
-      "envName": "Environment name",
-      "envNameHint": "Shown next to the console name in the header, so everyone can see which environment they are in (for example Testing or Production).",
-      "envNamePlaceholder": "e.g. Testing",
       "gatewayUrl": "Gateway URL for route tests",
       "gatewayUrlHint": "Where the Test button on a route sends requests. Users can still change it for themselves in the test panel.",
       "microsoftTitle": "Microsoft sign-in",
@@ -717,7 +714,6 @@
       "saved": "Settings saved.",
       "saveFailed": "Settings not saved. Check the highlighted field.",
       "errors": {
-        "envName": "Up to 24 characters, no < or >.",
         "gatewayUrl": "Enter an http:// or https:// address without a path query or password.",
         "requireApproval": "Not a valid value.",
         "defaultRole": "Pick a role: without approval, new accounts need one.",
