@@ -129,7 +129,7 @@ describe('local sign-in', () => {
   it('signs in with the bootstrap admin/admin and forces a password change', async () => {
     const { res, cookie, body } = await login(a.url);
     assert.equal(res.status, 200);
-    assert.deepEqual(body.user, { name: 'admin', source: 'local', mustChangePassword: true });
+    assert.deepEqual(body.user, { name: 'admin', source: 'local', mustChangePassword: true, role: 'admin', active: true, displayName: '' });
     const set = res.headers.getSetCookie()[0];
     for (const f of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/']) assert.ok(set.includes(f), f);
     // the admin key is never handed to the browser
@@ -299,7 +299,10 @@ describe('API key callers and settings', () => {
     await a.close();
   });
   it('answers 503 when the user store is down', async () => {
-    const down = { getUser: async () => { throw new StoreUnavailableError('down'); }, putUser: async () => { throw new StoreUnavailableError('down'); } };
+    const fail = async () => {
+      throw new StoreUnavailableError('down');
+    };
+    const down = { getUser: fail, putUser: fail, get: fail, put: fail, list: fail, listAll: fail, remove: fail };
     const a = await startApp({}, { store: down });
     assert.equal((await login(a.url)).res.status, 503);
     await a.close();
@@ -353,11 +356,16 @@ describe('Microsoft Entra ID sign-in', () => {
     assert.equal(r.headers.get('location'), '/ui/');
     const session = cookieOf(r);
     const me = await (await fetch(`${a.url}/ui/auth/me`, { headers: { cookie: session } })).json();
-    assert.deepEqual(me.user, { name: 'jane@robi.example', source: 'azure', mustChangePassword: false });
+    // first Microsoft sign-in: the account exists but waits for an administrator
+    assert.deepEqual(me.user, { name: 'jane@robi.example', source: 'azure', mustChangePassword: false, role: null, active: false, displayName: '' });
     // the verifier went to the token endpoint, the client secret was used
     const tr = idp.state.tokenRequests.at(-1);
     assert.equal(tr.client_secret, 'shh');
     assert.ok(tr.code_verifier.length >= 43);
+    assert.equal((await fetch(`${a.url}/apisix/admin/routes`, { headers: { cookie: session } })).status, 403);
+    // activated with a role by an administrator: access follows at once
+    await a.store.put('azure', { ...(await a.store.get('azure', 'jane@robi.example')), active: true, role: 'viewer' });
+    a.clock.t += 6000;
     assert.equal((await fetch(`${a.url}/apisix/admin/routes`, { headers: { cookie: session } })).status, 200);
   });
   const expectFail = async (mutate, code = 'azure_failed') => {

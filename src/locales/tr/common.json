@@ -499,6 +499,13 @@
       "signOut": "Oturumu kapat",
       "viaMicrosoft": "Microsoft hesabı",
       "localAccount": "Yerel hesap"
+    },
+    "role": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "none": "No role",
+      "pending": "Pending"
     }
   },
   "overview": {
@@ -640,6 +647,194 @@
       "access": "Access",
       "security": "Security",
       "plugins": "Plugins"
+    }
+  },
+  "access": {
+    "signedInAs": "Signed in as",
+    "checkAgain": "Check again",
+    "toDashboard": "Back to dashboard",
+    "inactive": {
+      "eyebrow": "Account pending",
+      "title": "Waiting for activation",
+      "text": "Your account was created when you signed in, but an administrator has to activate it and give it a role before you can use the console. You don't need to do anything else. Once it's activated, press \"Check again\" or sign in again."
+    },
+    "noRole": {
+      "eyebrow": "No role yet",
+      "title": "No role assigned",
+      "text": "Your account is active, but it doesn't have a role yet, so there is nothing you can see. Ask an administrator to give you the Viewer, Editor or Admin role, then press \"Check again\"."
+    },
+    "readOnly": {
+      "eyebrow": "Read-only",
+      "title": "You can't add things",
+      "text": "Your role can view and test everything, but not add or change it. Ask an administrator for the Editor role if you need to."
+    },
+    "adminOnly": {
+      "eyebrow": "Administrators only",
+      "title": "Admin Area is for admins",
+      "text": "Only users with the Admin role can open the Admin Area."
+    }
+  },
+  "admin": {
+    "navGroup": "Administration",
+    "title": "Admin Area",
+    "lede": "Console settings, security and the people who can use it.",
+    "pendingBadge_one": "{{count}} account waiting for activation",
+    "pendingBadge_other": "{{count}} accounts waiting for activation",
+    "tabs": {
+      "general": "General",
+      "security": "Security",
+      "users": "User Management"
+    },
+    "hints": {
+      "general": "An overview of this console and its users.",
+      "security": "What each role may do, and how sign-in is protected. These come from the deployment's settings.",
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
+    },
+    "general": {
+      "usersTitle": "Users",
+      "tiles": {
+        "total": "Users",
+        "admin": "Admins",
+        "editor": "Editors",
+        "viewer": "Viewers",
+        "pending": "Waiting",
+        "noRole": "No role"
+      },
+      "openUsers": "Open User Management",
+      "consoleTitle": "Console",
+      "version": "Version",
+      "signIn": "Sign-in methods",
+      "microsoft": "Microsoft Entra ID",
+      "local": "Local accounts",
+      "store": "Users are stored in",
+      "stores": {
+        "etcd": "etcd (shared by all console pods)",
+        "file": "A file on the console pod",
+        "memory": "Memory (lost on restart)",
+        "other": "Other"
+      },
+      "you": "Signed in as",
+      "attentionPending": "{{count}} waiting for activation.",
+      "attentionNoRole": "{{count}} active without a role."
+    },
+    "security": {
+      "rolesTitle": "Roles",
+      "rolesText": "The console server checks the role on every request to the gateway, so hiding a button is never the only protection.",
+      "permission": "Can",
+      "perms": {
+        "view": "View",
+        "test": "Test routes",
+        "add": "Add",
+        "edit": "Edit",
+        "delete": "Delete",
+        "manageUsers": "Manage users"
+      },
+      "permsHint": {
+        "view": "See every resource and setting",
+        "test": "Send test requests from a route's page",
+        "add": "Create routes, services, plugins and more",
+        "edit": "Change existing resources",
+        "delete": "Remove anything",
+        "manageUsers": "Use the Admin Area"
+      },
+      "allowed": "Allowed",
+      "denied": "Not allowed",
+      "noRoleText": "A user that is not active, or active without a role, can't see anything.",
+      "signInTitle": "Sign-in",
+      "session": "Session length",
+      "sessionValue": "{{hours}} hours",
+      "cookie": "Secure cookies (HTTPS only)",
+      "on": "On",
+      "off": "Off",
+      "password": "Local passwords",
+      "passwordValue": "At least {{min}} characters, {{classes}} of: lower case, upper case, digits, symbols",
+      "lockout": "Failed sign-ins",
+      "lockoutValue": "Locked for {{minutes}} minutes after {{user}} failures for one account or {{address}} from one address",
+      "newMicrosoft": "New Microsoft accounts",
+      "newMicrosoftValue": "Start inactive, without a role",
+      "groups": "Microsoft groups",
+      "groupsOn": "Only members of the allowed groups can sign in",
+      "groupsOff": "Anyone in the tenant can sign in (and then waits for activation)",
+      "apiKeyTitle": "Admin API key for scripts",
+      "apiKeyOn": "Requests that send the gateway's admin key (X-API-KEY) are passed through and get full access, without a role. Keep the key secret, or set API_KEY_PASSTHROUGH=false to allow signed-in users only.",
+      "apiKeyOff": "Only signed-in users can reach the gateway's Admin API through the console. Requests with an X-API-KEY and no session are refused.",
+      "fromDeployment": "These settings come from the deployment (Helm values / environment variables)."
+    },
+    "users": {
+      "you": "You",
+      "never": "Never",
+      "search": "Search users",
+      "filter": {
+        "all": "All",
+        "pending": "Inactive",
+        "active": "Active"
+      },
+      "pendingTitle_one": "{{count}} account is waiting for activation.",
+      "pendingTitle_other": "{{count}} accounts are waiting for activation.",
+      "pendingText": "They signed in with Microsoft and can't see anything until you activate them and pick a role.",
+      "showPending": "Show them",
+      "table": {
+        "user": "User",
+        "signIn": "Sign-in",
+        "status": "Status",
+        "role": "Role",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "source": {
+        "azure": "Microsoft",
+        "local": "Local"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Waiting for activation",
+        "deactivated": "Deactivated"
+      },
+      "roleFor": "Role for {{user}}",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "resetPassword": "Reset password",
+      "empty": "No users match.",
+      "add": {
+        "button": "Add local user",
+        "title": "Add local user",
+        "username": "Username",
+        "usernameHint": "Letters, digits, . _ @ - (up to 64)",
+        "how": "The console creates a one-time password for you to pass on. The user must replace it at first sign-in.",
+        "submit": "Create user"
+      },
+      "tempPassword": {
+        "titleNew": "User created",
+        "titleReset": "Password reset",
+        "text": "One-time password for {{user}}:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "once": "This is shown only once. The user must choose a new password at first sign-in."
+      },
+      "delete": {
+        "title": "Delete user",
+        "text_local": "Delete the local account {{user}}? They are signed out at once.",
+        "text_azure": "Remove {{user}}? They are signed out. If they sign in with Microsoft again, they come back as a new, inactive account."
+      },
+      "done": {
+        "activated": "{{user}} is active.",
+        "activatedNoRole": "{{user}} is active but has no role yet. Pick one so they can see things.",
+        "deactivated": "{{user}} is deactivated.",
+        "role": "{{user}} is now {{role}}.",
+        "deleted": "{{user}} was removed."
+      },
+      "errors": {
+        "self": "You can't change or remove your own account here.",
+        "last_admin": "This would leave no active administrator.",
+        "exists": "A user with this name already exists.",
+        "invalid_request": "That value isn't allowed.",
+        "forbidden": "Only administrators can do this.",
+        "local_disabled": "Local sign-in is turned off.",
+        "not_found": "This user no longer exists.",
+        "username": "Use letters, digits, . _ @ - (up to 64).",
+        "load": "Couldn't load users.",
+        "unknown": "Something went wrong. Try again."
+      }
     }
   }
 }

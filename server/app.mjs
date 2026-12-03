@@ -22,7 +22,8 @@ import { proxyAdmin } from './proxy.mjs';
 import { FailureLimiter } from './ratelimit.mjs';
 import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from './session.mjs';
 import { serveStatic } from './static.mjs';
-import { isValidUsername, StoreUnavailableError } from './store.mjs';
+import { isRole, PERMISSIONS, roleAllows, ROLES, temporaryPassword, withAccess } from './roles.mjs';
+import { isValidId, isValidUsername, StoreUnavailableError } from './store.mjs';
 import { OidcError, randomToken } from './oidc.mjs';
 
 const ADMIN_PREFIX = '/apisix/admin';
@@ -31,6 +32,7 @@ const OIDC_COOKIE = 'console_oidc';
 const CSRF_HEADER = 'x-console-request';
 const MAX_JSON = 8 * 1024;
 const USER_CACHE_MS = 5000;
+const MAX_USERS_LISTED = 5000;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const CSP = [
@@ -142,14 +144,19 @@ export const createApp = (cfg, deps) => {
     return true;
   };
 
-  const getUser = async (username, { fresh = false } = {}) => {
-    const c = userCache.get(username);
+  // records are re-read at most every few seconds, so a role change or a
+  // deactivation reaches every pod quickly without a store read per request
+  const getRecord = async (kind, id, { fresh = false } = {}) => {
+    const ck = `${kind}:${id}`;
+    const c = userCache.get(ck);
     if (!fresh && c && now() - c.at < USER_CACHE_MS) return c.rec;
-    const rec = await deps.store.getUser(username);
-    userCache.set(username, { rec, at: now() });
+    const rec = withAccess(await deps.store.get(kind, id));
+    userCache.set(ck, { rec, at: now() });
     if (userCache.size > 1000) userCache.delete(userCache.keys().next().value);
     return rec;
   };
+  const getUser = (username, opts) => getRecord('local', username, opts);
+  const forget = (kind, id) => userCache.delete(`${kind}:${id}`);
 
   const sessionCookie = (claims) => {
     const exp = nowSec() + cfg.sessionTtlSec;
@@ -158,24 +165,198 @@ export const createApp = (cfg, deps) => {
   };
   const clearCookie = (name, path = '/') => serializeCookie(name, '', { maxAge: 0, path, secure: cfg.cookieSecure });
 
-  /** Returns { name, source, mustChangePassword } or null. */
+  /** Returns { name, source, mustChangePassword, role, active, displayName } or null. */
   const getSession = async (req) => {
     const token = parseCookies(req.headers.cookie)[SESSION_COOKIE];
     if (!token) return null;
     const p = verifyToken(token, sessionKey, nowSec());
     if (!p || typeof p.sub !== 'string') return null;
     if (p.src === 'azure') {
-      if (!deps.azure) return null;
-      return { name: p.sub, source: 'azure', mustChangePassword: false };
+      if (!deps.azure || !isValidId('azure', p.sub)) return null;
+      // removed by an administrator: back to "waiting for activation"
+      const rec = await getRecord('azure', p.sub);
+      return {
+        name: p.sub,
+        source: 'azure',
+        mustChangePassword: false,
+        role: rec?.active ? rec.role : null,
+        active: !!rec?.active,
+        displayName: rec?.displayName || '',
+      };
     }
     if (p.src !== 'local' || !cfg.localLogin) return null;
     const rec = await getUser(p.sub);
     // password changed (or account removed) since this session was issued
     if (!rec || rec.version !== p.ver) return null;
-    return { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange };
+    return {
+      name: rec.username,
+      source: 'local',
+      mustChangePassword: !!rec.mustChange,
+      role: rec.active ? rec.role : null,
+      active: rec.active,
+      displayName: '',
+    };
   };
 
-  const publicUser = (s) => ({ name: s.name, source: s.source, mustChangePassword: s.mustChangePassword });
+  const publicUser = (s) => ({
+    name: s.name,
+    source: s.source,
+    mustChangePassword: s.mustChangePassword,
+    role: s.role,
+    active: s.active,
+    displayName: s.displayName,
+  });
+
+  // First Microsoft sign-in creates the account inactive and without a role:
+  // an administrator activates it and picks the role.
+  const recordAzureSignIn = async (id, who) => {
+    const at = new Date(now()).toISOString();
+    const displayName = String(who.displayName || '').slice(0, 128);
+    const fresh = { username: id, source: 'azure', role: null, active: false, displayName, oid: who.oid || '', createdAt: at, updatedAt: at, lastLoginAt: at };
+    if (await deps.store.put('azure', fresh, { ifAbsent: true })) {
+      log({ event: 'user_registered', source: 'azure', user: id });
+      forget('azure', id);
+      return withAccess(fresh);
+    }
+    const rec = await deps.store.get('azure', id);
+    const next = { ...rec, lastLoginAt: at, ...(displayName ? { displayName } : {}) };
+    await deps.store.put('azure', next);
+    forget('azure', id);
+    return withAccess(next);
+  };
+
+  // ---------- user management (administrators only) ----------
+  const userView = (u) => ({
+    id: u.username,
+    source: u.source,
+    displayName: u.displayName || '',
+    role: u.role,
+    active: u.active,
+    mustChangePassword: u.source === 'local' ? !!u.mustChange : false,
+    createdAt: u.createdAt || null,
+    lastLoginAt: u.lastLoginAt || null,
+  });
+  const isSelf = (s, kind, id) => s.source === kind && s.name === id;
+  const activeAdmins = (all) => all.filter((u) => u.active && u.role === 'admin');
+
+  const handleUsers = async (req, res, rest, s) => {
+    const ip = clientIp(req);
+    if (rest === '' && req.method === 'GET') {
+      const all = (await deps.store.listAll()).slice(0, MAX_USERS_LISTED);
+      all.sort((a, b) => Number(a.active) - Number(b.active) || a.username.localeCompare(b.username));
+      return json(res, 200, { users: all.map(userView), roles: ROLES });
+    }
+    if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+
+    if (rest === '' && req.method === 'POST') {
+      if (!cfg.localLogin) return json(res, 400, { error: 'local_disabled' });
+      const body = await readJson(req);
+      const username = typeof body?.username === 'string' ? body.username.trim() : '';
+      const role = body?.role ?? null;
+      if (!isValidUsername(username) || (role !== null && !isRole(role))) return json(res, 400, { error: 'invalid_request' });
+      const password = temporaryPassword();
+      const at = new Date(now()).toISOString();
+      const rec = { username, source: 'local', hash: await hashPassword(password), mustChange: true, version: 1, role, active: true, createdAt: at, updatedAt: at };
+      if (!(await deps.store.put('local', rec, { ifAbsent: true }))) return json(res, 409, { error: 'exists' });
+      log({ event: 'user_created', by: s.name, user: username, role, ip });
+      // shown once; the user must replace it at first sign-in
+      return json(res, 201, { user: userView(withAccess(rec)), temporaryPassword: password });
+    }
+
+    const m = /^\/(local|azure)\/([^/]+)(\/reset-password)?$/.exec(rest);
+    if (!m) return json(res, 404, { error: 'not_found' });
+    const kind = m[1];
+    let id;
+    try {
+      id = decodeURIComponent(m[2]);
+    } catch {
+      return json(res, 400, { error: 'invalid_request' });
+    }
+    if (!isValidId(kind, id)) return json(res, 400, { error: 'invalid_request' });
+    const target = withAccess(await deps.store.get(kind, id));
+    if (!target) return json(res, 404, { error: 'not_found' });
+
+    if (m[3]) {
+      if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' });
+      if (kind !== 'local') return json(res, 400, { error: 'not_local' });
+      if (isSelf(s, kind, id)) return json(res, 400, { error: 'self' });
+      const password = temporaryPassword();
+      const raw = await deps.store.get('local', id);
+      // a new version ends the user's current sessions
+      await deps.store.put('local', { ...raw, hash: await hashPassword(password), mustChange: true, version: (raw.version || 0) + 1, updatedAt: new Date(now()).toISOString() });
+      forget(kind, id);
+      log({ event: 'password_reset', by: s.name, user: id, ip });
+      return json(res, 200, { temporaryPassword: password });
+    }
+
+    if (req.method === 'PATCH') {
+      const body = await readJson(req);
+      if (!body) return json(res, 400, { error: 'invalid_request' });
+      const change = {};
+      if ('role' in body) {
+        if (body.role !== null && !isRole(body.role)) return json(res, 400, { error: 'invalid_request' });
+        change.role = body.role;
+      }
+      if ('active' in body) {
+        if (typeof body.active !== 'boolean') return json(res, 400, { error: 'invalid_request' });
+        change.active = body.active;
+      }
+      if (!Object.keys(change).length) return json(res, 400, { error: 'invalid_request' });
+      if (isSelf(s, kind, id)) return json(res, 400, { error: 'self' });
+      const after = { ...target, ...change };
+      if (target.active && target.role === 'admin' && !(after.active && after.role === 'admin')) {
+        if (activeAdmins(await deps.store.listAll()).length <= 1) return json(res, 400, { error: 'last_admin' });
+      }
+      const raw = await deps.store.get(kind, id);
+      const next = { ...raw, ...change, updatedAt: new Date(now()).toISOString() };
+      await deps.store.put(kind, next);
+      forget(kind, id);
+      log({ event: 'user_updated', by: s.name, user: id, source: kind, ...change, ip });
+      return json(res, 200, { user: userView(withAccess(next)) });
+    }
+
+    if (req.method === 'DELETE') {
+      if (isSelf(s, kind, id)) return json(res, 400, { error: 'self' });
+      if (target.active && target.role === 'admin' && activeAdmins(await deps.store.listAll()).length <= 1) {
+        return json(res, 400, { error: 'last_admin' });
+      }
+      await deps.store.remove(kind, id);
+      forget(kind, id);
+      log({ event: 'user_deleted', by: s.name, user: id, source: kind, ip });
+      res.writeHead(204, { 'cache-control': 'no-store' }).end();
+      return;
+    }
+    return json(res, 405, { error: 'method_not_allowed' });
+  };
+
+  const settingsView = async () => {
+    const all = await deps.store.listAll();
+    const count = (f) => all.filter(f).length;
+    return {
+      general: {
+        version: cfg.appVersion || '',
+        signIn: { local: cfg.localLogin, azure: !!deps.azure },
+        userStore: deps.store.constructor.name.replace(/Store$/, '').toLowerCase(),
+        users: {
+          total: all.length,
+          pending: count((u) => !u.active),
+          noRole: count((u) => u.active && !u.role),
+          admin: count((u) => u.active && u.role === 'admin'),
+          editor: count((u) => u.active && u.role === 'editor'),
+          viewer: count((u) => u.active && u.role === 'viewer'),
+        },
+      },
+      security: {
+        permissions: PERMISSIONS,
+        sessionHours: Math.round((cfg.sessionTtlSec / 3600) * 10) / 10,
+        cookieSecure: !!cfg.cookieSecure,
+        apiKeyPassthrough: !!cfg.allowApiKeyPassthrough,
+        azureGroupsRestricted: !!deps.azure?.restrictsGroups,
+        password: { minLength: 12, classes: 3 },
+        lockout: { perUser: 5, perAddress: 30, minutes: 15 },
+      },
+    };
+  };
 
   // ---------- auth endpoints ----------
   const handleAuth = async (req, res, sub, url) => {
@@ -217,8 +398,10 @@ export const createApp = (cfg, deps) => {
       }
       userLimiter.reset(userKey);
       log({ event: 'login', source: 'local', user: rec.username, ip });
-      const s = { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange };
-      return json(res, 200, { user: s }, { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: rec.version }) });
+      await deps.store.putUser({ ...rec, lastLoginAt: new Date(now()).toISOString() }).catch(() => {});
+      forget('local', rec.username);
+      const s = { name: rec.username, source: 'local', mustChangePassword: !!rec.mustChange, role: rec.active ? rec.role : null, active: rec.active, displayName: '' };
+      return json(res, 200, { user: publicUser(s) }, { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: rec.version }) });
     }
 
     if (sub === '/change-password' && req.method === 'POST') {
@@ -245,13 +428,13 @@ export const createApp = (cfg, deps) => {
       if (await verifyPassword(next, rec.hash)) return json(res, 400, { error: 'same_as_current' });
       const updated = { ...rec, hash: await hashPassword(next), mustChange: false, version: rec.version + 1, updatedAt: new Date(now()).toISOString() };
       await deps.store.putUser(updated);
-      userCache.delete(rec.username);
+      forget('local', rec.username);
       userLimiter.reset(userKey);
       log({ event: 'password_changed', user: rec.username, ip });
       return json(
         res,
         200,
-        { user: { name: rec.username, source: 'local', mustChangePassword: false } },
+        { user: publicUser({ name: rec.username, source: 'local', mustChangePassword: false, role: rec.active ? rec.role : null, active: rec.active, displayName: '' }) },
         { 'set-cookie': sessionCookie({ sub: rec.username, src: 'local', ver: updated.version }) }
       );
     }
@@ -296,12 +479,27 @@ export const createApp = (cfg, deps) => {
       try {
         const idToken = await deps.azure.exchangeCode(q.get('code'), st.verifier);
         const who = await deps.azure.verifyIdToken(idToken, st.nonce);
-        log({ event: 'login', source: 'azure', user: who.name, ip: clientIp(req) });
-        return redirect(res, `${base}/`, [clear, sessionCookie({ sub: who.name, src: 'azure' })]);
+        const id = String(who.name).toLowerCase();
+        if (!isValidId('azure', id)) return fail('azure_failed', 'unusable sign-in name');
+        const rec = await recordAzureSignIn(id, who);
+        log({ event: 'login', source: 'azure', user: id, active: rec.active, role: rec.role, ip: clientIp(req) });
+        return redirect(res, `${base}/`, [clear, sessionCookie({ sub: id, src: 'azure' })]);
       } catch (e) {
         if (e instanceof OidcError) return fail(e.code === 'forbidden' ? 'azure_forbidden' : 'azure_failed', e.message);
         throw e;
       }
+    }
+
+    if (sub === '/users' || sub.startsWith('/users/') || sub === '/settings') {
+      const s = await getSession(req);
+      if (!s) return json(res, 401, { error: 'unauthenticated' });
+      if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
+      if (!s.active || s.role !== 'admin') return json(res, 403, { error: 'forbidden' });
+      if (sub === '/settings') {
+        if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
+        return json(res, 200, await settingsView());
+      }
+      return handleUsers(req, res, sub.slice('/users'.length), s);
     }
 
     return json(res, 404, { error: 'not_found' });
@@ -313,6 +511,12 @@ export const createApp = (cfg, deps) => {
     if (s) {
       if (s.mustChangePassword) return json(res, 403, { error_msg: 'password change required' });
       if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error_msg: 'forbidden' });
+      if (!s.active) return json(res, 403, { error_msg: 'your account is not active yet' });
+      if (!s.role) return json(res, 403, { error_msg: 'no role assigned to your account' });
+      if (!roleAllows(s.role, req.method)) {
+        log({ event: 'admin_api_denied', user: s.name, role: s.role, method: req.method, path: pathname, ip: clientIp(req) });
+        return json(res, 403, { error_msg: `your role (${s.role}) cannot ${req.method === 'DELETE' ? 'delete' : 'change'} anything` });
+      }
       return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: cfg.adminKey, clientIp: clientIp(req) });
     }
     const key = req.headers['x-api-key'];

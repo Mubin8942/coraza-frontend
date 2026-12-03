@@ -27,6 +27,7 @@ import {
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { I18nextProvider } from 'react-i18next';
 
+import { NoAccess } from '@/components/access/NoAccess';
 import { AuthGate } from '@/components/auth/AuthGate';
 import { Header } from '@/components/Header';
 import { Navbar } from '@/components/Navbar';
@@ -35,13 +36,37 @@ import { SettingsModal } from '@/components/page/SettingsModal';
 import {
   APPSHELL_HEADER_HEIGHT,
   APPSHELL_NAVBAR_WIDTH,
+  BASE_PATH,
 } from '@/config/constant';
 import i18n from '@/config/i18n';
+import { useAccess } from '@/hooks/useAccess';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+
+const stripBase = (p: string) =>
+  p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
+
+/**
+ * The page, or why this user cannot see it. The console server refuses the
+ * same things; this only spares the user a page of failing requests.
+ */
+const Page = ({ path }: { path: string }) => {
+  const access = useAccess();
+  if (access.blocked) return <NoAccess reason={access.blocked} />;
+  // add pages are for roles that may add (opened by URL or a bookmark)
+  if (/\/add$/.test(path) && !access.add) return <NoAccess reason="readOnly" />;
+  if ((path === '/admin' || path.startsWith('/admin/')) && !access.manageUsers) {
+    return <NoAccess reason="adminOnly" />;
+  }
+  return <Outlet />;
+};
 
 const RootShell = () => {
   const [opened, { toggle }] = useDisclosure(false);
+  const access = useAccess();
+  const path = useRouterState({ select: (s) => stripBase(s.location.pathname) });
   useDocumentTitle();
+  // an account without access gets no navigation, only the explanation
+  const navbar = !access.blocked;
   return (
     <>
       <HeadContent />
@@ -50,16 +75,16 @@ const RootShell = () => {
         navbar={{
           width: APPSHELL_NAVBAR_WIDTH,
           breakpoint: 'sm',
-          collapsed: { mobile: !opened },
+          collapsed: { mobile: !opened, desktop: !navbar },
         }}
         padding="md"
       >
         <Header opened={opened} toggle={toggle} />
 
-        <Navbar />
+        {navbar && <Navbar />}
 
         <AppShell.Main>
-          <Outlet />
+          <Page path={path} />
         </AppShell.Main>
       </AppShell>
       {import.meta.env.MODE !== 'test' && (

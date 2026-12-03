@@ -20,8 +20,11 @@ import type { FC } from 'react';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useConsoleUsers } from '@/components/admin/useConsoleUsers';
 import { BASE_PATH } from '@/config/constant';
 import { navRoutes } from '@/config/navRoutes';
+import { useAccess } from '@/hooks/useAccess';
+import IconAdmin from '~icons/tabler/shield-lock';
 
 import classes from './Navbar.module.css';
 
@@ -45,10 +48,43 @@ export const NavbarLink: FC<NavbarLinkProps> = (props) => {
 const stripBase = (p: string) =>
   p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
 
+const linkClasses = {
+  root: classes.link,
+  label: classes.label,
+  section: classes.section,
+};
+
+/** Bottom of the sidebar, administrators only. */
+const AdminAreaLink = ({ active }: { active: boolean }) => {
+  const { t } = useTranslation();
+  const { data } = useConsoleUsers();
+  const pending = data?.users.filter((u) => !u.active).length ?? 0;
+  return (
+    <div className={classes.admin}>
+      <p className={classes.group}>{t('admin.navGroup')}</p>
+      <NavbarLink
+        to="/admin/general"
+        active={active}
+        label={t('admin.title')}
+        classNames={linkClasses}
+        leftSection={<IconAdmin aria-hidden focusable="false" />}
+        rightSection={
+          pending > 0 ? (
+            <span className={classes.badge} title={t(pending === 1 ? 'admin.pendingBadge_one' : 'admin.pendingBadge_other', { count: pending })}>
+              {pending}
+            </span>
+          ) : undefined
+        }
+      />
+    </div>
+  );
+};
+
 export const Navbar = () => {
   const { t } = useTranslation();
   const path = useRouterState({ select: (st) => stripBase(st.location.pathname) });
   const isUnder = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
+  const access = useAccess();
   return (
     <AppShellNavbar>
       {navRoutes.map(({ icon: Icon, activePaths, ...route }) => (
@@ -57,15 +93,12 @@ export const Navbar = () => {
           key={route.to}
           active={(activePaths ?? [route.to]).some(isUnder)}
           label={t(`sources.${route.label}`)}
-          classNames={{
-            root: classes.link,
-            label: classes.label,
-            section: classes.section,
-          }}
+          classNames={linkClasses}
           // decorative: the link's accessible name must stay the label alone
           leftSection={<Icon aria-hidden focusable="false" />}
         />
       ))}
+      {access.manageUsers && <AdminAreaLink active={isUnder('/admin')} />}
     </AppShellNavbar>
   );
 };

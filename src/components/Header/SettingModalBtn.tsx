@@ -18,6 +18,7 @@ import { UnstyledButton } from '@mantine/core';
 import { useSetAtom } from 'jotai';
 import { useTranslation } from 'react-i18next';
 
+import { useAccess } from '@/hooks/useAccess';
 import { isSettingsOpenAtom } from '@/stores/global';
 import IconSettings from '~icons/tabler/settings';
 
@@ -26,6 +27,8 @@ import classes from './Header.module.css';
 export const SettingModalBtn = () => {
   const setIsSettingsOpen = useSetAtom(isSettingsOpenAtom);
   const { t } = useTranslation();
+  // nothing to configure for an account that cannot use the console yet
+  if (useAccess().blocked) return null;
 
   return (
     <UnstyledButton

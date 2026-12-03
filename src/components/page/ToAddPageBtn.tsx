@@ -18,6 +18,7 @@ import type { LinkProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { RouteLinkBtn } from '@/components/Btn';
+import { useAccess } from '@/hooks/useAccess';
 import type { FileRoutesByTo } from '@/routeTree.gen';
 import IconPlus from '~icons/tabler/plus';
 
@@ -27,6 +28,8 @@ export type ToAddPageBtnProps = {
 } & Pick<LinkProps, 'params'>;
 
 export const ToAddPageBtn = ({ to, params, label }: ToAddPageBtnProps) => {
+  const access = useAccess();
+  if (!access.add) return null;
   return (
     <RouteLinkBtn
       leftSection={<IconPlus />}
