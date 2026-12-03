@@ -687,7 +687,7 @@
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
-      "security": "What each role may do, and how sign-in is protected. These come from the deployment's settings.",
+      "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
     },
     "general": {
@@ -744,25 +744,8 @@
       "allowed": "Allowed",
       "denied": "Not allowed",
       "noRoleText": "A user that is not active, or active without a role, can't see anything.",
-      "signInTitle": "Sign-in",
-      "session": "Session length",
-      "sessionValue": "{{hours}} hours",
-      "cookie": "Secure cookies (HTTPS only)",
       "on": "On",
-      "off": "Off",
-      "password": "Local passwords",
-      "passwordValue": "At least {{min}} characters, {{classes}} of: lower case, upper case, digits, symbols",
-      "lockout": "Failed sign-ins",
-      "lockoutValue": "Locked for {{minutes}} minutes after {{user}} failures for one account or {{address}} from one address",
-      "newMicrosoft": "New Microsoft accounts",
-      "newMicrosoftValue": "Start inactive, without a role",
-      "groups": "Microsoft groups",
-      "groupsOn": "Only members of the allowed groups can sign in",
-      "groupsOff": "Anyone in the tenant can sign in (and then waits for activation)",
-      "apiKeyTitle": "Admin API key for scripts",
-      "apiKeyOn": "Requests that send the gateway's admin key (X-API-KEY) are passed through and get full access, without a role. Keep the key secret, or set API_KEY_PASSTHROUGH=false to allow signed-in users only.",
-      "apiKeyOff": "Only signed-in users can reach the gateway's Admin API through the console. Requests with an X-API-KEY and no session are refused.",
-      "fromDeployment": "These settings come from the deployment (Helm values / environment variables)."
+      "off": "Off"
     },
     "users": {
       "you": "You",

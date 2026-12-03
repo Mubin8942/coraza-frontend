@@ -178,19 +178,10 @@
 }
 
 /* cards */
-.card,
-.callout {
+.card {
   border: 1px solid var(--c-rule);
   border-radius: 12px;
   padding: 20px 22px;
-}
-.callout[data-tone='warn'] {
-  border-color: rgb(251 184 51 / 60%);
-  background: rgb(251 184 51 / 8%);
-}
-.callout[data-tone='ok'] {
-  background: rgb(47 179 107 / 6%);
-  border-color: rgb(47 179 107 / 30%);
 }
 .cardHead {
   margin: 0 0 6px;
@@ -208,65 +199,12 @@
   line-height: 1.55;
   color: var(--c-ink-2);
 }
-.callout .cardText {
-  margin-bottom: 0;
-}
 .cardFoot {
   margin: 12px 0 0;
   font-size: 12.5px;
   color: var(--c-ink-3);
 }
-.facts {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 10px 18px;
-  margin: 14px 0 0;
-  font-size: 14px;
-}
-.facts dt {
-  color: var(--c-ink-3);
-}
-.facts dd {
-  margin: 0;
-  color: var(--c-ink);
-  font-weight: 500;
-}
 
-/* general: user tiles */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-}
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 18px;
-  border: 1px solid var(--c-rule);
-  border-radius: 12px;
-}
-.tileValue {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--c-ink);
-}
-.tile[data-tone='crimson'] .tileValue {
-  color: var(--c-crimson);
-}
-.tile[data-tone='sun'] {
-  border-color: rgb(251 184 51 / 60%);
-  background: rgb(251 184 51 / 8%);
-}
-.tileLabel {
-  font-family: var(--c-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--c-ink-3);
-}
 
 /* security: permission matrix */
 .matrix td,
@@ -345,15 +283,6 @@
   letter-spacing: 0.04em;
   color: var(--c-ink);
   word-break: break-all;
-}
-@media (max-width: 48em) {
-  .facts {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-  .facts dd {
-    margin-bottom: 10px;
-  }
 }
 
 /* general: settings rows */

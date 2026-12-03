@@ -152,12 +152,6 @@ export type ConsoleSettings = {
   microsoftSignIn: boolean;
   security: {
     permissions: Record<Role, Record<Permission, boolean>>;
-    sessionHours: number;
-    cookieSecure: boolean;
-    apiKeyPassthrough: boolean;
-    azureGroupsRestricted: boolean;
-    password: { minLength: number; classes: number };
-    lockout: { perUser: number; perAddress: number; minutes: number };
   };
 };
 

@@ -349,15 +349,7 @@ export const createApp = (cfg, deps) => {
     return {
       general,
       microsoftSignIn: !!deps.azure,
-      security: {
-        permissions: PERMISSIONS,
-        sessionHours: general.sessionHours,
-        cookieSecure: !!cfg.cookieSecure,
-        apiKeyPassthrough: !!cfg.allowApiKeyPassthrough,
-        azureGroupsRestricted: !!deps.azure?.restrictsGroups,
-        password: { minLength: 12, classes: 3 },
-        lockout: { perUser: 5, perAddress: 30, minutes: 15 },
-      },
+      security: { permissions: PERMISSIONS },
     };
   };
 
