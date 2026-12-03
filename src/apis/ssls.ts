@@ -16,6 +16,7 @@
  */
 import type { AxiosInstance } from 'axios';
 
+import { createWithOptionalId } from '@/apis/createWithId';
 import { API_SSLS } from '@/config/constant';
 import type { APISIXType } from '@/types/schema/apisix';
 import type { SSLPostBody } from '@/types/schema/apisix/ssls';
@@ -42,7 +43,7 @@ export const putSSLReq = (req: AxiosInstance, data: APISIXType['SSL']) => {
 };
 
 export const postSSLReq = (req: AxiosInstance, data: SSLPostBody) =>
-  req.post<APISIXType['SSL'], APISIXType['RespSSLDetail']>(API_SSLS, data);
+  createWithOptionalId<APISIXType['RespSSLDetail']>(req, API_SSLS, data);
 
 export const deleteAllSSLs = async (req: AxiosInstance) => {
   const { PAGE_SIZE_MIN, PAGE_SIZE_MAX } = await import('@/config/constant');

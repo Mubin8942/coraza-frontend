@@ -34,6 +34,7 @@ export const FormPartProto = <T extends FieldValues>(
     <FormItemTextareaWithUpload
       name="content"
       label={t('form.protos.content')}
+      withAsterisk
       placeholder={t('form.protos.contentPlaceholder', { fileTypes })}
       control={form.control}
       minRows={10}

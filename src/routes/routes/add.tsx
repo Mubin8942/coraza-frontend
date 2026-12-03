@@ -22,6 +22,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ignoreIdTaken } from '@/apis/createWithId';
 import { postRouteReq } from '@/apis/routes';
 import {
   FormCancelBtn,
@@ -36,8 +37,10 @@ import {
 import { produceRoute } from '@/components/form-slice/FormPartRoute/util';
 import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSectionCustomID } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
+import { useCustomIdError } from '@/hooks/useCustomIdError';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
@@ -60,6 +63,7 @@ export const RouteAddForm = (props: Props) => {
     defaultValues,
   });
   const { bypass } = useUnsavedChangesGuard(form);
+  const onIdError = useCustomIdError(form.setError);
 
   const postRoute = useMutation({
     mutationFn: (d: RoutePostType) =>
@@ -70,6 +74,7 @@ export const RouteAddForm = (props: Props) => {
           produceRoute
         )(d) as APISIXType['Route']
       ),
+    onError: onIdError,
     async onSuccess(res) {
       notifications.show({
         message: t('info.add.success', { name: t('routes.singular') }),
@@ -82,7 +87,8 @@ export const RouteAddForm = (props: Props) => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postRoute.mutateAsync(d))}>
+      <form onSubmit={form.handleSubmit((d) => postRoute.mutateAsync(d).catch(ignoreIdTaken))}>
+        <FormSectionCustomID />
         <FormPartRoute />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>

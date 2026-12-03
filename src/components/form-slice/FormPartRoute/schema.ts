@@ -44,7 +44,9 @@ export const RoutePostSchema = APISIX.Route.omit({
   id: true,
   create_time: true,
   update_time: true,
-}).extend({
+})
+  .merge(APISIX.CustomID)
+  .extend({
   vars: varsJSONString,
 });
 

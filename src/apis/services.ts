@@ -16,6 +16,7 @@
  */
 import type { AxiosInstance } from 'axios';
 
+import { createWithOptionalId } from '@/apis/createWithId';
 import { API_SERVICES, PAGE_SIZE_MAX, PAGE_SIZE_MIN } from '@/config/constant';
 import type { APISIXType } from '@/types/schema/apisix';
 import type { PageSearchType } from '@/types/schema/pageSearch';
@@ -49,7 +50,8 @@ export const putServiceReq = (
 };
 
 export const postServiceReq = (req: AxiosInstance, data: ServicePostType) =>
-  req.post<ServicePostType, APISIXType['RespServiceDetail']>(
+  createWithOptionalId<APISIXType['RespServiceDetail']>(
+    req,
     API_SERVICES,
     data
   );

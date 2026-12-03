@@ -17,6 +17,7 @@
 
 import axios, { type AxiosInstance } from 'axios';
 
+import { createWithOptionalId } from '@/apis/createWithId';
 import { API_UPSTREAMS, PAGE_SIZE_MAX, PAGE_SIZE_MIN } from '@/config/constant';
 import type { APISIXType } from '@/types/schema/apisix';
 import type { PageSearchType } from '@/types/schema/pageSearch';
@@ -38,7 +39,8 @@ export const postUpstreamReq = (
   req: AxiosInstance,
   data: Partial<APISIXType['Upstream']>
 ) =>
-  req.post<APISIXType['Upstream'], APISIXType['RespUpstreamDetail']>(
+  createWithOptionalId<APISIXType['RespUpstreamDetail']>(
+    req,
     API_UPSTREAMS,
     data
   );

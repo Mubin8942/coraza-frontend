@@ -25,11 +25,14 @@ import {
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ignoreIdTaken } from '@/apis/createWithId';
 import { postProtoReq } from '@/apis/protos';
 import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
 import { FormPartProto } from '@/components/form-slice/FormPartProto';
+import { FormSectionCustomID } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
+import { useCustomIdError } from '@/hooks/useCustomIdError';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { APISIXProtos } from '@/types/schema/apisix/protos';
@@ -50,9 +53,11 @@ const ProtoAddForm = () => {
     mode: 'onChange',
   });
   const { bypass } = useUnsavedChangesGuard(form);
+  const onIdError = useCustomIdError(form.setError);
 
   const postProto = useMutation({
     mutationFn: (d: APISIXType['ProtoPost']) => postProtoReq(req, d),
+    onError: onIdError,
     async onSuccess() {
       notifications.show({
         message: t('info.add.success', { name: t('protos.singular') }),
@@ -65,7 +70,8 @@ const ProtoAddForm = () => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postProto.mutateAsync(d))}>
+      <form onSubmit={form.handleSubmit((d) => postProto.mutateAsync(d).catch(ignoreIdTaken))}>
+        <FormSectionCustomID />
         <FormPartProto />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>

@@ -28,7 +28,9 @@ export const SSLPostSchema = APISIX.SSL.omit({
   id: true,
   create_time: true,
   update_time: true,
-}).merge(SSLForm);
+})
+  .merge(APISIX.CustomID)
+  .merge(SSLForm);
 
 export type SSLPostType = z.infer<typeof SSLPostSchema>;
 

@@ -17,6 +17,7 @@
 
 import type { AxiosInstance } from 'axios';
 
+import { createWithOptionalId } from '@/apis/createWithId';
 import {
   API_STREAM_ROUTES,
   PAGE_SIZE_MAX,
@@ -59,7 +60,8 @@ export const postStreamRouteReq = (
   req: AxiosInstance,
   data: StreamRoutePostType
 ) =>
-  req.post<unknown, APISIXType['RespStreamRouteDetail']>(
+  createWithOptionalId<APISIXType['RespStreamRouteDetail']>(
+    req,
     API_STREAM_ROUTES,
     data
   );

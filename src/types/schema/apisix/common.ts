@@ -49,6 +49,20 @@ const ID = z.object({
   id: RefId,
 });
 
+// APISIX's own rule for IDs (schema_def.id_schema): 1-64 characters out of
+// letters, digits, `-`, `_` and `.`. Empty means "let the gateway pick one".
+export const CUSTOM_ID_PATTERN = /^[a-zA-Z0-9_.-]+$/;
+const CustomID = z.object({
+  id: z
+    .string()
+    .trim()
+    .max(64, 'ID can be at most 64 characters')
+    .refine((v) => v === '' || CUSTOM_ID_PATTERN.test(v), {
+      message: 'Use only letters, digits, - _ and .',
+    })
+    .optional(),
+});
+
 const Timestamp = z.object({
   create_time: z.number(),
   update_time: z.number(),
@@ -74,6 +88,7 @@ export const APISIXCommon = {
   Labels,
   Expr,
   ID,
+  CustomID,
   RefId,
   Timestamp,
   Info,

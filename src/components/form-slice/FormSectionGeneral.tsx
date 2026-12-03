@@ -37,11 +37,42 @@ const DisplayDate = () => {
   );
 };
 
-const FormItemID = () => {
+const FormItemID = (props: { required?: boolean }) => {
   const { control } = useFormContext<APISIXType['Info']>();
   const { t } = useTranslation();
   return (
-    <FormItemTextInput control={control} name="id" label={t('form.info.id')} />
+    <FormItemTextInput
+      control={control}
+      name="id"
+      label={t('form.info.id')}
+      withAsterisk={props.required}
+    />
+  );
+};
+
+/**
+ * The ID field of add forms: optional. Empty lets the gateway generate an
+ * ID; a value creates the resource with that ID. IDs cannot be changed
+ * after creation (other resources refer to them), so edit pages show the
+ * ID read-only through `FormSectionGeneral`.
+ */
+export const FormSectionCustomID = () => {
+  const { control } = useFormContext<{ id?: string }>();
+  const { t } = useTranslation();
+  return (
+    <FormSection legend={t('form.general.title')}>
+      <FormItemTextInput
+        control={control}
+        name="id"
+        label={t('form.info.id')}
+        description={t('form.info.idHint')}
+        placeholder={t('form.info.idPlaceholder')}
+        maxLength={64}
+        autoComplete="off"
+        spellCheck={false}
+        data-testid="custom-id"
+      />
+    </FormSection>
   );
 };
 
@@ -62,7 +93,7 @@ export const FormSectionGeneral = (props: FormSectionGeneralProps) => {
   // Using disable directly on the component will cause rhf to ignore the value
   return (
     <FormSection legend={t('form.general.title')} disabled={readOnly}>
-      {showID && <FormItemID />}
+      {showID && <FormItemID required={!readOnly} />}
       {showID && showDate && <Divider my="lg" />}
       <input type="hidden" {...register('create_time')} />
       <input type="hidden" {...register('update_time')} />

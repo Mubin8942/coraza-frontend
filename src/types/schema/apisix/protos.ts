@@ -26,5 +26,9 @@ const Proto = z
 
 export const APISIXProtos = {
   Proto,
-  ProtoPost: Proto.omit({ id: true, create_time: true, update_time: true }),
+  ProtoPost: Proto.omit({
+    id: true,
+    create_time: true,
+    update_time: true,
+  }).merge(APISIXCommon.CustomID),
 };
