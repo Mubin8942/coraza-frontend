@@ -30,6 +30,7 @@ import { useBoolean } from 'react-use';
 
 import { getServiceQueryOptions } from '@/apis/hooks';
 import { putServiceReq } from '@/apis/services';
+import { PolicyPanel } from '@/components/firewall/Bindings';
 import { FormSubmitBtn } from '@/components/form/Btn';
 import { FormPartService } from '@/components/form-slice/FormPartService';
 import {
@@ -43,6 +44,7 @@ import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import { EditBtn } from '@/components/page/EditBtn';
 import PageHeader from '@/components/page/PageHeader';
 import { API_SERVICES } from '@/config/constant';
+import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -151,6 +153,8 @@ function RouteComponent() {
           ),
         })}
       />
+      {/* hidden while editing: saving the form would write the old binding back */}
+      {readOnly && <PolicyPanel kind="service" id={id} onSaved={() => queryClient.invalidateQueries()} />}
       <Suspense
         fallback={
           <FormTOCBox>

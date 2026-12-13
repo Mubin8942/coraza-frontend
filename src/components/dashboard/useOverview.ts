@@ -35,8 +35,8 @@ import {
 } from '@/config/constant';
 import { req } from '@/config/req';
 
-/** The Coraza WAF wasm plugin, as named in the gateway's config.yaml */
-export const WAF_PLUGIN = 'coraza-filter';
+/** The API firewall: one global rule, with the Coraza engine beside the gateway. */
+export const FIREWALL_PLUGIN = 'apifw';
 
 type Value = Record<string, unknown> & {
   id?: string;
@@ -96,24 +96,20 @@ export const useOverview = () => {
   };
 };
 
-const hasWaf = (v?: Value) =>
-  !!v?.plugins && Object.prototype.hasOwnProperty.call(v.plugins, WAF_PLUGIN);
+const runsFirewall = (v: Value) => {
+  const conf = v.plugins?.[FIREWALL_PLUGIN] as { _meta?: { disable?: boolean } } | undefined;
+  return !!conf && conf._meta?.disable !== true;
+};
 
-/** Which routes Coraza inspects: on the route, its service, its plugin config, or a global rule. */
+/**
+ * Which routes are inspected: all of them once a global rule runs the API
+ * firewall, none before that.
+ */
 export const wafCoverage = (data: Record<ResourceKey, ResourceData | undefined>) => {
   const routes = data.routes?.items ?? [];
-  const byId = (r: ResourceData | undefined) => new Map((r?.items ?? []).map((i) => [String(i.value.id), i.value]));
-  const services = byId(data.services);
-  const configs = byId(data.plugin_configs);
-  const global = (data.global_rules?.items ?? []).some((g) => hasWaf(g.value));
-  const unprotected = routes.filter((r) => {
-    const v = r.value;
-    if (global || hasWaf(v)) return false;
-    if (v.service_id !== undefined && hasWaf(services.get(String(v.service_id)))) return false;
-    if (v.plugin_config_id !== undefined && hasWaf(configs.get(String(v.plugin_config_id)))) return false;
-    return true;
-  });
-  return { total: routes.length, protected: routes.length - unprotected.length, unprotected, global };
+  const firewall = (data.global_rules?.items ?? []).some((g) => runsFirewall(g.value));
+  const unprotected = firewall ? [] : routes;
+  return { total: routes.length, protected: routes.length - unprotected.length, unprotected, firewall };
 };
 
 /** How many resources use each plugin. */

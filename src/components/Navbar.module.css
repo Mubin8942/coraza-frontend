@@ -46,6 +46,12 @@
   font-size: 14px;
   letter-spacing: -0.005em;
 }
+/* API firewall: its own group below the gateway's resources */
+.firewall {
+  margin: 14px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-rule);
+}
 /* Admin Area: pinned to the bottom of the sidebar */
 .admin {
   margin-top: auto;

@@ -71,7 +71,9 @@ function GlobalRulesList() {
             to="/global_rules/detail/$id"
             params={{ id: record.value.id }}
           />,
-          <DeleteResourceBtn
+          // the firewall runs from this rule: without it every gateway pod is
+          // taken out of service, so it is stopped with the switch instead
+          record.value.id !== 'apifw' && <DeleteResourceBtn
             key="delete"
             name={t('globalRules.singular')}
             target={record.value.id}

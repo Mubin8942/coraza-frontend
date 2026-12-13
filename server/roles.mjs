@@ -18,7 +18,8 @@
 // call; the dashboard only hides what a role cannot use.
 //
 //   admin   everything, including deletes and user management
-//   editor  view, add and change everything; cannot delete anything
+//   editor  view, add and change everything; cannot delete anything, save Lua
+//           code or control the firewall (admin-guard.mjs, firewall.mjs)
 //   viewer  view everything and test routes; cannot change anything
 //
 // A user that is not active, or active without a role, can do nothing.
@@ -39,9 +40,9 @@ export const roleAllows = (role, method) => {
 
 /** What each role may do, for the Security tab. */
 export const PERMISSIONS = Object.freeze({
-  admin: { view: true, test: true, add: true, edit: true, delete: true, manageUsers: true },
-  editor: { view: true, test: true, add: true, edit: true, delete: false, manageUsers: false },
-  viewer: { view: true, test: true, add: false, edit: false, delete: false, manageUsers: false },
+  admin: { view: true, test: true, add: true, edit: true, delete: true, manageUsers: true, events: true, code: true, firewall: true },
+  editor: { view: true, test: true, add: true, edit: true, delete: false, manageUsers: false, events: true, code: false, firewall: false },
+  viewer: { view: true, test: true, add: false, edit: false, delete: false, manageUsers: false, events: false, code: false, firewall: false },
 });
 
 /**

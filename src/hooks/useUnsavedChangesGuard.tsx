@@ -17,6 +17,7 @@
 import { Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useBlocker } from '@tanstack/react-router';
+import type { TFunction } from 'i18next';
 import { useCallback, useRef } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { isFormDirty } from '@/utils/form-dirty';
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 /**
  * Ask the user whether to throw away unsaved edits.

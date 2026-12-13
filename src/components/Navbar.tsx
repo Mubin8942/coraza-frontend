@@ -21,10 +21,17 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConsoleUsers } from '@/components/admin/useConsoleUsers';
+import { useFwStatus, useHasFirewall } from '@/components/firewall/useFirewall';
 import { BASE_PATH } from '@/config/constant';
 import { navRoutes } from '@/config/navRoutes';
 import { useAccess } from '@/hooks/useAccess';
+import IconEvents from '~icons/tabler/list-search';
+import IconAccess from '~icons/tabler/map-pin-off';
+import IconSwitch from '~icons/tabler/power';
+import IconBindings from '~icons/tabler/route-alt-left';
+import IconPolicies from '~icons/tabler/shield-cog';
 import IconAdmin from '~icons/tabler/shield-lock';
+import IconFirewall from '~icons/tabler/wall';
 
 import classes from './Navbar.module.css';
 
@@ -39,6 +46,7 @@ const CreatedLinkComponent = createLink(MantineLinkComponent);
 
 interface NavbarLinkProps extends NavLinkProps {
   to: string;
+  activeOptions?: { exact?: boolean };
 }
 
 export const NavbarLink: FC<NavbarLinkProps> = (props) => {
@@ -80,13 +88,51 @@ const AdminAreaLink = ({ active }: { active: boolean }) => {
   );
 };
 
+const ALERT = '!';
+const FIREWALL = [
+  { key: 'overview', to: '/firewall', icon: IconFirewall },
+  { key: 'policies', to: '/firewall/policies', icon: IconPolicies },
+  { key: 'bindings', to: '/firewall/bindings', icon: IconBindings },
+  { key: 'events', to: '/firewall/events', icon: IconEvents },
+  { key: 'access', to: '/firewall/access', icon: IconAccess },
+  { key: 'switch', to: '/firewall/switch', icon: IconSwitch },
+] as const;
+
+const FirewallLinks = ({ path, events }: { path: string; events: boolean }) => {
+  const { t } = useTranslation();
+  const thrown = useFwStatus().data?.switch.mode;
+  return (
+    <div className={classes.firewall}>
+      <p className={classes.group}>{t('firewall.navGroup')}</p>
+      {FIREWALL.filter((f) => f.key !== 'events' || events).map(({ key, to, icon: Icon }) => (
+        <NavbarLink
+          key={key}
+          to={to}
+          // the router marks a link active for every page below it
+          activeOptions={{ exact: to === '/firewall' }}
+          active={to === '/firewall' ? path === to || path === `${to}/` : path === to || path.startsWith(`${to}/`)}
+          label={t(`firewall.nav.${key}`)}
+          classNames={linkClasses}
+          leftSection={<Icon aria-hidden focusable="false" />}
+          rightSection={
+            key === 'switch' && (thrown === 'monitor' || thrown === 'off') ? (
+              <span className={classes.badge} title={t(`firewall.banner.${thrown}`)}>{ALERT}</span>
+            ) : undefined
+          }
+        />
+      ))}
+    </div>
+  );
+};
+
 export const Navbar = () => {
   const { t } = useTranslation();
   const path = useRouterState({ select: (st) => stripBase(st.location.pathname) });
   const isUnder = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
   const access = useAccess();
+  const hasFirewall = useHasFirewall();
   return (
-    <AppShellNavbar>
+    <AppShellNavbar style={{ overflowY: 'auto' }}>
       {navRoutes.map(({ icon: Icon, activePaths, ...route }) => (
         <NavbarLink
           {...route}
@@ -98,6 +144,7 @@ export const Navbar = () => {
           leftSection={<Icon aria-hidden focusable="false" />}
         />
       ))}
+      {hasFirewall && <FirewallLinks path={path} events={access.events} />}
       {access.manageUsers && <AdminAreaLink active={isUnder('/admin')} />}
     </AppShellNavbar>
   );

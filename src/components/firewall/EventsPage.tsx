@@ -1,0 +1,191 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { Button, Drawer, MultiSelect, Select, TextInput } from '@mantine/core';
+import { type FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { RouteLinkBtn } from '@/components/Btn';
+import PageHeader from '@/components/page/PageHeader';
+import table from '@/components/plugins/PluginManagement.module.css';
+import { DISPOSITIONS, type FwEvent, targetOf } from '@/config/firewall';
+import { useAccess } from '@/hooks/useAccess';
+
+import { EMPTY, type Filters, HOURS, type Range, TEXT, toQuery } from './eventFilters';
+import classes from './Firewall.module.css';
+import { DispositionBadge, Fact, FwErrorBox } from './parts';
+import { useFwEvents } from './useFirewall';
+
+const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { hour12: false });
+
+const EventDetail = ({ e }: { e: FwEvent }) => {
+  const { t } = useTranslation();
+  const access = useAccess();
+  const a = e.apifw;
+  return (
+    <div className={classes.stack}>
+      <dl className={classes.facts}>
+        <Fact label={t('firewall.events.table.result')}>
+          <DispositionBadge value={a.disposition} />
+        </Fact>
+        <Fact label={t('firewall.events.table.time')}>{when(e['@timestamp'])}</Fact>
+        {a.incident_id && <Fact label={t('firewall.events.detail.incident')}>{a.incident_id}</Fact>}
+        {(a.reason || a.would_reject) && <Fact label={t('firewall.events.detail.reason')}>{a.reason || a.would_reject}</Fact>}
+        <Fact label={t('firewall.events.table.request')}>
+          {e.http?.request?.method} {e.url?.domain}
+          {e.url?.path}
+        </Fact>
+        <Fact label={t('firewall.events.table.status')}>{e.http?.response?.status_code}</Fact>
+        <Fact label={t('firewall.events.table.client')}>
+          {e.source?.ip} {e.source?.geo?.country_iso_code}
+        </Fact>
+        <Fact label={t('firewall.events.table.policy')}>
+          {a.policy?.id} {a.mode}
+        </Fact>
+        {a.waf && (
+          <Fact label={t('firewall.events.detail.score')}>
+            {a.waf.inbound_score} / {a.waf.inbound_threshold}
+          </Fact>
+        )}
+        {a.engine && <Fact label={t('firewall.events.detail.engine')}>{a.engine.status}</Fact>}
+        {e.upstream?.address && <Fact label={t('firewall.events.detail.upstream')}>{e.upstream.address}</Fact>}
+        {!!a.exclusions?.length && <Fact label={t('firewall.events.detail.exclusions')}>{a.exclusions.join(', ')}</Fact>}
+        {e.user_agent?.original && <Fact label={t('firewall.events.detail.agent')}>{e.user_agent.original}</Fact>}
+      </dl>
+      <section>
+        <h3 className={table.cardHead}>{t('firewall.events.detail.findings')}</h3>
+        {!a.findings?.length && <p className={classes.text}>{t('firewall.events.detail.noFindings')}</p>}
+        {a.findings?.map((f, i) => (
+          <div key={i} className={classes.item} style={{ marginTop: 10 }}>
+            <div className={classes.itemHead}>
+              <span>
+                {f.rule_id ?? f.name} {f.message}
+              </span>
+              {f.control === 'waf' && f.rule_id && a.policy && access.edit && (
+                <RouteLinkBtn
+                  size="compact-xs"
+                  variant="light"
+                  to="/firewall/policies/detail/$id"
+                  params={{ id: a.policy.id }}
+                  search={{ rule: f.rule_id, target: targetOf(f), path: e.url?.path, method: e.http?.request?.method }}
+                >
+                  {t('firewall.events.detail.exclude')}
+                </RouteLinkBtn>
+              )}
+            </div>
+            {f.targets?.map((x, j) => (
+              <div key={j} className={table.mono} style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+                {x.variable}
+                {x.key ? `:${x.key}` : ''} {x.value}
+              </div>
+            ))}
+            {!f.targets?.length && f.data && <div className={table.mono}>{f.data}</div>}
+          </div>
+        ))}
+      </section>
+      <details>
+        <summary>{t('firewall.events.detail.raw')}</summary>
+        <pre className={classes.raw}>{JSON.stringify(e, null, 2)}</pre>
+      </details>
+    </div>
+  );
+};
+
+export const EventsPage = () => {
+  const { t } = useTranslation();
+  const [f, setF] = useState<Filters>(EMPTY);
+  const [asked, setAsked] = useState(() => ({ filters: EMPTY, page: 1, now: Date.now() }));
+  const [open, setOpen] = useState<FwEvent | null>(null);
+  const { data, error, isFetching } = useFwEvents(toQuery(asked.filters, asked.page, asked.now));
+  const search = (e: FormEvent) => {
+    e.preventDefault();
+    setAsked({ filters: f, page: 1, now: Date.now() });
+  };
+  const pages = data ? Math.ceil(Math.min(data.total, 10_000) / data.pageSize) : 0;
+  const go = (d: number) => setAsked({ ...asked, page: asked.page + d });
+
+  return (
+    <>
+      <PageHeader eyebrow={t('firewall.navGroup')} title={t('firewall.nav.events')} desc={t('firewall.events.lede')} />
+      <form className={classes.filters} onSubmit={search}>
+        <Select label={t('firewall.events.filter.time')} data={(Object.keys(HOURS) as Range[]).map((k) => ({ value: k, label: t(`firewall.events.filter.${k}`) }))} value={f.range} allowDeselect={false} onChange={(v) => setF({ ...f, range: v as Range })} />
+        <MultiSelect label={t('firewall.events.filter.result')} data={DISPOSITIONS.map((d) => ({ value: d, label: t(`firewall.disposition.${d}`) }))} value={f.disposition} clearable onChange={(disposition) => setF({ ...f, disposition })} />
+        {TEXT.map((k) => (
+          <TextInput key={k} label={t(`firewall.events.filter.${k}`)} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.currentTarget.value })} />
+        ))}
+        <Button type="submit" variant="gradient" loading={isFetching}>
+          {t('firewall.events.filter.search')}
+        </Button>
+      </form>
+      {error && <FwErrorBox error={error} />}
+      {data && (
+        <>
+          <div className={table.scroll}>
+            <table className={table.table}>
+              <thead>
+                <tr>
+                  {(['time', 'result', 'request', 'client', 'policy', 'rules', 'status'] as const).map((c) => (
+                    <th key={c}>{t(`firewall.events.table.${c}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.events.map((e) => (
+                  <tr key={e.event_id} className={classes.row} onClick={() => setOpen(e)}>
+                    <td className={table.mono}>
+                      <button type="button" className={classes.linkBtn} onClick={() => setOpen(e)}>
+                        {when(e['@timestamp'])}
+                      </button>
+                    </td>
+                    <td>
+                      <DispositionBadge value={e.apifw.disposition} />
+                    </td>
+                    <td className={table.mono}>
+                      <div className={classes.path} title={e.url?.path}>
+                        {e.http?.request?.method} {e.url?.path}
+                      </div>
+                    </td>
+                    <td className={table.mono}>
+                      {e.source?.ip} {e.source?.geo?.country_iso_code}
+                    </td>
+                    <td>{e.apifw.policy?.id}</td>
+                    <td className={table.mono}>{e.apifw.rule_ids?.slice(0, 3).join(', ')}</td>
+                    <td className={table.mono}>{e.http?.response?.status_code}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {data.events.length === 0 && <p className={table.empty}>{t('firewall.events.empty')}</p>}
+          </div>
+          <div className={classes.pager}>
+            <span>{t(data.total === 1 ? 'firewall.events.total_one' : 'firewall.events.total_other', { count: data.total })}</span>
+            <span style={{ display: 'flex', gap: 8 }}>
+              <Button size="compact-sm" variant="outline" disabled={asked.page <= 1} onClick={() => go(-1)}>
+                {t('firewall.events.prev')}
+              </Button>
+              <Button size="compact-sm" variant="outline" disabled={asked.page >= pages} onClick={() => go(1)}>
+                {t('firewall.events.next')}
+              </Button>
+            </span>
+          </div>
+        </>
+      )}
+      <Drawer opened={!!open} onClose={() => setOpen(null)} position="right" size="lg" title={t('firewall.events.detail.title')}>
+        {open && <EventDetail e={open} />}
+      </Drawer>
+    </>
+  );
+};

@@ -153,7 +153,7 @@ export type ConsoleUser = {
   createdAt: string | null;
   lastLoginAt: string | null;
 };
-export type Permission = 'view' | 'test' | 'add' | 'edit' | 'delete' | 'manageUsers';
+export type Permission = 'view' | 'test' | 'add' | 'edit' | 'delete' | 'manageUsers' | 'events' | 'code' | 'firewall';
 export type GeneralSettings = {
   gatewayUrl: string;
   requireApproval: boolean;

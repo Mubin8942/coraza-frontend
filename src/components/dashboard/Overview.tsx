@@ -19,6 +19,8 @@ import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DispositionBadge } from '@/components/firewall/parts';
+import { useFwBindings, useFwStatus, useFwSummary } from '@/components/firewall/useFirewall';
 import type { NavRoute } from '@/config/navRoutes';
 import { timeAgo } from '@/utils/relativeTime';
 import IconArrow from '~icons/tabler/arrow-up-right';
@@ -27,6 +29,7 @@ import IconShield from '~icons/tabler/shield-check';
 
 import classes from './Overview.module.css';
 import {
+  FIREWALL_PLUGIN,
   type Item,
   nodeCount,
   pluginUsage,
@@ -80,6 +83,34 @@ const Tile = ({ k, d }: { k: ResourceKey; d: ResourceData | undefined }) => {
       <span className={classes.tileValue}>{d === undefined ? '·' : d === null ? '—' : d.total}</span>
       <IconArrow className={classes.tileArrow} aria-hidden />
     </Link>
+  );
+};
+
+/** Inspected is not the same as blocked: says how many routes really block. */
+const FirewallNote = () => {
+  const { t } = useTranslation();
+  const { data: status } = useFwStatus();
+  const { data: bindings } = useFwBindings();
+  const { data: today } = useFwSummary(!!status?.events);
+  const total = bindings?.routes.length ?? 0;
+  const blocking = bindings?.routes.filter((r) => r.mode === 'blocking').length ?? 0;
+  const thrown = !!status && status.switch.mode !== 'none';
+  return (
+    <>
+      <p className={classes.note}>{t('overview.waf.global')}</p>
+      {thrown && <p className={classes.note}>{t('overview.waf.switched')}</p>}
+      {bindings && total > 0 && (
+        <p className={classes.note}>
+          {t('overview.waf.blocking', { n: thrown ? 0 : blocking, total })} <Link to="/firewall/bindings">{t('overview.waf.manage')}</Link>
+        </p>
+      )}
+      {today && (
+        <p className={classes.note}>
+          {t('firewall.overview.today')}: {today.dispositions.blocked ?? 0} <DispositionBadge value="blocked" /> {today.dispositions.monitored ?? 0}{' '}
+          <DispositionBadge value="monitored" />
+        </p>
+      )}
+    </>
   );
 };
 
@@ -141,7 +172,7 @@ export const Overview = () => {
               <div className={classes.bar} role="img" aria-label={`${pct}%`}>
                 <span style={{ width: `${pct}%` }} />
               </div>
-              {waf.global && <p className={classes.note}>{t('overview.waf.global')}</p>}
+              {waf.firewall && <FirewallNote />}
               {waf.unprotected.length === 0 ? (
                 <p className={classes.good}>{t('overview.waf.allGood')}</p>
               ) : (
@@ -214,7 +245,7 @@ export const Overview = () => {
             <ul className={classes.bars}>
               {plugins.map(([name, n]) => (
                 <li key={name}>
-                  <span className={clsx(classes.mono, name === 'coraza-filter' && classes.waffy)}>{name}</span>
+                  <span className={clsx(classes.mono, name === FIREWALL_PLUGIN && classes.waffy)}>{name}</span>
                   <span className={classes.barSm}>
                     <span style={{ width: `${(n / maxUse) * 100}%` }} />
                   </span>

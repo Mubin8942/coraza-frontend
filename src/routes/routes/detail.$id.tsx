@@ -30,6 +30,7 @@ import { useBoolean } from 'react-use';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
 import { putRouteReq } from '@/apis/routes';
+import { PolicyPanel } from '@/components/firewall/Bindings';
 import { FormSubmitBtn } from '@/components/form/Btn';
 import { FormPartRoute } from '@/components/form-slice/FormPartRoute';
 import {
@@ -53,6 +54,7 @@ import { EditBtn } from '@/components/page/EditBtn';
 import PageHeader from '@/components/page/PageHeader';
 import { RouteTestDrawer } from '@/components/page/RouteTestDrawer';
 import { API_ROUTES } from '@/config/constant';
+import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -186,6 +188,8 @@ export const RouteDetail = (props: RouteDetailProps) => {
         onClose={() => setTestOpened(false)}
         id={id}
       />
+      {/* hidden while editing: saving the form would write the old binding back */}
+      {readOnly && <PolicyPanel kind="route" id={id} onSaved={() => queryClient.invalidateQueries()} />}
       <Suspense
         fallback={
           <FormTOCBox>

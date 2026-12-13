@@ -21,6 +21,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getPluginConfigListQueryOptions, usePluginConfigList } from '@/apis/hooks';
+import { RouteLinkBtn } from '@/components/Btn';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
@@ -31,6 +32,8 @@ import { API_PLUGIN_CONFIGS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+
+const isFirewallPolicy = (v: { labels?: Record<string, string> }) => v.labels?.['apifw-kind'] === 'policy';
 
 function PluginConfigsList() {
   const { t } = useTranslation();
@@ -75,7 +78,12 @@ function PluginConfigsList() {
         valueType: 'option',
         key: 'option',
         width: 120,
-        render: (_, record) => [
+        // firewall policies are stored as plugin configs; they have their own page
+        render: (_, record) => isFirewallPolicy(record.value) ? [
+          <RouteLinkBtn key="policy" size="compact-xs" variant="light" to="/firewall/policies/detail/$id" params={{ id: record.value.id }}>
+            {t('firewall.policySingular')}
+          </RouteLinkBtn>,
+        ] : [
           <ToDetailPageBtn
             key="detail"
             to="/plugin_configs/detail/$id"

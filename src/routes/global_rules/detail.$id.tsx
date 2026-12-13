@@ -40,6 +40,7 @@ import { EditBtn } from '@/components/page/EditBtn';
 import PageHeader from '@/components/page/PageHeader';
 import { API_GLOBAL_RULES } from '@/config/constant';
 import { req } from '@/config/req';
+import { useAccess } from '@/hooks/useAccess';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -104,6 +105,7 @@ const GlobalRuleDetailForm = (props: Props) => {
 
 function RouteComponent() {
   const { id } = useParams({ from: '/global_rules/detail/$id' });
+  const access = useAccess();
   const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const navigate = useNavigate();
@@ -119,14 +121,14 @@ function RouteComponent() {
           }),
           extra: (
             <Group>
-              <EditBtn onClick={() => setReadOnly(false)} />
-              <DeleteResourceBtn
+              {(id !== 'apifw' || access.firewall) && <EditBtn onClick={() => setReadOnly(false)} />}
+              {id !== 'apifw' && <DeleteResourceBtn
                 mode="detail"
                 name={t('globalRules.singular')}
                 target={id}
                 api={`${API_GLOBAL_RULES}/${id}`}
                 onSuccess={() => navigate({ to: '/global_rules' })}
-              />
+              />}
             </Group>
           ),
         })}

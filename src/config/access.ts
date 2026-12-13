@@ -21,13 +21,14 @@ import type { Permission, Role } from '@/config/auth';
 import type { AuthState } from '@/stores/global';
 
 export const ROLE_PERMISSIONS: Record<Role, Record<Permission, boolean>> = {
-  admin: { view: true, test: true, add: true, edit: true, delete: true, manageUsers: true },
-  editor: { view: true, test: true, add: true, edit: true, delete: false, manageUsers: false },
-  viewer: { view: true, test: true, add: false, edit: false, delete: false, manageUsers: false },
+  admin: { view: true, test: true, add: true, edit: true, delete: true, manageUsers: true, events: true, code: true, firewall: true },
+  editor: { view: true, test: true, add: true, edit: true, delete: false, manageUsers: false, events: true, code: false, firewall: false },
+  viewer: { view: true, test: true, add: false, edit: false, delete: false, manageUsers: false, events: false, code: false, firewall: false },
 };
 
 const NONE: Record<Permission, boolean> = {
   view: false, test: false, add: false, edit: false, delete: false, manageUsers: false,
+  events: false, code: false, firewall: false,
 };
 
 export type Access = Record<Permission, boolean> & {

@@ -32,9 +32,9 @@ import IconUserQuestion from '~icons/tabler/user-question';
 
 import classes from './NoAccess.module.css';
 
-export type NoAccessReason = 'inactive' | 'noRole' | 'readOnly' | 'adminOnly';
+export type NoAccessReason = 'inactive' | 'noRole' | 'readOnly' | 'adminOnly' | 'firewallEvents';
 
-const ICONS = { inactive: IconHourglass, noRole: IconUserQuestion, readOnly: IconLock, adminOnly: IconLock };
+const ICONS = { inactive: IconHourglass, noRole: IconUserQuestion, readOnly: IconLock, adminOnly: IconLock, firewallEvents: IconLock };
 
 export const NoAccess = ({ reason }: { reason: NoAccessReason }) => {
   const { t } = useTranslation();

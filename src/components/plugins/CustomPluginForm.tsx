@@ -51,8 +51,9 @@ type Props = { mode: 'add' | 'edit'; initial?: CustomPlugin; modulesSupported?: 
 export const CustomPluginForm = ({ mode, initial, modulesSupported = true }: Props) => {
   const { t } = useTranslation();
   const access = useAccess();
-  // viewers read the code; editors and administrators may save it
-  const canSave = mode === 'add' ? access.add : access.edit;
+  // everyone may read the code; only administrators may save it, because it
+  // runs inside the gateway and could step around the firewall
+  const canSave = access.code;
   const navigate = useNavigate();
   const [kind, setKind] = useState<Kind>(initial?.kind ?? 'snippet');
   const [id, setId] = useState(initial?.id ?? '');

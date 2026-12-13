@@ -28,9 +28,17 @@
 //   SESSION_TTL_HOURS     default 8
 //   COOKIE_SECURE         "false" only for plain-http local testing (default: true)
 //   API_KEY_PASSTHROUGH   "false" rejects X-API-KEY callers without a session (default: true)
+//   ENGINE_STATUS_URL     status port of the Coraza engines, e.g. http://coraza-engine:9465 (headless service)
+//   OPENSEARCH_URL        security events, e.g. https://coraza-opensearch:9200 (optional)
+//   OPENSEARCH_USER / OPENSEARCH_PASSWORD
+//   OPENSEARCH_CA_FILE    PEM file to verify OpenSearch with
+//   OPENSEARCH_TLS_VERIFY "false" accepts any certificate (test clusters only)
+//   APIFWCTL_PATH         checks firewall policies before they are saved (set in the image)
+//   APIFW_CRS_DIR         rule sets apifwctl compiles against (set in the image)
 //   APP_VERSION           shown on the sign-in page (e.g. v0.0.1)
 //   PORT                  default 8080
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +93,22 @@ else {
   log({ event: 'warning', msg: 'no ETCD_URL or USERS_FILE: local accounts live in memory and reset on restart' });
 }
 
+const firewall = {
+  engineUrl: env.ENGINE_STATUS_URL || '',
+  apifwctl: env.APIFWCTL_PATH || '',
+  crsDir: env.APIFW_CRS_DIR || '',
+  opensearch: env.OPENSEARCH_URL
+    ? {
+        url: env.OPENSEARCH_URL,
+        user: env.OPENSEARCH_USER || '',
+        password: env.OPENSEARCH_PASSWORD || '',
+        ca: env.OPENSEARCH_CA_FILE ? readFileSync(env.OPENSEARCH_CA_FILE, 'utf8') : '',
+        insecure: !flag(env.OPENSEARCH_TLS_VERIFY, true),
+      }
+    : null,
+};
+if (!firewall.apifwctl) log({ event: 'warning', msg: 'APIFWCTL_PATH not set: firewall policies are saved without compiling their rules first' });
+
 const distDir = env.DIST_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const files = await loadStatic(distDir);
 
@@ -115,6 +139,7 @@ const app = createApp(
     trustProxy: flag(env.TRUST_PROXY, true),
     logger: log,
     appVersion: (env.APP_VERSION || '').slice(0, 40),
+    firewall,
   },
   { store, files, azure }
 );

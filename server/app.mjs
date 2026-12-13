@@ -17,8 +17,10 @@
 // The console server: dashboard files, sign-in (local accounts and
 // Microsoft Entra ID) and the Admin API gateway. The browser never sees
 // the APISIX admin key: a signed-in session is turned into the key here.
+import { adminSegments, editorRefusal, FIREWALL_RULE, redactFirewall, REFUSALS } from './admin-guard.mjs';
+import { createFirewall, FwError } from './firewall.mjs';
 import { checkPasswordPolicy, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword } from './password.mjs';
-import { proxyAdmin } from './proxy.mjs';
+import { proxyAdmin, readBody } from './proxy.mjs';
 import { FailureLimiter } from './ratelimit.mjs';
 import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from './session.mjs';
 import { serveStatic } from './static.mjs';
@@ -53,13 +55,15 @@ const CSP = [
 /**
  * cfg: {
  *   basePath, adminUrl, adminKey, allowApiKeyPassthrough, sessionSecret,
- *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger, appVersion
+ *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger, appVersion,
+ *   firewall (see firewall.mjs)
  * }
  * deps: { store, files, azure (AzureOidc|null), now }
  */
 export const createApp = (cfg, deps) => {
   const base = cfg.basePath;
   const authBase = `${base}/auth`;
+  const fwBase = `${base}/fw`;
   const now = deps.now || (() => Date.now());
   const nowSec = () => Math.floor(now() / 1000);
   const sessionKey = deriveKey(cfg.sessionSecret, 'session');
@@ -68,6 +72,7 @@ export const createApp = (cfg, deps) => {
   const userLimiter = new FailureLimiter({ max: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const ipLimiter = new FailureLimiter({ max: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const userCache = new Map();
+  const firewall = createFirewall(cfg, { now, ...deps.firewall });
 
   // ---------- helpers ----------
   const securityHeaders = (res) => {
@@ -97,7 +102,7 @@ export const createApp = (cfg, deps) => {
     }
     return req.socket.remoteAddress || 'unknown';
   };
-  const readJson = (req) =>
+  const readJson = (req, max = MAX_JSON) =>
     new Promise((resolve) => {
       const type = String(req.headers['content-type'] || '');
       if (!type.startsWith('application/json')) return resolve(null);
@@ -105,7 +110,7 @@ export const createApp = (cfg, deps) => {
       const chunks = [];
       req.on('data', (c) => {
         size += c.length;
-        if (size > MAX_JSON) {
+        if (size > max) {
           // stop buffering, let the rest drain, and answer normally
           req.removeAllListeners('data');
           req.resume();
@@ -554,7 +559,38 @@ export const createApp = (cfg, deps) => {
         log({ event: 'admin_api_denied', user: s.name, role: s.role, method: req.method, path: pathname, ip: clientIp(req) });
         return json(res, 403, { error_msg: `your role (${s.role}) cannot ${req.method === 'DELETE' ? 'delete' : 'change'} anything` });
       }
-      return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: cfg.adminKey, clientIp: clientIp(req) });
+      const segs = adminSegments(pathname);
+      if (!segs) return json(res, 400, { error_msg: 'bad path' });
+      const opts = { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: cfg.adminKey, clientIp: clientIp(req) };
+      const refuse = (status, reason, error_msg) => {
+        log({ event: 'admin_api_denied', user: s.name, role: s.role, method: req.method, path: pathname, reason, ip: clientIp(req) });
+        return json(res, status, { error_msg });
+      };
+      const [resource, id] = segs;
+      const isPolicy = async () => resource === 'plugin_configs' && !!id && !!(await firewall.getPolicy(encodeURIComponent(id))).policy;
+
+      if (req.method === 'DELETE') {
+        // without its rule every gateway pod reports itself not ready
+        if (resource === 'global_rules' && id === FIREWALL_RULE) {
+          return refuse(409, 'firewall', 'the API firewall runs from this rule; to stop it, use Firewall > Emergency switch');
+        }
+        if (await isPolicy()) return refuse(409, 'firewall', 'this is a firewall policy; delete it under Firewall > Policies');
+      }
+      if (s.role === 'admin') return proxyAdmin(req, res, opts);
+      if (SAFE_METHODS.has(req.method)) return proxyAdmin(req, res, req.method === 'GET' ? { ...opts, transform: redactFirewall } : opts);
+
+      const raw = await readBody(req);
+      if (raw === null) return json(res, 413, { error_msg: 'request body too large' });
+      let body = {};
+      try {
+        if (raw.trim()) body = JSON.parse(raw);
+      } catch {
+        return json(res, 400, { error_msg: 'the request body is not valid JSON' });
+      }
+      const why = editorRefusal(segs, body) || ((await isPolicy()) ? 'firewall' : null);
+      if (why) return refuse(403, why, REFUSALS[why]);
+      // what was checked is what is sent, not the original bytes
+      return proxyAdmin(req, res, { ...opts, body: raw.trim() ? JSON.stringify(body) : '' });
     }
     const key = req.headers['x-api-key'];
     if (cfg.allowApiKeyPassthrough && typeof key === 'string' && key) {
@@ -562,6 +598,30 @@ export const createApp = (cfg, deps) => {
       return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: key, clientIp: clientIp(req) });
     }
     return json(res, 401, { error_msg: 'sign-in required' });
+  };
+
+  // ---------- API firewall ----------
+  const handleFirewall = async (req, res, sub, url) => {
+    const s = await getSession(req);
+    if (!s) return json(res, 401, { error: 'unauthenticated' });
+    if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
+    if (!s.active || !s.role) return json(res, 403, { error: 'forbidden' });
+    if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+    try {
+      const body = await firewall.handle({
+        method: req.method,
+        sub,
+        query: url.searchParams,
+        s,
+        readJson: (max) => readJson(req, max),
+        audit: (e) => log({ ...e, by: s.name, ip: clientIp(req) }),
+      });
+      return json(res, 200, body);
+    } catch (e) {
+      if (!(e instanceof FwError)) throw e;
+      if (e.status === 403) log({ event: 'fw_denied', user: s.name, role: s.role, method: req.method, path: sub, ip: clientIp(req) });
+      return json(res, e.status, { error: e.code, detail: e.detail });
+    }
   };
 
   // ---------- router ----------
@@ -579,6 +639,7 @@ export const createApp = (cfg, deps) => {
       if (p === '/' || p === base) return redirect(res, `${base}/`);
       if (p === ADMIN_PREFIX || p.startsWith(`${ADMIN_PREFIX}/`)) return await handleAdmin(req, res, p, url.search);
       if (p.startsWith(`${authBase}/`)) return await handleAuth(req, res, p.slice(authBase.length), url);
+      if (p.startsWith(`${fwBase}/`)) return await handleFirewall(req, res, p.slice(fwBase.length), url);
       if (p.startsWith(`${base}/`)) {
         let rel;
         try {
@@ -591,6 +652,8 @@ export const createApp = (cfg, deps) => {
       }
       return json(res, 404, { error: 'not_found' });
     } catch (e) {
+      // the guard could not ask the gateway whether an object is a policy
+      if (e instanceof FwError) return json(res, e.status, { error: e.code, error_msg: 'admin API unavailable' });
       if (e instanceof StoreUnavailableError) {
         log({ event: 'store_error', error: e.message });
         if (!res.headersSent) return json(res, 503, { error: 'store_unavailable', error_msg: 'user store unavailable' });

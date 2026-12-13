@@ -23,6 +23,7 @@ import { Route as ConsumersIndexRouteImport } from './routes/consumers/index'
 import { Route as ConsumersAddRouteImport } from './routes/consumers/add'
 import { Route as Custom_pluginsIndexRouteImport } from './routes/custom_plugins/index'
 import { Route as Custom_pluginsAddRouteImport } from './routes/custom_plugins/add'
+import { Route as FirewallIndexRouteImport } from './routes/firewall/index'
 import { Route as Global_rulesIndexRouteImport } from './routes/global_rules/index'
 import { Route as Global_rulesAddRouteImport } from './routes/global_rules/add'
 import { Route as Plugin_configsIndexRouteImport } from './routes/plugin_configs/index'
@@ -45,6 +46,12 @@ import { Route as UpstreamsAddRouteImport } from './routes/upstreams/add'
 import { Route as Consumer_groupsDetailIdRouteImport } from './routes/consumer_groups/detail.$id'
 import { Route as ConsumersDetailUsernameRouteImport } from './routes/consumers/detail.$username'
 import { Route as Custom_pluginsDetailIdRouteImport } from './routes/custom_plugins/detail.$id'
+import { Route as FirewallAccessIndexRouteImport } from './routes/firewall/access/index'
+import { Route as FirewallBindingsIndexRouteImport } from './routes/firewall/bindings/index'
+import { Route as FirewallEventsIndexRouteImport } from './routes/firewall/events/index'
+import { Route as FirewallPoliciesIndexRouteImport } from './routes/firewall/policies/index'
+import { Route as FirewallPoliciesAddRouteImport } from './routes/firewall/policies/add'
+import { Route as FirewallSwitchIndexRouteImport } from './routes/firewall/switch/index'
 import { Route as Global_rulesDetailIdRouteImport } from './routes/global_rules/detail.$id'
 import { Route as Plugin_configsDetailIdRouteImport } from './routes/plugin_configs/detail.$id'
 import { Route as ProtosDetailIdRouteImport } from './routes/protos/detail.$id'
@@ -54,6 +61,7 @@ import { Route as SslsDetailIdRouteImport } from './routes/ssls/detail.$id'
 import { Route as Stream_routesDetailIdRouteImport } from './routes/stream_routes/detail.$id'
 import { Route as UpstreamsDetailIdRouteImport } from './routes/upstreams/detail.$id'
 import { Route as ConsumersDetailUsernameIndexRouteImport } from './routes/consumers/detail.$username/index'
+import { Route as FirewallPoliciesDetailIdRouteImport } from './routes/firewall/policies/detail.$id'
 import { Route as SecretsDetailManagerIdRouteImport } from './routes/secrets/detail.$manager.$id'
 import { Route as ServicesDetailIdIndexRouteImport } from './routes/services/detail.$id/index'
 import { Route as ConsumersDetailUsernameCredentialsIndexRouteImport } from './routes/consumers/detail.$username/credentials/index'
@@ -134,6 +142,11 @@ const Custom_pluginsIndexRoute = Custom_pluginsIndexRouteImport.update({
 const Custom_pluginsAddRoute = Custom_pluginsAddRouteImport.update({
   id: '/custom_plugins/add',
   path: '/custom_plugins/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirewallIndexRoute = FirewallIndexRouteImport.update({
+  id: '/firewall/',
+  path: '/firewall/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Global_rulesIndexRoute = Global_rulesIndexRouteImport.update({
@@ -246,6 +259,36 @@ const Custom_pluginsDetailIdRoute = Custom_pluginsDetailIdRouteImport.update({
   path: '/custom_plugins/detail/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FirewallAccessIndexRoute = FirewallAccessIndexRouteImport.update({
+  id: '/firewall/access/',
+  path: '/firewall/access/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirewallBindingsIndexRoute = FirewallBindingsIndexRouteImport.update({
+  id: '/firewall/bindings/',
+  path: '/firewall/bindings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirewallEventsIndexRoute = FirewallEventsIndexRouteImport.update({
+  id: '/firewall/events/',
+  path: '/firewall/events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirewallPoliciesIndexRoute = FirewallPoliciesIndexRouteImport.update({
+  id: '/firewall/policies/',
+  path: '/firewall/policies/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirewallPoliciesAddRoute = FirewallPoliciesAddRouteImport.update({
+  id: '/firewall/policies/add',
+  path: '/firewall/policies/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirewallSwitchIndexRoute = FirewallSwitchIndexRouteImport.update({
+  id: '/firewall/switch/',
+  path: '/firewall/switch/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Global_rulesDetailIdRoute = Global_rulesDetailIdRouteImport.update({
   id: '/global_rules/detail/$id',
   path: '/global_rules/detail/$id',
@@ -291,6 +334,12 @@ const ConsumersDetailUsernameIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => ConsumersDetailUsernameRoute,
+  } as any)
+const FirewallPoliciesDetailIdRoute =
+  FirewallPoliciesDetailIdRouteImport.update({
+    id: '/firewall/policies/detail/$id',
+    path: '/firewall/policies/detail/$id',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const SecretsDetailManagerIdRoute = SecretsDetailManagerIdRouteImport.update({
   id: '/secrets/detail/$manager/$id',
@@ -381,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
   '/custom_plugins/': typeof Custom_pluginsIndexRoute
+  '/firewall/': typeof FirewallIndexRoute
   '/global_rules/': typeof Global_rulesIndexRoute
   '/plugin_configs/': typeof Plugin_configsIndexRoute
   '/plugin_metadata/': typeof Plugin_metadataIndexRoute
@@ -394,6 +444,7 @@ export interface FileRoutesByFullPath {
   '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
   '/consumers/detail/$username': typeof ConsumersDetailUsernameRouteWithChildren
   '/custom_plugins/detail/$id': typeof Custom_pluginsDetailIdRoute
+  '/firewall/policies/add': typeof FirewallPoliciesAddRoute
   '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
   '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
   '/protos/detail/$id': typeof ProtosDetailIdRoute
@@ -402,6 +453,12 @@ export interface FileRoutesByFullPath {
   '/ssls/detail/$id': typeof SslsDetailIdRoute
   '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
   '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
+  '/firewall/access/': typeof FirewallAccessIndexRoute
+  '/firewall/bindings/': typeof FirewallBindingsIndexRoute
+  '/firewall/events/': typeof FirewallEventsIndexRoute
+  '/firewall/policies/': typeof FirewallPoliciesIndexRoute
+  '/firewall/switch/': typeof FirewallSwitchIndexRoute
+  '/firewall/policies/detail/$id': typeof FirewallPoliciesDetailIdRoute
   '/secrets/detail/$manager/$id': typeof SecretsDetailManagerIdRoute
   '/consumers/detail/$username/': typeof ConsumersDetailUsernameIndexRoute
   '/services/detail/$id/': typeof ServicesDetailIdIndexRoute
@@ -439,6 +496,7 @@ export interface FileRoutesByTo {
   '/consumer_groups': typeof Consumer_groupsIndexRoute
   '/consumers': typeof ConsumersIndexRoute
   '/custom_plugins': typeof Custom_pluginsIndexRoute
+  '/firewall': typeof FirewallIndexRoute
   '/global_rules': typeof Global_rulesIndexRoute
   '/plugin_configs': typeof Plugin_configsIndexRoute
   '/plugin_metadata': typeof Plugin_metadataIndexRoute
@@ -451,6 +509,7 @@ export interface FileRoutesByTo {
   '/upstreams': typeof UpstreamsIndexRoute
   '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
   '/custom_plugins/detail/$id': typeof Custom_pluginsDetailIdRoute
+  '/firewall/policies/add': typeof FirewallPoliciesAddRoute
   '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
   '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
   '/protos/detail/$id': typeof ProtosDetailIdRoute
@@ -458,6 +517,12 @@ export interface FileRoutesByTo {
   '/ssls/detail/$id': typeof SslsDetailIdRoute
   '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
   '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
+  '/firewall/access': typeof FirewallAccessIndexRoute
+  '/firewall/bindings': typeof FirewallBindingsIndexRoute
+  '/firewall/events': typeof FirewallEventsIndexRoute
+  '/firewall/policies': typeof FirewallPoliciesIndexRoute
+  '/firewall/switch': typeof FirewallSwitchIndexRoute
+  '/firewall/policies/detail/$id': typeof FirewallPoliciesDetailIdRoute
   '/secrets/detail/$manager/$id': typeof SecretsDetailManagerIdRoute
   '/consumers/detail/$username': typeof ConsumersDetailUsernameIndexRoute
   '/services/detail/$id': typeof ServicesDetailIdIndexRoute
@@ -496,6 +561,7 @@ export interface FileRoutesById {
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
   '/custom_plugins/': typeof Custom_pluginsIndexRoute
+  '/firewall/': typeof FirewallIndexRoute
   '/global_rules/': typeof Global_rulesIndexRoute
   '/plugin_configs/': typeof Plugin_configsIndexRoute
   '/plugin_metadata/': typeof Plugin_metadataIndexRoute
@@ -509,6 +575,7 @@ export interface FileRoutesById {
   '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
   '/consumers/detail/$username': typeof ConsumersDetailUsernameRouteWithChildren
   '/custom_plugins/detail/$id': typeof Custom_pluginsDetailIdRoute
+  '/firewall/policies/add': typeof FirewallPoliciesAddRoute
   '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
   '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
   '/protos/detail/$id': typeof ProtosDetailIdRoute
@@ -517,6 +584,12 @@ export interface FileRoutesById {
   '/ssls/detail/$id': typeof SslsDetailIdRoute
   '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
   '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
+  '/firewall/access/': typeof FirewallAccessIndexRoute
+  '/firewall/bindings/': typeof FirewallBindingsIndexRoute
+  '/firewall/events/': typeof FirewallEventsIndexRoute
+  '/firewall/policies/': typeof FirewallPoliciesIndexRoute
+  '/firewall/switch/': typeof FirewallSwitchIndexRoute
+  '/firewall/policies/detail/$id': typeof FirewallPoliciesDetailIdRoute
   '/secrets/detail/$manager/$id': typeof SecretsDetailManagerIdRoute
   '/consumers/detail/$username/': typeof ConsumersDetailUsernameIndexRoute
   '/services/detail/$id/': typeof ServicesDetailIdIndexRoute
@@ -556,6 +629,7 @@ export interface FileRouteTypes {
     | '/consumer_groups/'
     | '/consumers/'
     | '/custom_plugins/'
+    | '/firewall/'
     | '/global_rules/'
     | '/plugin_configs/'
     | '/plugin_metadata/'
@@ -569,6 +643,7 @@ export interface FileRouteTypes {
     | '/consumer_groups/detail/$id'
     | '/consumers/detail/$username'
     | '/custom_plugins/detail/$id'
+    | '/firewall/policies/add'
     | '/global_rules/detail/$id'
     | '/plugin_configs/detail/$id'
     | '/protos/detail/$id'
@@ -577,6 +652,12 @@ export interface FileRouteTypes {
     | '/ssls/detail/$id'
     | '/stream_routes/detail/$id'
     | '/upstreams/detail/$id'
+    | '/firewall/access/'
+    | '/firewall/bindings/'
+    | '/firewall/events/'
+    | '/firewall/policies/'
+    | '/firewall/switch/'
+    | '/firewall/policies/detail/$id'
     | '/secrets/detail/$manager/$id'
     | '/consumers/detail/$username/'
     | '/services/detail/$id/'
@@ -614,6 +695,7 @@ export interface FileRouteTypes {
     | '/consumer_groups'
     | '/consumers'
     | '/custom_plugins'
+    | '/firewall'
     | '/global_rules'
     | '/plugin_configs'
     | '/plugin_metadata'
@@ -626,6 +708,7 @@ export interface FileRouteTypes {
     | '/upstreams'
     | '/consumer_groups/detail/$id'
     | '/custom_plugins/detail/$id'
+    | '/firewall/policies/add'
     | '/global_rules/detail/$id'
     | '/plugin_configs/detail/$id'
     | '/protos/detail/$id'
@@ -633,6 +716,12 @@ export interface FileRouteTypes {
     | '/ssls/detail/$id'
     | '/stream_routes/detail/$id'
     | '/upstreams/detail/$id'
+    | '/firewall/access'
+    | '/firewall/bindings'
+    | '/firewall/events'
+    | '/firewall/policies'
+    | '/firewall/switch'
+    | '/firewall/policies/detail/$id'
     | '/secrets/detail/$manager/$id'
     | '/consumers/detail/$username'
     | '/services/detail/$id'
@@ -670,6 +759,7 @@ export interface FileRouteTypes {
     | '/consumer_groups/'
     | '/consumers/'
     | '/custom_plugins/'
+    | '/firewall/'
     | '/global_rules/'
     | '/plugin_configs/'
     | '/plugin_metadata/'
@@ -683,6 +773,7 @@ export interface FileRouteTypes {
     | '/consumer_groups/detail/$id'
     | '/consumers/detail/$username'
     | '/custom_plugins/detail/$id'
+    | '/firewall/policies/add'
     | '/global_rules/detail/$id'
     | '/plugin_configs/detail/$id'
     | '/protos/detail/$id'
@@ -691,6 +782,12 @@ export interface FileRouteTypes {
     | '/ssls/detail/$id'
     | '/stream_routes/detail/$id'
     | '/upstreams/detail/$id'
+    | '/firewall/access/'
+    | '/firewall/bindings/'
+    | '/firewall/events/'
+    | '/firewall/policies/'
+    | '/firewall/switch/'
+    | '/firewall/policies/detail/$id'
     | '/secrets/detail/$manager/$id'
     | '/consumers/detail/$username/'
     | '/services/detail/$id/'
@@ -729,6 +826,7 @@ export interface RootRouteChildren {
   Consumer_groupsIndexRoute: typeof Consumer_groupsIndexRoute
   ConsumersIndexRoute: typeof ConsumersIndexRoute
   Custom_pluginsIndexRoute: typeof Custom_pluginsIndexRoute
+  FirewallIndexRoute: typeof FirewallIndexRoute
   Global_rulesIndexRoute: typeof Global_rulesIndexRoute
   Plugin_configsIndexRoute: typeof Plugin_configsIndexRoute
   Plugin_metadataIndexRoute: typeof Plugin_metadataIndexRoute
@@ -742,6 +840,7 @@ export interface RootRouteChildren {
   Consumer_groupsDetailIdRoute: typeof Consumer_groupsDetailIdRoute
   ConsumersDetailUsernameRoute: typeof ConsumersDetailUsernameRouteWithChildren
   Custom_pluginsDetailIdRoute: typeof Custom_pluginsDetailIdRoute
+  FirewallPoliciesAddRoute: typeof FirewallPoliciesAddRoute
   Global_rulesDetailIdRoute: typeof Global_rulesDetailIdRoute
   Plugin_configsDetailIdRoute: typeof Plugin_configsDetailIdRoute
   ProtosDetailIdRoute: typeof ProtosDetailIdRoute
@@ -750,6 +849,12 @@ export interface RootRouteChildren {
   SslsDetailIdRoute: typeof SslsDetailIdRoute
   Stream_routesDetailIdRoute: typeof Stream_routesDetailIdRoute
   UpstreamsDetailIdRoute: typeof UpstreamsDetailIdRoute
+  FirewallAccessIndexRoute: typeof FirewallAccessIndexRoute
+  FirewallBindingsIndexRoute: typeof FirewallBindingsIndexRoute
+  FirewallEventsIndexRoute: typeof FirewallEventsIndexRoute
+  FirewallPoliciesIndexRoute: typeof FirewallPoliciesIndexRoute
+  FirewallSwitchIndexRoute: typeof FirewallSwitchIndexRoute
+  FirewallPoliciesDetailIdRoute: typeof FirewallPoliciesDetailIdRoute
   SecretsDetailManagerIdRoute: typeof SecretsDetailManagerIdRoute
 }
 
@@ -851,6 +956,13 @@ declare module '@tanstack/react-router' {
       path: '/custom_plugins/add'
       fullPath: '/custom_plugins/add'
       preLoaderRoute: typeof Custom_pluginsAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firewall/': {
+      id: '/firewall/'
+      path: '/firewall'
+      fullPath: '/firewall/'
+      preLoaderRoute: typeof FirewallIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/global_rules/': {
@@ -1007,6 +1119,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Custom_pluginsDetailIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/firewall/access/': {
+      id: '/firewall/access/'
+      path: '/firewall/access'
+      fullPath: '/firewall/access/'
+      preLoaderRoute: typeof FirewallAccessIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firewall/bindings/': {
+      id: '/firewall/bindings/'
+      path: '/firewall/bindings'
+      fullPath: '/firewall/bindings/'
+      preLoaderRoute: typeof FirewallBindingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firewall/events/': {
+      id: '/firewall/events/'
+      path: '/firewall/events'
+      fullPath: '/firewall/events/'
+      preLoaderRoute: typeof FirewallEventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firewall/policies/': {
+      id: '/firewall/policies/'
+      path: '/firewall/policies'
+      fullPath: '/firewall/policies/'
+      preLoaderRoute: typeof FirewallPoliciesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firewall/policies/add': {
+      id: '/firewall/policies/add'
+      path: '/firewall/policies/add'
+      fullPath: '/firewall/policies/add'
+      preLoaderRoute: typeof FirewallPoliciesAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firewall/switch/': {
+      id: '/firewall/switch/'
+      path: '/firewall/switch'
+      fullPath: '/firewall/switch/'
+      preLoaderRoute: typeof FirewallSwitchIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/global_rules/detail/$id': {
       id: '/global_rules/detail/$id'
       path: '/global_rules/detail/$id'
@@ -1069,6 +1223,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/consumers/detail/$username/'
       preLoaderRoute: typeof ConsumersDetailUsernameIndexRouteImport
       parentRoute: typeof ConsumersDetailUsernameRoute
+    }
+    '/firewall/policies/detail/$id': {
+      id: '/firewall/policies/detail/$id'
+      path: '/firewall/policies/detail/$id'
+      fullPath: '/firewall/policies/detail/$id'
+      preLoaderRoute: typeof FirewallPoliciesDetailIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/secrets/detail/$manager/$id': {
       id: '/secrets/detail/$manager/$id'
@@ -1223,6 +1384,7 @@ const rootRouteChildren: RootRouteChildren = {
   Consumer_groupsIndexRoute: Consumer_groupsIndexRoute,
   ConsumersIndexRoute: ConsumersIndexRoute,
   Custom_pluginsIndexRoute: Custom_pluginsIndexRoute,
+  FirewallIndexRoute: FirewallIndexRoute,
   Global_rulesIndexRoute: Global_rulesIndexRoute,
   Plugin_configsIndexRoute: Plugin_configsIndexRoute,
   Plugin_metadataIndexRoute: Plugin_metadataIndexRoute,
@@ -1236,6 +1398,7 @@ const rootRouteChildren: RootRouteChildren = {
   Consumer_groupsDetailIdRoute: Consumer_groupsDetailIdRoute,
   ConsumersDetailUsernameRoute: ConsumersDetailUsernameRouteWithChildren,
   Custom_pluginsDetailIdRoute: Custom_pluginsDetailIdRoute,
+  FirewallPoliciesAddRoute: FirewallPoliciesAddRoute,
   Global_rulesDetailIdRoute: Global_rulesDetailIdRoute,
   Plugin_configsDetailIdRoute: Plugin_configsDetailIdRoute,
   ProtosDetailIdRoute: ProtosDetailIdRoute,
@@ -1244,6 +1407,12 @@ const rootRouteChildren: RootRouteChildren = {
   SslsDetailIdRoute: SslsDetailIdRoute,
   Stream_routesDetailIdRoute: Stream_routesDetailIdRoute,
   UpstreamsDetailIdRoute: UpstreamsDetailIdRoute,
+  FirewallAccessIndexRoute: FirewallAccessIndexRoute,
+  FirewallBindingsIndexRoute: FirewallBindingsIndexRoute,
+  FirewallEventsIndexRoute: FirewallEventsIndexRoute,
+  FirewallPoliciesIndexRoute: FirewallPoliciesIndexRoute,
+  FirewallSwitchIndexRoute: FirewallSwitchIndexRoute,
+  FirewallPoliciesDetailIdRoute: FirewallPoliciesDetailIdRoute,
   SecretsDetailManagerIdRoute: SecretsDetailManagerIdRoute,
 }
 export const routeTree = rootRouteImport

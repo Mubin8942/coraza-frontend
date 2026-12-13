@@ -388,3 +388,7 @@
     animation: none;
   }
 }
+
+.note a {
+  color: var(--c-crimson);
+}

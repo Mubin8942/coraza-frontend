@@ -36,8 +36,10 @@ const sendJson = (res, status, obj) => {
  * target: base URL of the Admin API (e.g. http://coraza-backend:9180)
  * pathAndQuery: already normalised, must start with /apisix/admin
  * apiKey: key to send upstream
+ * body: the request body when the caller has already read it (a string)
+ * transform: changes the JSON of a successful answer before it is sent on
  */
-export const proxyAdmin = (req, res, { target, pathAndQuery, apiKey, clientIp }) => {
+export const proxyAdmin = (req, res, { target, pathAndQuery, apiKey, clientIp, body, transform }) => {
   const declared = Number(req.headers['content-length'] || 0);
   if (declared > MAX_BODY) return sendJson(res, 413, { error_msg: 'request body too large' });
 
@@ -47,6 +49,9 @@ export const proxyAdmin = (req, res, { target, pathAndQuery, apiKey, clientIp })
   for (const [k, v] of Object.entries(req.headers)) if (!HOP_BY_HOP.has(k)) headers[k] = v;
   headers['x-api-key'] = apiKey;
   if (clientIp) headers['x-forwarded-for'] = clientIp;
+  if (body !== undefined) headers['content-length'] = Buffer.byteLength(body);
+  // a compressed answer could not be read here
+  if (transform) delete headers['accept-encoding'];
 
   const upstream = lib.request(
     {
@@ -63,12 +68,36 @@ export const proxyAdmin = (req, res, { target, pathAndQuery, apiKey, clientIp })
       for (const [k, v] of Object.entries(up.headers)) {
         if (!HOP_BY_HOP.has(k) && k !== 'set-cookie' && !k.startsWith('access-control-')) out[k] = v;
       }
-      res.writeHead(up.statusCode || 502, out);
-      up.pipe(res);
+      if (!transform) {
+        res.writeHead(up.statusCode || 502, out);
+        up.pipe(res);
+        return;
+      }
+      const chunks = [];
+      up.on('data', (c) => chunks.push(c));
+      up.on('error', () => sendJson(res, 502, { error_msg: 'admin API unavailable' }));
+      up.on('end', () => {
+        let data;
+        try {
+          data = JSON.stringify(transform(JSON.parse(Buffer.concat(chunks).toString('utf8'))));
+        } catch {
+          // never pass on an answer that could not be checked
+          return sendJson(res, 502, { error_msg: 'unexpected answer from the admin API' });
+        }
+        delete out['content-encoding'];
+        out['content-length'] = Buffer.byteLength(data);
+        res.writeHead(up.statusCode || 502, out);
+        res.end(data);
+      });
     }
   );
   upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
   upstream.on('error', (e) => sendJson(res, e.message === 'timeout' ? 504 : 502, { error_msg: 'admin API unavailable' }));
+
+  if (body !== undefined) {
+    upstream.end(body);
+    return;
+  }
 
   let size = 0;
   req.on('data', (chunk) => {
@@ -85,3 +114,22 @@ export const proxyAdmin = (req, res, { target, pathAndQuery, apiKey, clientIp })
   req.on('end', () => upstream.end());
   req.on('aborted', () => upstream.destroy());
 };
+
+/** Reads a whole request body; null when it is larger than the proxy accepts. */
+export const readBody = (req, max = MAX_BODY) =>
+  new Promise((resolve) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > max) {
+        req.removeAllListeners('data');
+        req.resume();
+        return resolve(null);
+      }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', () => resolve(null));
+    req.on('aborted', () => resolve(null));
+  });

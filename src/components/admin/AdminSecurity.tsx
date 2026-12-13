@@ -26,7 +26,7 @@ import classes from './Admin.module.css';
 import { useConsoleSettings } from './useConsoleUsers';
 
 const ROLES: Role[] = ['admin', 'editor', 'viewer'];
-const PERMS: Permission[] = ['view', 'test', 'add', 'edit', 'delete', 'manageUsers'];
+const PERMS: Permission[] = ['view', 'test', 'add', 'edit', 'delete', 'events', 'code', 'firewall', 'manageUsers'];
 
 export const AdminSecurity = () => {
   const { t } = useTranslation();

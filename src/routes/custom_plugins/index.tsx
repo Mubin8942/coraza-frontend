@@ -30,10 +30,12 @@ import {
 import classes from '@/components/plugins/PluginManagement.module.css';
 import { PluginManagementHeader } from '@/components/plugins/PluginManagementHeader';
 import { queryClient } from '@/config/global';
+import { useAccess } from '@/hooks/useAccess';
 import { timeAgo } from '@/utils/relativeTime';
 
 const CustomPluginList = () => {
   const { t } = useTranslation();
+  const access = useAccess();
   const { data, isLoading } = usePluginInventory();
   const refresh = () => queryClient.invalidateQueries({ queryKey: customPluginsQueryKey });
   const plugins = data?.custom ?? [];
@@ -41,7 +43,7 @@ const CustomPluginList = () => {
   return (
     <>
       <div className={classes.toolbar}>
-        <ToAddPageBtn to="/custom_plugins/add" label={t('customPlugins.add')} />
+        {access.code && <ToAddPageBtn to="/custom_plugins/add" label={t('customPlugins.add')} />}
       </div>
       <div className={classes.scroll}>
         <table className={classes.table}>

@@ -31,6 +31,7 @@ import { I18nextProvider } from 'react-i18next';
 
 import { NoAccess } from '@/components/access/NoAccess';
 import { AuthGate } from '@/components/auth/AuthGate';
+import { SwitchBanner } from '@/components/firewall/parts';
 import { Header } from '@/components/Header';
 import { Navbar } from '@/components/Navbar';
 import { PageError } from '@/components/page/PageError';
@@ -61,6 +62,8 @@ const Page = ({ path }: { path: string }) => {
   if ((path === '/admin' || path.startsWith('/admin/')) && !access.manageUsers) {
     return <NoAccess reason="adminOnly" />;
   }
+  if (path.startsWith('/firewall/events') && !access.events) return <NoAccess reason="firewallEvents" />;
+  if (path.startsWith('/custom_plugins/add') && !access.code) return <NoAccess reason="adminOnly" />;
   return <Outlet />;
 };
 
@@ -88,6 +91,7 @@ const RootShell = () => {
         {navbar && <Navbar />}
 
         <AppShell.Main>
+          {navbar && <SwitchBanner />}
           <Page path={path} />
         </AppShell.Main>
       </AppShell>

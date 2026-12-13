@@ -1,0 +1,398 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+// The API firewall in the console: who may change what, the ways around it,
+// and the endpoints under /ui/fw.
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, it } from 'node:test';
+
+import { adminSegments, editorRefusal } from '../admin-guard.mjs';
+import { decideAccess, enforcement, eventQuery, prune, validateAccess } from '../firewall.mjs';
+import { H, listen, login, post, startApp } from './helpers.mjs';
+
+const NEW_PW = 'Gateway-Secure-2026';
+const policy = (id, over = {}) => ({
+  format: 1,
+  id,
+  mode: 'monitor',
+  waf: { crs_version: '4.31.0', blocking_paranoia: 1, inbound_threshold: 5, outbound_threshold: 4, request_body_limit: 131072 },
+  ...over,
+});
+
+/** An Admin API that stores what it is given, like APISIX does. */
+const gateway = async () => {
+  const db = new Map();
+  const seen = [];
+  let rev = 100;
+  const put = (path, value) => db.set(path, { key: `/apisix${path}`, value: { ...value, id: path.split('/')[2] }, modifiedIndex: ++rev });
+  const { server, url } = await listen((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const u = new URL(req.url, 'http://x');
+      const path = decodeURIComponent(u.pathname).replace('/apisix/admin', '');
+      const body = chunks.length ? JSON.parse(Buffer.concat(chunks)) : undefined;
+      seen.push({ method: req.method, path, body, key: req.headers['x-api-key'] });
+      const send = (status, v) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(v));
+      const segs = path.split('/').filter(Boolean);
+      if (req.method === 'GET' && segs.length === 1) {
+        const list = [...db].filter(([k]) => k.startsWith(`/${segs[0]}/`)).map(([, v]) => v);
+        return send(200, { total: list.length, list: list.length ? list : {} });
+      }
+      const key = `/${segs.slice(0, 2).join('/')}`;
+      if (req.method === 'GET') return db.has(key) ? send(200, db.get(key)) : send(404, { message: 'Key not found' });
+      if (req.method === 'PUT') put(key, body);
+      if (req.method === 'DELETE') db.delete(key);
+      if (req.method === 'PATCH') put(key, { ...db.get(key)?.value, ...(segs[2] ? { [segs[2]]: body } : body) });
+      return send(200, db.get(key) || {});
+    });
+  });
+  return { db, seen, put, url, close: () => new Promise((r) => { server.close(r); server.closeAllConnections(); }) };
+};
+
+const ruleOf = (over = {}) => ({
+  plugins: {
+    apifw: {
+      default_policy: 'default',
+      limits: { store: 'redis', key_secret: 'K-SECRET-VALUE-123', redis: { host: 'r', password: 'R-SECRET' } },
+      events: { uri: 'http://f', auth_header: 'E-SECRET' },
+      ...over,
+    },
+    'real-ip': {},
+  },
+});
+
+describe('the Admin API guard', () => {
+  it('reads a path the way the gateway does', () => {
+    assert.deepEqual(adminSegments('/apisix/admin/routes/1'), ['routes', '1']);
+    assert.deepEqual(adminSegments('/apisix/admin//%70lugin_sources///x'), ['plugin_sources', 'x']);
+    for (const p of ['/apisix/admin/a/%2e%2e/b', '/apisix/admin/%zz', '/apisix/admin/a%00', '/apisix/admin/a%5cb', '/apisix/other/x']) {
+      assert.equal(adminSegments(p), null, p);
+    }
+  });
+
+  const refused = [
+    ['plugin source', ['plugin_sources', 'x'], { code: 'x' }, 'custom_code'],
+    ['serverless in a route', ['routes', '1'], { plugins: { 'serverless-pre-function': {} } }, 'custom_code'],
+    ['serverless post', ['services', '1'], { plugins: { 'serverless-post-function': {} } }, 'custom_code'],
+    ['serverless by sub-path', ['routes', '1', 'plugins', 'serverless-pre-function'], { functions: [] }, 'custom_code'],
+    ['serverless inside multi-auth', ['routes', '1'], { plugins: { 'multi-auth': { auth_plugins: [{ 'serverless-pre-function': {} }] } } }, 'custom_code'],
+    ['body-transformer template', ['plugin_configs', '1'], { plugins: { 'body-transformer': {} } }, 'custom_code'],
+    ['exit-transformer', ['routes', '1'], { plugins: { 'exit-transformer': {} } }, 'custom_code'],
+    ['_meta.pre_function', ['routes', '1'], { plugins: { cors: { _meta: { pre_function: 'x' } } } }, 'custom_code'],
+    ['pre_function by sub-path', ['routes', '1', 'plugins', 'cors', '_meta', 'pre_function'], 'x', 'custom_code'],
+    ['filter_func', ['routes', '1'], { filter_func: 'function() end' }, 'custom_code'],
+    ['filter_func by sub-path', ['routes', '1', 'filter_func'], 'function() end', 'custom_code'],
+    ['script', ['services', '1'], { script: 'x' }, 'custom_code'],
+    ['the switch', ['plugin_metadata', 'apifw'], { force: { mode: 'off' } }, 'firewall'],
+    ['the access lists', ['plugin_metadata', 'apifw-access'], {}, 'firewall'],
+    ['the global rule', ['global_rules', 'apifw'], { plugins: {} }, 'firewall'],
+    ['a second rule that switches it off', ['global_rules', 'other'], { plugins: { apifw: {} } }, 'firewall'],
+    ['a second rule that drops real-ip', ['global_rules', 'other'], { plugins: { 'real-ip': {} } }, 'firewall'],
+    ['a policy written raw', ['plugin_configs', 'p'], { plugins: { 'apifw-policy': policy('p') } }, 'firewall'],
+    ['a resource nobody listed', ['something_new', '1'], {}, 'admin_only'],
+  ];
+  for (const [name, segs, body, why] of refused) it(`an editor cannot save: ${name}`, () => assert.equal(editorRefusal(segs, body), why));
+
+  it('an editor can still save ordinary objects', () => {
+    assert.equal(editorRefusal(['routes', '1'], { uri: '/a', plugins: { 'limit-count': {}, 'apifw-bind': { policy: 'p' } } }), null);
+    assert.equal(editorRefusal(['routes', '1'], { labels: { script: 'nightly' } }), null);
+    assert.equal(editorRefusal(['global_rules', 'x'], { plugins: { cors: {} } }), null);
+    assert.equal(editorRefusal(['plugin_metadata', 'http-logger'], {}), null);
+  });
+});
+
+describe('policies and lists', () => {
+  it('drops what the gateway cannot give back', () => {
+    assert.deepEqual(prune({ a: [], b: {}, c: { d: [] }, e: false, f: 0, g: null, h: [1] }), { e: false, f: 0, h: [1] });
+  });
+  it('sees every way a policy can start or stop enforcing', () => {
+    const base = enforcement(policy('p'));
+    for (const over of [
+      { mode: 'blocking' },
+      { waf: { mode: 'blocking' } },
+      { waf: { disabled: true } },
+      { access: { mode: 'enforce' } },
+      { rate_limits: [{ id: 'a', mode: 'enforce' }] },
+    ]) {
+      assert.notEqual(enforcement(policy('p', over)), base, JSON.stringify(over));
+    }
+    assert.equal(enforcement(policy('p', { rate_limits: [{ id: 'a' }] })), base);
+  });
+  it('checks access lists', () => {
+    assert.deepEqual(validateAccess({ ip: { deny: ['10.0.0.0/8', '2001:db8::/32'], allow: [] }, geo: { deny: ['KP'] } }).value, { ip: { deny: ['10.0.0.0/8', '2001:db8::/32'] }, geo: { deny: ['KP'] } });
+    assert.equal(validateAccess({ ip: { deny: ['10.0.0.0/33'] } }).error, 'ip.deny');
+    assert.equal(validateAccess({ ip: { deny: ['nope'] } }).error, 'ip.deny');
+    assert.equal(validateAccess({ geo: { deny: ['kp'] } }).error, 'geo.deny');
+    assert.equal(validateAccess({ geo: { deny: ['KP'], allow: ['KP'] } }).error, 'geo.deny');
+  });
+  it('decides like the gateway', () => {
+    const lists = { trusted_sources: ['203.0.113.7'], ip: { deny: ['203.0.113.0/24'] }, geo: { deny: ['KP'], on_unknown: 'deny' } };
+    assert.deepEqual(decideAccess(lists, '203.0.113.7', 'KP'), { refused: null, trusted: true });
+    assert.equal(decideAccess(lists, '203.0.113.8', 'BD').refused, 'ip.deny');
+    assert.equal(decideAccess(lists, '192.0.2.1', 'KP').refused, 'geo.deny');
+    assert.equal(decideAccess(lists, '192.0.2.1', null).refused, 'geo.unknown');
+    assert.equal(decideAccess(lists, '192.0.2.1', 'BD').refused, null);
+    assert.equal(decideAccess({ ip: { allow: ['10.0.0.0/8'] } }, '2001:db8::1', null).refused, 'ip.allow');
+  });
+  it('builds event queries from known filters only', () => {
+    const q = (s) => eventQuery(new URLSearchParams(s));
+    assert.equal(q('incident=AFW-F1DC48D265F35066&disposition=blocked&page=2').from, 50);
+    for (const [s, e] of [['incident=x', 'incident'], ['ip=x', 'ip'], ['rule=1 or 1', 'rule'], ['disposition=nope', 'disposition'], ['page=999', 'page'], ['page=x', 'page'], ['from=yesterday', 'time'], ['route=*{}', 'route']]) {
+      assert.equal(q(s).error, e, s);
+    }
+  });
+});
+
+describe('/ui/fw', () => {
+  let a;
+  let gw;
+  let os;
+  let engine;
+  const cookies = {};
+  const searches = [];
+  let verdict;
+  const call = (path, { role = 'admin', method = 'GET', body, headers = {} } = {}) =>
+    fetch(`${a.url}${path}`, {
+      method,
+      headers: { ...H, ...(cookies[role] ? { cookie: cookies[role] } : {}), ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+  before(async () => {
+    gw = await gateway();
+    os = await listen((req, res) => {
+      let b = '';
+      req.on('data', (c) => (b += c));
+      req.on('end', () => {
+        searches.push({ auth: req.headers.authorization, body: JSON.parse(b) });
+        res.writeHead(200, { 'content-type': 'application/json' }).end(
+          JSON.stringify({ hits: { total: { value: 1 }, hits: [{ _source: { event_id: 'e1', source: { ip: '192.0.2.1' } } }] }, aggregations: { dispositions: { buckets: [{ key: 'blocked', doc_count: 3 }] } } })
+        );
+      });
+    });
+    engine = await listen((req, res) => {
+      const ip = new URL(req.url, 'http://x').searchParams.get('ip');
+      res.writeHead(200, { 'content-type': 'application/json' }).end(
+        JSON.stringify(ip ? { country: 'KP' } : { ready: true, version: 'dev', coraza: 'v3.8.1', crs: ['4.31.0'], policies: [], sync: { firewall_applied: true, rejected: { p: 'bad rule' } } })
+      );
+    });
+    const port = new URL(engine.url).port;
+    a = await startApp(
+      { adminUrl: gw.url, firewall: { engineUrl: `http://coraza-engine:${port}`, opensearch: { url: os.url, user: 'u', password: 'p' } } },
+      { firewall: { checkPolicy: async () => verdict, resolveHosts: async () => ['127.0.0.1', '127.0.0.2'] } }
+    );
+    const signIn = async (user, pw) => {
+      const first = await login(a.url, user, pw);
+      const r = await post(`${a.url}/ui/auth/change-password`, { currentPassword: pw, newPassword: NEW_PW }, { cookie: first.cookie });
+      return r.headers.getSetCookie()[0].split(';')[0];
+    };
+    cookies.admin = await signIn('admin', 'admin');
+    for (const role of ['editor', 'viewer']) {
+      const r = await call('/ui/auth/users', { method: 'POST', body: { username: role, role } });
+      cookies[role] = await signIn(role, (await r.json()).temporaryPassword);
+    }
+  });
+  after(async () => {
+    await a.close();
+    await gw.close();
+    for (const x of [os, engine]) await new Promise((r) => { x.server.close(r); x.server.closeAllConnections(); });
+  });
+  beforeEach(() => {
+    gw.db.clear();
+    gw.seen.length = 0;
+    verdict = { ok: true, message: 'compiled' };
+    gw.put('/global_rules/apifw', ruleOf());
+    gw.put('/plugin_configs/default', { plugins: { 'apifw-policy': { ...policy('default'), _meta: {} } } });
+    gw.put('/plugin_configs/strict', { plugins: { 'apifw-policy': policy('strict', { mode: 'blocking' }) } });
+    gw.put('/plugin_configs/bundle', { plugins: { cors: {}, 'apifw-bind': { policy: 'strict' } } });
+    gw.put('/services/s1', { plugins: { 'apifw-bind': { policy: 'strict' } } });
+    gw.put('/routes/own', { uri: '/own', plugins: { 'apifw-bind': { policy: 'gone' } } });
+    gw.put('/routes/cfg', { uri: '/cfg', plugin_config_id: 'bundle' });
+    gw.put('/routes/svc', { uri: '/svc', service_id: 's1' });
+    gw.put('/routes/plain', { uri: '/plain', plugins: { cors: {} } });
+  });
+
+  it('needs a session, and the same-origin header for changes', async () => {
+    assert.equal((await fetch(`${a.url}/ui/fw/status`)).status, 401);
+    const r = await fetch(`${a.url}/ui/fw/switch`, { method: 'PUT', headers: { 'content-type': 'application/json', cookie: cookies.admin }, body: '{"mode":"off","reason":"x"}' });
+    assert.equal(r.status, 403);
+  });
+
+  it('what each role may do', async () => {
+    const want = [
+      ['GET', '/status', undefined, 200, 200, 200],
+      ['GET', '/policies', undefined, 200, 200, 200],
+      ['GET', '/bindings', undefined, 200, 200, 200],
+      ['GET', '/events', undefined, 200, 200, 403],
+      ['GET', '/events/summary', undefined, 200, 200, 200],
+      ['POST', '/policies/check', { policy: policy('x') }, 200, 200, 403],
+      ['PUT', '/bindings', { kind: 'route', id: 'plain', policy: 'strict' }, 200, 200, 403],
+      ['PUT', '/switch', { mode: 'monitor', reason: 'INC-1' }, 200, 403, 403],
+      ['PUT', '/access', { access: { ip: { deny: ['192.0.2.1'] } }, reason: 'INC-1' }, 200, 403, 403],
+      ['DELETE', '/policies/unused', undefined, 404, 403, 403],
+    ];
+    for (const [method, path, body, ...codes] of want) {
+      for (const [i, role] of ['admin', 'editor', 'viewer'].entries()) {
+        assert.equal((await call(`/ui/fw${path}`, { role, method, body })).status, codes[i], `${role} ${method} ${path}`);
+      }
+    }
+  });
+
+  it('status never carries a credential and asks every engine', async () => {
+    const text = await (await call('/ui/fw/status')).text();
+    assert.doesNotMatch(text, /SECRET/);
+    const s = JSON.parse(text);
+    assert.equal(s.installed, true);
+    assert.equal(s.engines.list.length, 2);
+    assert.equal(s.engines.list[0].rejected.p, 'bad rule');
+  });
+
+  it('works out each route\'s policy in the gateway\'s order', async () => {
+    const { routes } = await (await call('/ui/fw/bindings')).json();
+    const by = Object.fromEntries(routes.map((r) => [r.id, [r.via, r.policy, r.mode, r.missing]]));
+    assert.deepEqual(by, {
+      own: ['route', 'gone', 'monitor', true],
+      cfg: ['plugin_config', 'strict', 'blocking', false],
+      svc: ['service', 'strict', 'blocking', false],
+      plain: ['default', 'default', 'monitor', false],
+    });
+  });
+
+  it('saves a checked policy the way apifwctl does', async () => {
+    const r = await call('/ui/fw/policies/api', { method: 'PUT', body: { rev: null, policy: policy('api', { name: 'API', rate_limits: [] }) } });
+    assert.equal(r.status, 200);
+    const put = gw.seen.find((x) => x.method === 'PUT');
+    assert.deepEqual(put.body.labels, { 'apifw-kind': 'policy' });
+    assert.equal(put.body.plugins['apifw-policy'].rate_limits, undefined);
+    assert.ok(a.logs.some((l) => l.event === 'fw_policy_saved' && l.by === 'admin'));
+  });
+
+  it('never saves a policy the checker refuses', async () => {
+    verdict = { ok: false, message: 'rule 1 does not exist' };
+    const r = await call('/ui/fw/policies/api', { method: 'PUT', body: { rev: null, policy: policy('api') } });
+    assert.equal(r.status, 422);
+    assert.match((await r.json()).detail, /does not exist/);
+    assert.ok(!gw.seen.some((x) => x.method === 'PUT'));
+  });
+
+  it('does not overwrite someone else\'s change, or an object that is not a policy', async () => {
+    const put = (id, rev) => call(`/ui/fw/policies/${id}`, { method: 'PUT', body: { rev, policy: policy(id) } });
+    assert.equal((await (await put('default', null)).json()).error, 'exists');
+    assert.equal((await (await put('default', '1')).json()).error, 'changed');
+    assert.equal((await (await put('nothere', '1')).json()).error, 'gone');
+    assert.equal((await (await put('bundle', null)).json()).error, 'id_taken');
+  });
+
+  it('an editor tunes a policy but does not decide whether it blocks', async () => {
+    const save = async (id, over) => {
+      const cur = gw.db.get(`/plugin_configs/${id}`);
+      const r = await call(`/ui/fw/policies/${id}`, { role: 'editor', method: 'PUT', body: { rev: cur ? String(cur.modifiedIndex) : null, policy: policy(id, over) } });
+      return r.status;
+    };
+    assert.equal(await save('new', {}), 200);
+    assert.equal(await save('new2', { mode: 'blocking' }), 403);
+    assert.equal(await save('new3', { mode: 'staging' }), 403);
+    assert.equal(await save('strict', { mode: 'blocking', name: 'tuned' }), 200);
+    assert.equal(await save('strict', { mode: 'monitor' }), 403);
+    assert.equal(await save('strict', { mode: 'blocking', waf: { disabled: true } }), 403);
+  });
+
+  it('does not delete a policy in use, and says who uses it', async () => {
+    const r = await call('/ui/fw/policies/strict', { method: 'DELETE' });
+    assert.equal(r.status, 409);
+    assert.match((await r.json()).detail, /service s1.*plugin_config bundle/);
+    gw.put('/plugin_configs/unused', { plugins: { 'apifw-policy': policy('unused') } });
+    assert.equal((await call('/ui/fw/policies/unused', { method: 'DELETE' })).status, 200);
+    assert.ok(!gw.db.has('/plugin_configs/unused'));
+  });
+
+  it('binds and unbinds without touching the other plugins', async () => {
+    await call('/ui/fw/bindings', { method: 'PUT', body: { kind: 'route', id: 'plain', policy: 'strict' } });
+    assert.deepEqual(gw.db.get('/routes/plain').value.plugins, { cors: {}, 'apifw-bind': { policy: 'strict' } });
+    await call('/ui/fw/bindings', { method: 'PUT', body: { kind: 'route', id: 'plain', policy: null } });
+    assert.deepEqual(gw.db.get('/routes/plain').value.plugins, { cors: {} });
+    for (const [body, status] of [
+      [{ kind: 'route', id: 'plain', policy: 'nope' }, 404],
+      [{ kind: 'route', id: 'nope', policy: 'strict' }, 404],
+      [{ kind: 'route', id: '../global_rules/apifw', policy: 'strict' }, 400],
+      [{ kind: 'consumer', id: 'plain', policy: 'strict' }, 400],
+    ]) {
+      assert.equal((await call('/ui/fw/bindings', { method: 'PUT', body })).status, status, JSON.stringify(body));
+    }
+  });
+
+  it('the switch records who and why, whatever the browser says', async () => {
+    assert.equal((await call('/ui/fw/switch', { method: 'PUT', body: { mode: 'off' } })).status, 400);
+    const r = await call('/ui/fw/switch', { method: 'PUT', body: { mode: 'monitor', reason: 'INC-1', by: 'someone else' } });
+    assert.equal(r.status, 200);
+    const { force } = gw.db.get('/plugin_metadata/apifw').value;
+    assert.deepEqual([force.mode, force.reason, force.by], ['monitor', 'INC-1', 'admin']);
+  });
+
+  it('tries an address against the lists with the engine\'s country', async () => {
+    gw.put('/plugin_metadata/apifw-access', { geo: { deny: ['KP'] } });
+    const d = await (await call('/ui/fw/access/test?ip=192.0.2.9')).json();
+    assert.deepEqual([d.country, d.refused, d.enforced], ['KP', 'geo.deny', true]);
+    assert.equal((await call('/ui/fw/access/test?ip=x')).status, 400);
+  });
+
+  it('signs in to OpenSearch itself', async () => {
+    const d = await (await call('/ui/fw/events?disposition=blocked')).json();
+    assert.equal(d.total, 1);
+    assert.equal(searches.at(-1).auth, `Basic ${Buffer.from('u:p').toString('base64')}`);
+    assert.equal((await call('/ui/fw/events?ip=bad')).status, 400);
+  });
+
+  it('through the Admin API: an editor cannot get around it', async () => {
+    const tries = [
+      ['PUT', '/apisix/admin/plugin_metadata/apifw', { force: { mode: 'off' } }],
+      ['PUT', '/apisix/admin//plugin_metadata/%61pifw', { force: { mode: 'off' } }],
+      ['PUT', '/apisix/admin/global_rules/2', { plugins: { apifw: {} } }],
+      ['PUT', '/apisix/admin/plugin_sources/x', { code: 'x' }],
+      ['PUT', '/apisix/admin/plugin_configs/strict', { plugins: { cors: {} } }],
+      ['PATCH', '/apisix/admin/plugin_configs/strict', { desc: 'x' }],
+      ['PATCH', '/apisix/admin/routes/plain/filter_func', 'function() end'],
+    ];
+    for (const [method, path, body] of tries) {
+      assert.equal((await call(path, { role: 'editor', method, body })).status, 403, `${method} ${path}`);
+    }
+    assert.ok(!gw.seen.some((x) => ['PUT', 'PATCH'].includes(x.method)));
+    const bad = await fetch(`${a.url}/apisix/admin/routes/1`, { method: 'PUT', headers: { ...H, cookie: cookies.editor }, body: '{"uri":' });
+    assert.equal(bad.status, 400);
+    const ok = await call('/apisix/admin/routes/new', { role: 'editor', method: 'PUT', body: { uri: '/new' } });
+    assert.equal(ok.status, 200);
+    assert.equal(gw.db.get('/routes/new').value.uri, '/new');
+  });
+
+  it('credentials in the global rule are for administrators', async () => {
+    for (const path of ['/apisix/admin/global_rules', '/apisix/admin/global_rules/apifw']) {
+      for (const role of ['editor', 'viewer']) {
+        const r = await call(path, { role });
+        assert.equal(r.status, 200);
+        assert.doesNotMatch(await r.text(), /SECRET/, `${role} ${path}`);
+      }
+      assert.match(await (await call(path)).text(), /R-SECRET/);
+    }
+  });
+
+  it('nobody deletes the firewall\'s rule or a policy through the Admin API', async () => {
+    assert.equal((await call('/apisix/admin/global_rules/apifw', { method: 'DELETE' })).status, 409);
+    assert.equal((await call('/apisix/admin/plugin_configs/strict', { method: 'DELETE' })).status, 409);
+    assert.equal((await call('/apisix/admin/plugin_configs/bundle', { method: 'DELETE' })).status, 200);
+    assert.ok(gw.db.has('/global_rules/apifw') && gw.db.has('/plugin_configs/strict'));
+  });
+});
