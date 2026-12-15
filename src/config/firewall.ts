@@ -51,12 +51,16 @@ export type AccessLists = {
   geo?: { allow?: string[]; deny?: string[]; on_unknown?: 'allow' | 'deny' };
 };
 /** A policy document, format 1 (docs/operations/policy-reference.md in coraza-backend). */
+export type PolicyKind = 'base' | 'addon';
 export type Policy = {
   format: 1;
   id: string;
+  /** absent means base; an add-on is merged into base policies (internal/policy/compose.go) */
+  kind?: PolicyKind;
   name?: string;
   description?: string;
-  mode: Mode;
+  /** absent on an add-on: it follows the base policy it is merged into */
+  mode?: Mode;
   waf: {
     disabled?: boolean;
     mode?: Mode;
@@ -73,6 +77,7 @@ export type Policy = {
     staged_rules?: number[];
     enforce_only?: number[];
     exclusions?: Exclusion[];
+    rules_before?: string;
     rules_after?: string;
   };
   access?: AccessLists;
@@ -81,6 +86,24 @@ export type Policy = {
 
 export type PolicyUser = { kind: 'default' | 'route' | 'service' | 'plugin_config'; id: string; name: string };
 export type PolicyItem = { id: string; rev: string; updated?: number; policy: Policy; usedBy: PolicyUser[] };
+export const isAddon = (p?: Pick<Policy, 'kind'> | null) => p?.kind === 'addon';
+/** what an add-on may hold besides its name: the rest belongs to the base policy */
+export const toAddon = (p: Policy): Policy => ({
+  format: 1,
+  id: p.id,
+  kind: 'addon',
+  name: p.name,
+  description: p.description,
+  waf: {
+    staged_rules: p.waf.staged_rules,
+    disabled_rules: p.waf.disabled_rules,
+    exclusions: p.waf.exclusions,
+    rules_before: p.waf.rules_before,
+    rules_after: p.waf.rules_after,
+  },
+  access: p.access,
+  rate_limits: p.rate_limits,
+});
 export type SwitchState = { mode: SwitchMode; reason?: string; by?: string; at?: string };
 export type Engine = {
   address: string;
@@ -111,6 +134,8 @@ export type RouteBinding = {
   uris: string[];
   disabled: boolean;
   policy: string;
+  /** add-on policies merged into it, from where the policy is bound */
+  addons: string[];
   via: 'route' | 'plugin_config' | 'service' | 'default';
   missing: boolean;
   mode: EffectiveMode | null;
@@ -119,8 +144,8 @@ export type Bindings = {
   installed: boolean;
   defaultPolicy: string;
   routes: RouteBinding[];
-  services: { id: string; name: string; policy: string | null }[];
-  policies: { id: string; mode: Mode }[];
+  services: { id: string; name: string; policy: string | null; addons: string[] }[];
+  policies: { id: string; mode?: Mode; kind: PolicyKind }[];
 };
 export type Disposition = 'clean' | 'bypassed' | 'flagged' | 'staged' | 'monitored' | 'uninspected' | 'blocked' | 'rejected';
 export const DISPOSITIONS: Disposition[] = ['blocked', 'monitored', 'rejected', 'uninspected', 'flagged', 'staged', 'bypassed', 'clean'];
@@ -191,14 +216,23 @@ export type SaveResult = { id: string; rev: string; compiled: boolean; message: 
 
 export const fwApi = {
   status: () => call<FwStatus>('/status'),
-  policies: () => call<{ defaultPolicy: string; policies: PolicyItem[] }>('/policies'),
+  // an add-on stored without a waf section reads as an empty one
+  policies: () =>
+    call<{ defaultPolicy: string; policies: PolicyItem[] }>('/policies').then((d) => ({
+      ...d,
+      policies: d.policies.map((p) => ({ ...p, policy: { ...p.policy, waf: p.policy.waf ?? {} } })),
+    })),
   check: (policy: Policy) => call<{ ok: boolean; compiled: boolean; message: string }>('/policies/check', { method: 'POST', body: { policy } }),
   /** rev: the revision that was edited, null for a new policy */
   save: (policy: Policy, rev: string | null) =>
     call<SaveResult>(`/policies/${encodeURIComponent(policy.id)}`, { method: 'PUT', body: { policy, rev } }),
   remove: (id: string) => call<object>(`/policies/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   bindings: () => call<Bindings>('/bindings'),
-  bind: (kind: 'route' | 'service', id: string, policy: string | null) => call<object>('/bindings', { method: 'PUT', body: { kind, id, policy } }),
+  /** add: the add-on policies merged into it; omitted keeps none */
+  bind: (kind: 'route' | 'service', id: string, policy: string | null, add: string[] = []) =>
+    call<object>('/bindings', { method: 'PUT', body: { kind, id, policy, add } }),
+  checkCombination: (policy: string, add: string[]) =>
+    call<{ ok: boolean; compiled: boolean; message: string }>('/bindings/check', { method: 'POST', body: { policy, add } }),
   setSwitch: (mode: SwitchMode, reason: string) => call<{ switch: SwitchState }>('/switch', { method: 'PUT', body: { mode, reason } }),
   saveAccess: (access: AccessLists, reason: string) => call<object>('/access', { method: 'PUT', body: { access, reason } }),
   testAccess: (ip: string) =>

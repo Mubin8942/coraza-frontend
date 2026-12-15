@@ -46,6 +46,8 @@ const DEFAULT_POLICY = 'default';
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const MODES = ['monitor', 'staging', 'blocking'];
 const MAX_POLICY = 1024 * 1024;
+// the most add-on policies one route may name (internal/policy/compose.go)
+const MAX_ADDONS = 16;
 const PAGE = 500;
 // the data stream the log shipper writes the gateway's events to
 const EVENTS = 'apifw-events';
@@ -89,6 +91,15 @@ const policyOf = (item) => {
  * policy but not decide whether it blocks, so this has to stay the same.
  */
 export const enforcement = (doc) => {
+  if (doc?.kind === 'addon') {
+    // an add-on has no mode: what it enforces is its lists and limits, under the base's mode
+    const out = ['kind=addon'];
+    if (isObject(doc.access)) out.push(`access=${doc.access.mode || 'follows'}`);
+    for (const l of Array.isArray(doc.rate_limits) ? doc.rate_limits : []) {
+      if (l?.mode !== 'monitor') out.push(`limit=${l?.id}`);
+    }
+    return out.sort().join(' ');
+  }
   const waf = isObject(doc?.waf) ? doc.waf : {};
   const out = [`mode=${doc?.mode}`, `waf=${waf.disabled ? 'off' : waf.mode || doc?.mode}`];
   if (doc?.access?.mode) out.push(`access=${doc.access.mode}`);
@@ -98,7 +109,8 @@ export const enforcement = (doc) => {
   return out.sort().join(' ');
 };
 const onlyMonitors = (doc) =>
-  ['mode=monitor waf=monitor', 'access=monitor mode=monitor waf=monitor'].includes(enforcement(doc));
+  ['mode=monitor waf=monitor', 'access=monitor mode=monitor waf=monitor', 'kind=addon', 'access=monitor kind=addon'].includes(enforcement(doc));
+const isAddon = (doc) => doc?.kind === 'addon';
 
 // ---------- access lists ----------
 const parseNet = (s) => {
@@ -224,25 +236,37 @@ const request = (url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, 
     r.end(body);
   });
 
-/** Compiles a policy with apifwctl against the rule sets of the engine image. */
+/**
+ * Compiles policies with apifwctl against the rule sets of the engine image.
+ * The function checks one policy; its `compose` checks a base policy with
+ * add-ons merged into it, as a route that names them gets it.
+ */
 export const apifwctlChecker = ({ path, crsDir }) => {
   let running = 0;
-  return async (doc) => {
+  const run = async (docs, extra) => {
     // each compile takes a core for a moment
     if (running >= 2) throw new FwError(503, 'checker_busy');
     running++;
     let dir;
     try {
       dir = await mkdtemp(join(tmpdir(), 'policy-'));
-      const file = join(dir, 'policy.json');
-      await writeFile(file, JSON.stringify(doc), { mode: 0o600 });
+      const files = [];
+      for (const [i, doc] of docs.entries()) {
+        const file = join(dir, `${i}-${doc.id}.json`);
+        await writeFile(file, JSON.stringify(doc), { mode: 0o600 });
+        files.push(file);
+      }
       return await new Promise((resolve, reject) => {
         execFile(
           path,
-          ['policy', 'validate', ...(crsDir ? ['-crs-dir', crsDir] : []), file],
+          ['policy', 'validate', ...(crsDir ? ['-crs-dir', crsDir] : []), ...extra, ...files],
           { timeout: 30_000, maxBuffer: 1024 * 1024, env: {} },
           (err, stdout, stderr) => {
-            const clean = (s) => s.replaceAll(`${file}: `, '').replaceAll(file, 'policy').trim();
+            const clean = (s) => {
+              let out = s;
+              for (const [i, f] of files.entries()) out = out.replaceAll(`${f}: `, '').replaceAll(f, docs[i].id);
+              return out.trim();
+            };
             if (!err) return resolve({ ok: true, message: clean(stdout).replace(/^ok\s+/, '') });
             // 1 with FAIL is apifwctl refusing the policy; anything else means it did not do its job
             if (err.code === 1 && /^FAIL/m.test(stderr)) return resolve({ ok: false, message: clean(stderr).replace(/^FAIL\s+/gm, '') });
@@ -255,16 +279,32 @@ export const apifwctlChecker = ({ path, crsDir }) => {
       if (dir) await rm(dir, { recursive: true, force: true });
     }
   };
+  const check = (doc) => run([doc], []);
+  check.compose = (base, addons) => run([base, ...addons], ['-compose']);
+  return check;
+};
+
+/** Reads { policy, add } from a request: a base policy (or null) and its add-ons, in order. */
+const readCombination = (b) => {
+  if (b?.policy !== null && (typeof b?.policy !== 'string' || !ID_RE.test(b.policy))) throw new FwError(400, 'invalid_request', 'policy');
+  const add = b.add ?? [];
+  if (!Array.isArray(add) || add.length > MAX_ADDONS || add.some((a) => typeof a !== 'string' || !ID_RE.test(a))) {
+    throw new FwError(400, 'invalid_request', 'add');
+  }
+  if (new Set(add).size !== add.length || add.includes(b.policy)) throw new FwError(400, 'invalid_request', 'add');
+  if (b.policy === null && add.length) throw new FwError(400, 'invalid_request', 'add');
+  return { policy: b.policy, add };
 };
 
 /**
  * cfg: { adminUrl, adminKey, firewall: { engineUrl, opensearch: { url, user, password, ca, insecure }, apifwctl, crsDir } }
- * deps: { checkPolicy, resolveHosts, now } (tests)
+ * deps: { checkPolicy, checkCompose, resolveHosts, now } (tests)
  */
 export const createFirewall = (cfg, deps = {}) => {
   const fw = cfg.firewall || {};
   const now = deps.now || (() => Date.now());
   const check = deps.checkPolicy || (fw.apifwctl ? apifwctlChecker({ path: fw.apifwctl, crsDir: fw.crsDir }) : null);
+  const compose = deps.checkCompose || check?.compose || null;
   const resolveHosts = deps.resolveHosts || (async (host) => (await lookup(host, { all: true })).map((a) => a.address));
 
   // ---------- Admin API ----------
@@ -320,22 +360,34 @@ export const createFirewall = (cfg, deps = {}) => {
     const settings = rule?.value?.plugins?.[FIREWALL_RULE];
     const defaultPolicy = settings?.default_policy || DEFAULT_POLICY;
     const policies = configs
-      .map((i) => ({ id: String(i.value?.id), rev: String(i.modifiedIndex ?? ''), updated: i.value?.update_time, policy: policyOf(i) }))
+      .map((i) => ({
+        id: String(i.value?.id),
+        rev: String(i.modifiedIndex ?? ''),
+        updated: i.value?.update_time,
+        policy: policyOf(i),
+      }))
       .filter((p) => p.policy);
     const bound = (o) => o?.value?.plugins?.[BIND]?.policy || null;
+    const addonsOf = (o) => {
+      const add = o?.value?.plugins?.[BIND]?.add;
+      return Array.isArray(add) ? add.map(String) : [];
+    };
     const byId = (items) => new Map(items.map((i) => [String(i.value?.id), i]));
     const svc = byId(services);
     const cfgs = byId(configs);
-    const modes = new Map(policies.map((p) => [p.id, p.policy.waf?.disabled ? 'off' : p.policy.waf?.mode || p.policy.mode]));
+    const modes = new Map(
+      policies.filter((p) => !isAddon(p.policy)).map((p) => [p.id, p.policy.waf?.disabled ? 'off' : p.policy.waf?.mode || p.policy.mode])
+    );
     const routeRows = routes.map((r) => {
       const v = r.value || {};
       // the gateway's order: the route, its plugin config, its service, the default
-      const [via, policy] = [
-        ['route', bound(r)],
-        ['plugin_config', v.plugin_config_id === undefined ? null : bound(cfgs.get(String(v.plugin_config_id)))],
-        ['service', v.service_id === undefined ? null : bound(svc.get(String(v.service_id)))],
-        ['default', defaultPolicy],
-      ].find(([, p]) => p);
+      const sources = [
+        ['route', r],
+        ['plugin_config', v.plugin_config_id === undefined ? null : cfgs.get(String(v.plugin_config_id))],
+        ['service', v.service_id === undefined ? null : svc.get(String(v.service_id))],
+      ];
+      const [via, from] = sources.find(([, o]) => bound(o)) || ['default', null];
+      const policy = from ? bound(from) : defaultPolicy;
       const missing = !modes.has(policy);
       return {
         id: String(v.id),
@@ -343,24 +395,60 @@ export const createFirewall = (cfg, deps = {}) => {
         uris: v.uris || (v.uri ? [v.uri] : []),
         disabled: v.status === 0,
         policy,
+        addons: from ? addonsOf(from) : [],
         via,
         missing,
         // a missing policy falls back to the default one
         mode: modes.get(missing ? defaultPolicy : policy) || null,
       };
     });
-    const serviceRows = services.map((x) => ({ id: String(x.value?.id), name: x.value?.name || '', policy: bound(x) }));
-    return { settings, defaultPolicy, policies, routes: routeRows, services: serviceRows, configs };
+    const serviceRows = services.map((x) => ({
+      id: String(x.value?.id),
+      name: x.value?.name || '',
+      policy: bound(x),
+      addons: addonsOf(x),
+    }));
+    return { settings, defaultPolicy, policies, routes: routeRows, services: serviceRows, configs, routeItems: routes };
   };
 
-  const usersOf = (snap, id) => [
-    ...(snap.defaultPolicy === id && snap.settings ? [{ kind: 'default', id: FIREWALL_RULE, name: '' }] : []),
-    ...snap.routes.filter((r) => r.via === 'route' && r.policy === id).map((r) => ({ kind: 'route', id: r.id, name: r.name })),
-    ...snap.services.filter((x) => x.policy === id).map((x) => ({ kind: 'service', id: x.id, name: x.name })),
-    ...snap.configs
-      .filter((c) => c.value?.plugins?.[BIND]?.policy === id)
-      .map((c) => ({ kind: 'plugin_config', id: String(c.value.id), name: c.value.name || '' })),
-  ];
+  const usersOf = (snap, id) => {
+    const names = (o) => o?.value?.plugins?.[BIND]?.policy === id || (o?.value?.plugins?.[BIND]?.add || []).includes(id);
+    return [
+      ...(snap.defaultPolicy === id && snap.settings ? [{ kind: 'default', id: FIREWALL_RULE, name: '' }] : []),
+      ...snap.routeItems.filter(names).map((r) => ({ kind: 'route', id: String(r.value.id), name: r.value.name || '' })),
+      ...snap.services.filter((x) => x.policy === id || x.addons.includes(id)).map((x) => ({ kind: 'service', id: x.id, name: x.name })),
+      ...snap.configs.filter(names).map((c) => ({ kind: 'plugin_config', id: String(c.value.id), name: c.value.name || '' })),
+    ];
+  };
+
+  /** Every base policy with add-ons that a route, a service or a plugin config names, once. */
+  const combinationsOf = (snap) => {
+    const seen = new Map();
+    for (const o of [...snap.routeItems, ...snap.configs]) {
+      const b = o?.value?.plugins?.[BIND];
+      if (b?.policy && Array.isArray(b.add) && b.add.length) seen.set([b.policy, ...b.add].join('+'), { policy: b.policy, add: b.add.map(String) });
+    }
+    for (const x of snap.services) if (x.policy && x.addons.length) seen.set([x.policy, ...x.addons].join('+'), { policy: x.policy, add: x.addons });
+    return [...seen.values()];
+  };
+
+  /** Checks a base policy with add-ons as a route would get them; docs may replace stored ones (a policy being saved). */
+  const checkCombination = async (policyId, add, docs = {}) => {
+    const load = async (id) => {
+      if (docs[id]) return docs[id];
+      const p = await getPolicy(id);
+      if (!p.policy) throw new FwError(404, 'policy_not_found', id);
+      return p.policy;
+    };
+    const base = await load(policyId);
+    const addons = [];
+    for (const id of add) addons.push(await load(id));
+    if (isAddon(base)) return { ok: false, compiled: false, message: `${policyId} is an add-on; a route's first policy must be a base policy` };
+    const notAddon = addons.find((d) => !isAddon(d));
+    if (notAddon) return { ok: false, compiled: false, message: `${notAddon.id} is a base policy, not an add-on; a route has one base policy` };
+    if (!compose) return { ok: true, compiled: false, message: '' };
+    return { compiled: true, ...(await compose(base, addons)) };
+  };
 
   const engineBase = (address) => {
     const u = new URL(fw.engineUrl);
@@ -434,8 +522,14 @@ export const createFirewall = (cfg, deps = {}) => {
     if (!isObject(doc) || typeof doc.id !== 'string' || !ID_RE.test(doc.id) || (id && doc.id !== id)) {
       throw new FwError(400, 'invalid_policy', 'id');
     }
-    if (!MODES.includes(doc.mode)) throw new FwError(400, 'invalid_policy', 'mode');
-    if (!isObject(doc.waf)) throw new FwError(400, 'invalid_policy', 'waf');
+    if (doc.kind !== undefined && !['base', 'addon'].includes(doc.kind)) throw new FwError(400, 'invalid_policy', 'kind');
+    if (isAddon(doc)) {
+      // an add-on follows the mode of the base policy it is merged into
+      if (doc.mode !== undefined) throw new FwError(400, 'invalid_policy', 'mode');
+    } else {
+      if (!MODES.includes(doc.mode)) throw new FwError(400, 'invalid_policy', 'mode');
+      if (!isObject(doc.waf)) throw new FwError(400, 'invalid_policy', 'waf');
+    }
     if (JSON.stringify(doc).length > MAX_POLICY) throw new FwError(413, 'policy_too_large');
     return doc;
   };
@@ -501,12 +595,19 @@ export const createFirewall = (cfg, deps = {}) => {
       }
       const result = await checkDoc(doc);
       if (!result.ok) throw new FwError(422, 'policy_refused', result.message);
+      if (before.policy && isAddon(before.policy) !== isAddon(doc)) throw new FwError(409, 'kind_changed');
+      // every combination a route names with this policy must still hold
+      const snap = await snapshot();
+      for (const c of combinationsOf(snap).filter((x) => x.policy === id || x.add.includes(id))) {
+        const r = await checkCombination(c.policy, c.add, { [id]: doc });
+        if (!r.ok) throw new FwError(422, 'policy_refused', `${[c.policy, ...c.add].join(' + ')}: ${r.message}`);
+      }
       await admin('PUT', `/plugin_configs/${id}`, {
         desc: doc.name || `API Firewall policy ${id}`,
         labels: { 'apifw-kind': 'policy' },
         plugins: { [POLICY]: doc },
       });
-      audit({ event: 'fw_policy_saved', policy: id, mode: doc.mode, created: !before.policy });
+      audit({ event: 'fw_policy_saved', policy: id, mode: doc.mode, kind: isAddon(doc) ? 'addon' : 'base', created: !before.policy });
       return { id, rev: (await getPolicy(id)).rev, compiled: result.compiled, message: result.message };
     },
     'DELETE policies/:id': async ({ id, s, audit }) => {
@@ -527,8 +628,16 @@ export const createFirewall = (cfg, deps = {}) => {
         defaultPolicy: snap.defaultPolicy,
         routes: snap.routes,
         services: snap.services,
-        policies: snap.policies.map((p) => ({ id: p.id, mode: p.policy.mode })),
+        policies: snap.policies.map((p) => ({ id: p.id, mode: p.policy.mode, kind: p.policy.kind === 'addon' ? 'addon' : 'base' })),
       };
+    },
+    // What a route would get with these add-ons, before anything is written.
+    'POST bindings/check': async ({ s, readJson }) => {
+      need(s, 'admin', 'editor');
+      const b = await readJson();
+      const { policy, add } = readCombination(b);
+      if (!policy) throw new FwError(400, 'invalid_request', 'policy');
+      return checkCombination(policy, add);
     },
     'PUT bindings': async ({ s, readJson, audit }) => {
       need(s, 'admin', 'editor');
@@ -536,17 +645,24 @@ export const createFirewall = (cfg, deps = {}) => {
       if (!['route', 'service'].includes(b?.kind) || typeof b.id !== 'string' || !/^[\w.-]{1,64}$/.test(b.id) || b.id === '.' || b.id === '..') {
         throw new FwError(400, 'invalid_request', 'id');
       }
-      if (b.policy !== null && (typeof b.policy !== 'string' || !ID_RE.test(b.policy))) throw new FwError(400, 'invalid_request', 'policy');
-      if (b.policy !== null && !(await getPolicy(b.policy)).policy) throw new FwError(404, 'policy_not_found');
+      const { policy, add } = readCombination(b);
+      if (policy !== null && !(await getPolicy(policy)).policy) throw new FwError(404, 'policy_not_found');
       const path = `/${b.kind}s/${b.id}`;
       const cur = await admin('GET', path);
       if (!cur?.value) throw new FwError(404, 'not_found');
       const plugins = isObject(cur.value.plugins) ? { ...cur.value.plugins } : {};
-      if (b.policy === null) delete plugins[BIND];
-      else plugins[BIND] = { policy: b.policy };
+      const before = Array.isArray(plugins[BIND]?.add) ? plugins[BIND].add : [];
+      // add-ons bring access lists, rate limits and exclusions: only an admin decides which a route gets
+      if (before.join('+') !== add.join('+')) need(s, 'admin');
+      if (policy === null) delete plugins[BIND];
+      else plugins[BIND] = add.length ? { policy, add } : { policy };
+      if (policy !== null && add.length) {
+        const result = await checkCombination(policy, add);
+        if (!result.ok) throw new FwError(422, 'policy_refused', result.message);
+      }
       // merge-patch cannot remove the last plugin, so the whole set is written
       await admin('PATCH', `${path}/plugins`, plugins);
-      audit({ event: 'fw_bound', kind: b.kind, id: b.id, policy: b.policy });
+      audit({ event: 'fw_bound', kind: b.kind, id: b.id, policy, ...(add.length || before.length ? { add } : {}) });
       return {};
     },
 

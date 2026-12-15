@@ -165,6 +165,8 @@ describe('/ui/fw', () => {
   const cookies = {};
   const searches = [];
   let verdict;
+  let composeVerdict;
+  const composed = [];
   // what the fake event store answers for its data stream and for a search
   let osStream;
   let osSearch;
@@ -201,7 +203,16 @@ describe('/ui/fw', () => {
     const port = new URL(engine.url).port;
     a = await startApp(
       { adminUrl: gw.url, firewall: { engineUrl: `http://coraza-engine:${port}`, opensearch: { url: os.url, user: 'u', password: 'p' } } },
-      { firewall: { checkPolicy: async () => verdict, resolveHosts: async () => ['127.0.0.1', '127.0.0.2'] } }
+      {
+        firewall: {
+          checkPolicy: async () => verdict,
+          checkCompose: async (base, addons) => {
+            composed.push([base.id, ...addons.map((a) => a.id)]);
+            return composeVerdict;
+          },
+          resolveHosts: async () => ['127.0.0.1', '127.0.0.2'],
+        },
+      }
     );
     const signIn = async (user, pw) => {
       const first = await login(a.url, user, pw);
@@ -223,6 +234,8 @@ describe('/ui/fw', () => {
     gw.db.clear();
     gw.seen.length = 0;
     verdict = { ok: true, message: 'compiled' };
+    composeVerdict = { ok: true, message: 'combination compiled' };
+    composed.length = 0;
     osStream = 200;
     osSearch = 200;
     searches.length = 0;
@@ -327,6 +340,94 @@ describe('/ui/fw', () => {
       const r = await call('/ui/fw/events');
       assert.equal(r.status, 502);
       assert.deepEqual(await r.json(), { error: 'events_unavailable', detail: 'HTTP 401' });
+    });
+  });
+
+  describe('add-on policies', () => {
+    const addon = (id, over = {}) => ({ format: 1, id, kind: 'addon', ...over });
+    beforeEach(() => {
+      gw.put('/plugin_configs/geo', { plugins: { 'apifw-policy': addon('geo', { access: { geo: { deny: ['KP'] } } }) } });
+      gw.put('/plugin_configs/limits', { plugins: { 'apifw-policy': addon('limits') } });
+    });
+    const bind = (body, role = 'admin') => call('/ui/fw/bindings', { role, method: 'PUT', body });
+
+    it('lists each route\'s add-ons, and which policies are add-ons', async () => {
+      gw.put('/routes/own', { uri: '/own', plugins: { 'apifw-bind': { policy: 'strict', add: ['geo', 'limits'] } } });
+      const d = await (await call('/ui/fw/bindings')).json();
+      const own = d.routes.find((r) => r.id === 'own');
+      assert.deepEqual([own.policy, own.addons, own.mode], ['strict', ['geo', 'limits'], 'blocking']);
+      assert.deepEqual(d.routes.find((r) => r.id === 'plain').addons, []);
+      const kinds = Object.fromEntries(d.policies.map((p) => [p.id, p.kind]));
+      assert.deepEqual([kinds.geo, kinds.strict], ['addon', 'base']);
+    });
+
+    it('checks a combination before anything is written', async () => {
+      const r = await call('/ui/fw/bindings/check', { method: 'POST', body: { policy: 'strict', add: ['geo', 'limits'] } });
+      assert.deepEqual(await r.json(), { compiled: true, ok: true, message: 'combination compiled' });
+      assert.deepEqual(composed, [['strict', 'geo', 'limits']]);
+      const asBase = await (await call('/ui/fw/bindings/check', { method: 'POST', body: { policy: 'geo', add: ['limits'] } })).json();
+      assert.match(asBase.message, /geo is an add-on/);
+      const asAddon = await (await call('/ui/fw/bindings/check', { method: 'POST', body: { policy: 'strict', add: ['default'] } })).json();
+      assert.match(asAddon.message, /default is a base policy, not an add-on/);
+      assert.equal(composed.length, 1, 'kinds are refused before compiling');
+      assert.equal((await call('/ui/fw/bindings/check', { method: 'POST', body: { policy: 'strict', add: ['nope'] } })).status, 404);
+      assert.equal((await call('/ui/fw/bindings/check', { role: 'viewer', method: 'POST', body: { policy: 'strict', add: [] } })).status, 403);
+      for (const add of [['geo', 'geo'], ['strict'], ['Bad'], 'geo', Array.from({ length: 17 }, (_, i) => `a${i}`)]) {
+        assert.equal((await call('/ui/fw/bindings/check', { method: 'POST', body: { policy: 'strict', add } })).status, 400, JSON.stringify(add));
+      }
+    });
+
+    it('binds add-ons, only for an admin, and never a combination the checker refuses', async () => {
+      assert.equal((await bind({ kind: 'route', id: 'plain', policy: 'strict', add: ['geo'] }, 'editor')).status, 403);
+      assert.equal((await bind({ kind: 'route', id: 'plain', policy: 'strict', add: ['geo', 'limits'] })).status, 200);
+      assert.deepEqual(gw.db.get('/routes/plain').value.plugins['apifw-bind'], { policy: 'strict', add: ['geo', 'limits'] });
+      assert.ok(a.logs.some((l) => l.event === 'fw_bound' && l.add?.join() === 'geo,limits'));
+      // an editor may still change the base when the add-ons stay as they are
+      assert.equal((await bind({ kind: 'route', id: 'plain', policy: 'default', add: ['geo', 'limits'] }, 'editor')).status, 200);
+
+      composeVerdict = { ok: false, message: 'rule 10002 is declared by both geo and limits' };
+      const r = await bind({ kind: 'route', id: 'plain', policy: 'strict', add: ['limits'] });
+      assert.equal(r.status, 422);
+      assert.match((await r.json()).detail, /rule 10002/);
+      assert.deepEqual(gw.db.get('/routes/plain').value.plugins['apifw-bind'].add, ['geo', 'limits'], 'nothing was written');
+
+      // removing the add-ons, and the binding
+      assert.equal((await bind({ kind: 'route', id: 'plain', policy: 'strict', add: [] })).status, 200);
+      assert.deepEqual(gw.db.get('/routes/plain').value.plugins['apifw-bind'], { policy: 'strict' });
+      assert.equal((await bind({ kind: 'route', id: 'plain', policy: null, add: ['geo'] })).status, 400);
+    });
+
+    it('does not delete an add-on a route uses', async () => {
+      gw.put('/routes/own', { uri: '/own', plugins: { 'apifw-bind': { policy: 'strict', add: ['geo'] } } });
+      const r = await call('/ui/fw/policies/geo', { method: 'DELETE' });
+      assert.equal(r.status, 409);
+      assert.match((await r.json()).detail, /route own/);
+      const list = await (await call('/ui/fw/policies')).json();
+      assert.deepEqual(list.policies.find((p) => p.id === 'geo').usedBy, [{ kind: 'route', id: 'own', name: '' }]);
+    });
+
+    it('saves add-ons: an editor only one that enforces nothing', async () => {
+      const save = (doc, role = 'admin') => call(`/ui/fw/policies/${doc.id}`, { role, method: 'PUT', body: { rev: null, policy: doc } });
+      assert.equal((await save(addon('ex', { waf: { staged_rules: [942100] } }), 'editor')).status, 200);
+      assert.equal((await save(addon('deny', { access: { geo: { deny: ['KP'] } } }), 'editor')).status, 403);
+      assert.equal((await save(addon('mon', { access: { mode: 'monitor', geo: { deny: ['KP'] } } }), 'editor')).status, 200);
+      assert.equal((await save(addon('lim', { rate_limits: [{ id: 'x', key: ['client_ip'], limit: 1, window: '1m' }] }), 'editor')).status, 403);
+      assert.equal((await save(addon('moded', { mode: 'blocking' }))).status, 400);
+      // a policy keeps its kind
+      const geo = await (await call('/ui/fw/policies/geo')).json();
+      const turned = await call('/ui/fw/policies/geo', { method: 'PUT', body: { rev: geo.rev, policy: { ...policy('geo') } } });
+      assert.deepEqual([turned.status, (await turned.json()).error], [409, 'kind_changed']);
+    });
+
+    it('does not save a change that breaks a combination a route names', async () => {
+      gw.put('/routes/own', { uri: '/own', plugins: { 'apifw-bind': { policy: 'strict', add: ['geo'] } } });
+      const geo = await (await call('/ui/fw/policies/geo')).json();
+      composeVerdict = { ok: false, message: 'access lists contradict each other' };
+      const r = await call('/ui/fw/policies/geo', { method: 'PUT', body: { rev: geo.rev, policy: addon('geo', { access: { geo: { allow: ['BD'] } } }) } });
+      assert.equal(r.status, 422);
+      assert.match((await r.json()).detail, /^strict \+ geo: access lists contradict/);
+      assert.deepEqual(composed.at(-1), ['strict', 'geo']);
+      assert.deepEqual(gw.db.get('/plugin_configs/geo').value.plugins['apifw-policy'].access, { geo: { deny: ['KP'] } });
     });
   });
 

@@ -31,11 +31,14 @@ import table from '@/components/plugins/PluginManagement.module.css';
 import {
   type Exclusion,
   fwApi,
+  isAddon,
   type Mode,
   MODES,
+  newPolicy,
   type Policy,
   type PolicyUser,
   type RateLimit,
+  toAddon,
 } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
 import { setupMonacoEditor } from '@/utils/monaco';
@@ -69,6 +72,7 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<string | null>(null);
   const [touched, setTouched] = useState(dirty);
+  const addon = isAddon(doc);
 
   const isNew = rev === null;
   const readOnly = !access.edit;
@@ -187,15 +191,30 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
               <TextInput label={t('firewall.form.name')} value={doc.name ?? ''} maxLength={120} onChange={(e) => set({ name: e.currentTarget.value || undefined })} />
               <Textarea label={t('firewall.form.description')} value={doc.description ?? ''} maxLength={2000} autosize minRows={2} onChange={(e) => set({ description: e.currentTarget.value || undefined })} />
               <Select
-                label={t('firewall.form.mode')}
-                description={lockModes ? t('firewall.form.modeLocked') : undefined}
-                data={MODES.map((m) => ({ value: m, label: t(`firewall.mode.${m}`) }))}
-                value={doc.mode}
+                label={t('firewall.form.kind')}
+                description={isNew ? t('firewall.form.kindHint') : t('firewall.form.kindFixed')}
+                data={(['base', 'addon'] as const).map((k) => ({ value: k, label: t(`firewall.kind.${k}`) }))}
+                value={addon ? 'addon' : 'base'}
                 allowDeselect={false}
-                disabled={lockModes}
-                onChange={(v) => v && set({ mode: v as Mode })}
+                disabled={!isNew}
+                onChange={(v) => update(v === 'addon' ? toAddon(doc) : { ...newPolicy(), id: doc.id, name: doc.name, description: doc.description })}
               />
-              {MODES.includes(doc.mode) && <p className={classes.text}>{t(`firewall.modeHint.${doc.mode}`)}</p>}
+              {addon ? (
+                <p className={classes.text}>{t('firewall.form.addonHint')}</p>
+              ) : (
+                <>
+                  <Select
+                    label={t('firewall.form.mode')}
+                    description={lockModes ? t('firewall.form.modeLocked') : undefined}
+                    data={MODES.map((m) => ({ value: m, label: t(`firewall.mode.${m}`) }))}
+                    value={doc.mode ?? null}
+                    allowDeselect={false}
+                    disabled={lockModes}
+                    onChange={(v) => v && set({ mode: v as Mode })}
+                  />
+                  {doc.mode && MODES.includes(doc.mode) && <p className={classes.text}>{t(`firewall.modeHint.${doc.mode}`)}</p>}
+                </>
+              )}
               {!isNew && (
                 <div>
                   <span className={table.fieldLabel}>{t('firewall.form.usedBy')}</span>
@@ -205,7 +224,15 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
             </>
           )}
 
-          {tab === 'waf' && (
+          {tab === 'waf' && addon && (
+            <>
+              <p className={classes.text}>{t('firewall.form.addonWafHint')}</p>
+              <TagsInput label={t('firewall.form.staged')} description={t('firewall.form.stagedHint')} value={strings(waf.staged_rules)} onChange={(v) => setWaf({ staged_rules: numbers(v) })} />
+              <TagsInput label={t('firewall.form.disabled')} value={strings(waf.disabled_rules)} onChange={(v) => setWaf({ disabled_rules: numbers(v) })} />
+              <Textarea label={t('firewall.form.rulesAfter')} description={t('firewall.form.rulesAfterHint')} value={waf.rules_after ?? ''} autosize minRows={3} maxRows={18} spellCheck={false} styles={{ input: { fontFamily: 'var(--c-mono)', fontSize: 12.5 } }} onChange={(e) => setWaf({ rules_after: e.currentTarget.value || undefined })} />
+            </>
+          )}
+          {tab === 'waf' && !addon && (
             <>
               <Switch label={t('firewall.form.wafOff')} description={t('firewall.form.wafOffHint')} color="crimson" checked={!waf.disabled} disabled={lockModes} onChange={(e) => setWaf({ disabled: e.currentTarget.checked ? undefined : true })} />
               <div className={classes.two}>

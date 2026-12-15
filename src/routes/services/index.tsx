@@ -24,6 +24,7 @@ import { getServiceListQueryOptions, useServiceList } from '@/apis/hooks';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { listSearch } from '@/components/page/listSearch';
 import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
 import { AntdConfigProvider } from '@/config/antdConfigProvider';
@@ -31,9 +32,10 @@ import { API_SERVICES } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { adminListParams } from '@/utils/search';
 
 const ServiceList = () => {
-  const { data, isLoading, refetch, pagination } = useServiceList();
+  const { data, isLoading, refetch, pagination, params, setParams } = useServiceList();
   const { t } = useTranslation();
 
   const columns = useMemo<ProColumns<APISIXType['RespServiceItem']>[]>(() => {
@@ -106,6 +108,7 @@ const ServiceList = () => {
         pagination={pagination}
         cardProps={{ bodyStyle: { padding: 0 } }}
         toolbar={{
+          search: listSearch(params, setParams, t('search.byName')),
           menu: {
             type: 'inline',
             items: [
@@ -146,5 +149,5 @@ export const Route = createFileRoute('/services/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getServiceListQueryOptions(deps)),
+    queryClient.ensureQueryData(getServiceListQueryOptions(adminListParams(deps))),
 });

@@ -25,6 +25,7 @@ import type {
   APISIXListResponse,
 } from '@/types/schema/apisix/type';
 import { type PageSearchType } from '@/types/schema/pageSearch';
+import { adminListParams } from '@/utils/search';
 import { useSearchParams } from '@/utils/useSearchParams';
 import {
   type ListPageKeys,
@@ -86,12 +87,12 @@ export const genUseList = <
     const key = replaceKey || routeKey;
     const { params, setParams } = useSearchParams<T | U, P>(key);
     const listQuery = useSuspenseQuery(
-      listQueryOptions({ ...defaultParams, ...params })
+      listQueryOptions(adminListParams({ ...defaultParams, ...params } as P))
     );
     const { data, isLoading, refetch } = listQuery;
     const opts = { data, setParams, params };
     const pagination = useTablePagination(opts);
-    return { data, isLoading, refetch, pagination, setParams };
+    return { data, isLoading, refetch, pagination, setParams, params };
   };
 };
 

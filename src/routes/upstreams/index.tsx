@@ -24,6 +24,7 @@ import { getUpstreamListQueryOptions, useUpstreamList } from '@/apis/hooks';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { listSearch } from '@/components/page/listSearch';
 import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
 import { AntdConfigProvider } from '@/config/antdConfigProvider';
@@ -31,10 +32,11 @@ import { API_UPSTREAMS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { adminListParams } from '@/utils/search';
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { data, isLoading, refetch, pagination } = useUpstreamList();
+  const { data, isLoading, refetch, pagination, params, setParams } = useUpstreamList();
 
   const columns = useMemo<
     ProColumns<APISIXType['RespUpstreamList']['data']['list'][number]>[]
@@ -109,6 +111,7 @@ function RouteComponent() {
           pagination={pagination}
           cardProps={{ bodyStyle: { padding: 0 } }}
           toolbar={{
+            search: listSearch(params, setParams, t('search.byName')),
             menu: {
               type: 'inline',
               items: [
@@ -138,5 +141,5 @@ export const Route = createFileRoute('/upstreams/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getUpstreamListQueryOptions(deps)),
+    queryClient.ensureQueryData(getUpstreamListQueryOptions(adminListParams(deps))),
 });

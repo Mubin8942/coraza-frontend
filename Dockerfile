@@ -52,4 +52,6 @@ RUN set -e; for dir in /opt/apifw/crs/*/; do \
     done; rm -f /tmp/selftest.yaml
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/ui/auth/health || exit 1
-CMD ["node", "server/index.mjs"]
+# --disable-sigusr1: the signal SIGUSR1 must not open Node's debugger, which
+# can run any code in the console and read the gateway's admin key.
+CMD ["node", "--disable-sigusr1", "server/index.mjs"]

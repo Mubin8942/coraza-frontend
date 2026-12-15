@@ -37,6 +37,9 @@
 //   APIFW_CRS_DIR         rule sets apifwctl compiles against (set in the image)
 //   APP_VERSION           shown on the sign-in page (e.g. v0.0.1)
 //   PORT                  default 8080
+//   LOG_FILE              also write every log line to this file (a volume)
+//   LOG_HTTP              "false" leaves out the line logged for each API call (default: on)
+//   TZ                    time zone of the log's times, e.g. Asia/Dhaka
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
@@ -44,13 +47,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createApp } from './app.mjs';
+import { createLogger } from './logger.mjs';
 import { AzureOidc } from './oidc.mjs';
 import { loadStatic } from './static.mjs';
 import { EtcdStore, ensureBootstrapUser, FileStore, MemoryStore } from './store.mjs';
 
 const env = process.env;
 const flag = (v, dflt) => (v === undefined || v === '' ? dflt : !/^(false|0|no|off)$/i.test(v));
-const log = (e) => process.stdout.write(`${JSON.stringify({ t: new Date().toISOString(), ...e })}\n`);
+// LOG_FILE: also write every line here (a volume), e.g. /var/log/coraza/console.log
+const log = createLogger({ file: env.LOG_FILE || '' });
 const die = (msg) => {
   log({ event: 'fatal', error: msg });
   process.exit(1);
@@ -138,6 +143,7 @@ const app = createApp(
     localLogin,
     trustProxy: flag(env.TRUST_PROXY, true),
     logger: log,
+    httpLog: flag(env.LOG_HTTP, true),
     appVersion: (env.APP_VERSION || '').slice(0, 40),
     firewall,
   },

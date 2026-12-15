@@ -14,27 +14,49 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { Select, TextInput } from '@mantine/core';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RouteLinkBtn } from '@/components/Btn';
 import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import table from '@/components/plugins/PluginManagement.module.css';
+import { isAddon } from '@/config/firewall';
 import { timeAgo } from '@/utils/relativeTime';
+import { matchesSearch } from '@/utils/search';
 
 import classes from './Firewall.module.css';
 import { FwErrorBox, ModeBadge } from './parts';
 import { useFwPolicies } from './useFirewall';
 
-const COLUMNS = ['policy', 'mode', 'crs', 'paranoia', 'limits', 'exclusions', 'usedBy', 'updated', 'actions'] as const;
+const COLUMNS = ['policy', 'kind', 'mode', 'crs', 'paranoia', 'limits', 'exclusions', 'usedBy', 'updated', 'actions'] as const;
 
 export const PolicyList = () => {
   const { t } = useTranslation();
   const { data, error, isLoading } = useFwPolicies();
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState<string | null>(null);
+  const shown = (data?.policies ?? []).filter(
+    ({ id, policy: p }) =>
+      (!kind || (kind === 'addon') === isAddon(p)) &&
+      matchesSearch(q, id, p.name, p.description, ...(p.waf.exclusions ?? []).map((x) => x.id), ...(p.rate_limits ?? []).map((x) => x.id))
+  );
   return (
     <>
       <PageHeader eyebrow={t('firewall.navGroup')} title={t('firewall.nav.policies')} desc={t('firewall.policies.lede')} />
       <div className={table.toolbar}>
+        <div className={classes.filterBar}>
+          <TextInput label={t('search.label')} placeholder={t('firewall.policies.searchHint')} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={300} />
+          <Select
+            label={t('firewall.policies.table.kind')}
+            placeholder={t('firewall.policies.anyKind')}
+            data={(['base', 'addon'] as const).map((k) => ({ value: k, label: t(`firewall.kind.${k}`) }))}
+            value={kind}
+            clearable
+            onChange={setKind}
+          />
+        </div>
         <ToAddPageBtn to="/firewall/policies/add" label={t('firewall.policies.add')} />
       </div>
       {error && <FwErrorBox error={error} fallback={t('firewall.errors.load')} />}
@@ -48,17 +70,18 @@ export const PolicyList = () => {
             </tr>
           </thead>
           <tbody>
-            {data?.policies.map(({ id, policy: p, usedBy, updated }) => (
+            {shown.map(({ id, policy: p, usedBy, updated }) => (
               <tr key={id}>
                 <td>
                   <div className={table.name}>
-                    {p.name || id} {id === data.defaultPolicy && <span className={classes.badge}>{t('firewall.policies.isDefault')}</span>}
+                    {p.name || id} {id === data?.defaultPolicy && <span className={classes.badge}>{t('firewall.policies.isDefault')}</span>}
                   </div>
                   <div className={table.desc}>{id}</div>
                 </td>
                 <td>
-                  <ModeBadge mode={p.waf.disabled ? 'off' : (p.waf.mode ?? p.mode)} />
+                  <span className={classes.tag}>{t(`firewall.kind.${isAddon(p) ? 'addon' : 'base'}`)}</span>
                 </td>
+                <td>{isAddon(p) ? <span className={table.desc}>{t('firewall.policies.followsBase')}</span> : <ModeBadge mode={p.waf.disabled ? 'off' : (p.waf.mode ?? p.mode ?? 'monitor')} />}</td>
                 <td className={table.mono}>{p.waf.crs_version ?? ''}</td>
                 <td>{p.waf.blocking_paranoia ?? ''}</td>
                 <td>{p.rate_limits?.length ?? 0}</td>
@@ -77,6 +100,7 @@ export const PolicyList = () => {
           </tbody>
         </table>
         {!isLoading && !error && !data?.policies.length && <p className={table.empty}>{t('firewall.policies.empty')}</p>}
+        {!!data?.policies.length && !shown.length && <p className={table.empty}>{t('search.noMatch')}</p>}
       </div>
     </>
   );

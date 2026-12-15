@@ -192,3 +192,69 @@
   font-weight: 600;
   font-size: 14px;
 }
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgb(var(--c-ink-rgb) / 7%);
+  color: var(--c-ink-2);
+  font-family: var(--c-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid rgb(var(--c-ink-rgb) / 16%);
+  border-radius: 999px;
+  background: rgb(195 13 66 / 5%);
+  font-size: 12px;
+}
+.chip button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--c-ink-3);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.chip button:hover {
+  color: var(--c-crimson);
+}
+.addLink {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--c-crimson);
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.opt {
+  padding: 10px 12px;
+  border: 1px solid var(--c-rule);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.eyebrowLine {
+  font-family: var(--c-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+}

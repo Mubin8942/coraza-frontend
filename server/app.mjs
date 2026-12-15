@@ -19,6 +19,7 @@
 // the APISIX admin key: a signed-in session is turned into the key here.
 import { adminSegments, editorRefusal, FIREWALL_RULE, redactFirewall, REFUSALS } from './admin-guard.mjs';
 import { createFirewall, FwError } from './firewall.mjs';
+import { createLogger } from './logger.mjs';
 import { checkPasswordPolicy, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword } from './password.mjs';
 import { proxyAdmin, readBody } from './proxy.mjs';
 import { FailureLimiter } from './ratelimit.mjs';
@@ -68,7 +69,7 @@ export const createApp = (cfg, deps) => {
   const nowSec = () => Math.floor(now() / 1000);
   const sessionKey = deriveKey(cfg.sessionSecret, 'session');
   const oidcKey = deriveKey(cfg.sessionSecret, 'oidc-state');
-  const log = cfg.logger || ((e) => process.stdout.write(`${JSON.stringify({ t: new Date().toISOString(), ...e })}\n`));
+  const log = cfg.logger || createLogger();
   const userLimiter = new FailureLimiter({ max: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const ipLimiter = new FailureLimiter({ max: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const userCache = new Map();
@@ -185,6 +186,12 @@ export const createApp = (cfg, deps) => {
 
   /** Returns { name, source, mustChangePassword, role, active, displayName } or null. */
   const getSession = async (req) => {
+    const s = await readSession(req);
+    // named in the request's log line
+    if (s) req.consoleUser = s.name;
+    return s;
+  };
+  const readSession = async (req) => {
     const token = parseCookies(req.headers.cookie)[SESSION_COOKIE];
     if (!token) return null;
     const p = verifyToken(token, sessionKey, nowSec());
@@ -635,6 +642,22 @@ export const createApp = (cfg, deps) => {
     }
     // WHATWG URL parsing already resolved dot segments (also %2e forms)
     const p = url.pathname;
+    // one line per API call: what was asked, by whom, the answer and how long it took.
+    // Pages and assets are left out, and so is the health probe.
+    if (cfg.httpLog !== false && (p.startsWith(ADMIN_PREFIX) || (p.startsWith(`${base}/`) && /^\/(auth|fw)\//.test(p.slice(base.length)))) && p !== `${authBase}/health`) {
+      const started = process.hrtime.bigint();
+      res.on('finish', () =>
+        log({
+          event: 'http',
+          method: req.method,
+          path: p,
+          status: res.statusCode,
+          ms: Math.round(Number(process.hrtime.bigint() - started) / 1e4) / 100,
+          user: req.consoleUser,
+          ip: clientIp(req),
+        })
+      );
+    }
     try {
       if (p === '/' || p === base) return redirect(res, `${base}/`);
       if (p === ADMIN_PREFIX || p.startsWith(`${ADMIN_PREFIX}/`)) return await handleAdmin(req, res, p, url.search);
