@@ -943,7 +943,8 @@
       "events_not_configured": "No event store is configured for this console.",
       "events_unavailable": "The event store does not answer.",
       "yaml": "The YAML cannot be read:",
-      "kind_changed": "A policy keeps its kind. Make a new policy of the other kind."
+      "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
+      "project_exists": "A project with this name exists already."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1286,14 +1287,19 @@
     "all": "All projects",
     "picker": "Project",
     "pickerHint": "Every page shows only this project's objects.",
-    "lede": "Routes, services, upstreams and policies grouped by project, so one team's APIs are easy to find among everyone's.",
-    "how": "A project is the APISIX label project=<name>. Add it under Labels when you create or edit a route, a service or an upstream (for example project: selfcare), and set Project on a policy. Pick a project at the top of the page and every list shows only its objects; policies without a project are shared by all.",
+    "lede": "What each project holds. A project is the label project=<name> on its routes, services, upstreams and policies.",
     "searchHint": "Project name",
-    "routes": "Routes",
-    "blocking": "Blocking",
-    "services": "Services",
-    "policies": "Policies",
-    "show": "Show only this project",
-    "shown": "Shown"
+    "routes": "routes",
+    "services": "services",
+    "policies": "policies",
+    "events": "events, 24 h",
+    "new": "New project",
+    "name": "Name",
+    "nameHint": "Letters, digits, . _ and -. Label routes, services and upstreams with project:<name> to put them in it.",
+    "nameInvalid": "Letters, digits, . _ and - only, starting with a letter or digit.",
+    "description": "Description",
+    "create": "Create project",
+    "created": "Project {{name}} created.",
+    "empty": "No projects yet. Create one, or label a route with project:<name>."
   }
 }

@@ -284,6 +284,9 @@ export const apifwctlChecker = ({ path, crsDir }) => {
   return check;
 };
 
+// where the Projects page keeps project names and descriptions (store kind 'meta')
+const PROJECTS_KEY = 'projects';
+
 // A project is an APISIX label value: what the gateway accepts as one.
 export const PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 const readProject = (v) => {
@@ -306,7 +309,7 @@ const readCombination = (b) => {
 
 /**
  * cfg: { adminUrl, adminKey, firewall: { engineUrl, opensearch: { url, user, password, ca, insecure }, apifwctl, crsDir } }
- * deps: { checkPolicy, checkCompose, resolveHosts, now } (tests)
+ * deps: { store (the console's own: project names and descriptions), checkPolicy, checkCompose, resolveHosts, now }
  */
 export const createFirewall = (cfg, deps = {}) => {
   const fw = cfg.firewall || {};
@@ -349,6 +352,12 @@ export const createFirewall = (cfg, deps = {}) => {
     if (!isObject(v)) return null;
     const { id: _i, create_time: _c, update_time: _u, ...rest } = v;
     return prune(rest);
+  };
+
+  // ---------- projects ----------
+  const savedProjects = async () => {
+    const rec = deps.store ? await deps.store.get('meta', PROJECTS_KEY) : null;
+    return Array.isArray(rec?.list) ? rec.list.filter((p) => p && typeof p.name === 'string') : [];
   };
 
   // ---------- reading ----------
@@ -743,6 +752,62 @@ export const createFirewall = (cfg, deps = {}) => {
         store: { configured: true, reachable: true },
         stream: { exists: true, total: d.hits?.total?.value ?? 0, latest: d.hits?.hits?.[0]?._source?.['@timestamp'] || null },
       };
+    },
+    // Each project, by the label project=<name> on its objects, and what it
+    // holds. Names and descriptions made on the Projects page are kept in the
+    // console's store; a project named only by labels is listed all the same.
+    'GET projects': async () => {
+      const [snap, saved] = await Promise.all([snapshot(), savedProjects()]);
+      const by = new Map();
+      const get = (name) => {
+        if (!by.has(name)) by.set(name, { name, description: '', routes: 0, services: 0, policies: 0, routeIds: [] });
+        return by.get(name);
+      };
+      for (const p of saved) get(p.name).description = p.description || '';
+      for (const r of snap.routes) if (r.project) {
+        const x = get(r.project);
+        x.routes++;
+        x.routeIds.push(r.id);
+      }
+      for (const x of snap.services) if (x.project) get(x.project).services++;
+      for (const p of snap.policies) if (p.project) get(p.project).policies++;
+      const list = [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+      // events of the last 24 hours, by the routes each project holds; unknown without an event store
+      let counts = null;
+      const withRoutes = list.filter((p) => p.routeIds.length);
+      if (fw.opensearch?.url && withRoutes.length) {
+        try {
+          const d = await search({
+            size: 0,
+            query: { bool: { filter: [{ range: { '@timestamp': { gte: 'now-24h' } } }] } },
+            aggs: { projects: { filters: { filters: Object.fromEntries(withRoutes.map((p) => [p.name, { terms: { 'route.id': p.routeIds } }])) } } },
+          });
+          counts = Object.fromEntries(Object.entries(d.aggregations?.projects?.buckets || {}).map(([k, v]) => [k, v.doc_count]));
+        } catch {
+          counts = null;
+        }
+      }
+      return {
+        projects: list.map(({ routeIds: _ids, ...p }) => ({
+          ...p,
+          events: counts ? (counts[p.name] ?? 0) : fw.opensearch?.url && !withRoutes.length ? 0 : null,
+        })),
+      };
+    },
+    'POST projects': async ({ s, readJson, audit }) => {
+      need(s, 'admin');
+      if (!deps.store) throw new FwError(503, 'store_unavailable');
+      const b = await readJson();
+      const name = readProject(typeof b?.name === 'string' ? b.name.trim() : b?.name);
+      if (!name) throw new FwError(400, 'invalid_request', 'name');
+      const description = typeof b.description === 'string' ? b.description.trim() : '';
+      if (description.length > 200) throw new FwError(400, 'invalid_request', 'description');
+      const saved = await savedProjects();
+      if (saved.some((p) => p.name === name)) throw new FwError(409, 'project_exists');
+      const next = [...saved, { name, description, createdAt: new Date(now()).toISOString(), createdBy: s.name.slice(0, 120) }];
+      await deps.store.put('meta', { username: PROJECTS_KEY, list: next });
+      audit({ event: 'project_created', project: name });
+      return { name, description };
     },
     // counts only, no client addresses, so every role may see them
     'GET events/summary': async () => {

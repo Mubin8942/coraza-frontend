@@ -73,7 +73,7 @@ export const createApp = (cfg, deps) => {
   const userLimiter = new FailureLimiter({ max: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const ipLimiter = new FailureLimiter({ max: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const userCache = new Map();
-  const firewall = createFirewall(cfg, { now, ...deps.firewall });
+  const firewall = createFirewall(cfg, { now, store: deps.store, ...deps.firewall });
 
   // ---------- helpers ----------
   const securityHeaders = (res) => {

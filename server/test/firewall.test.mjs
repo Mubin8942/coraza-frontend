@@ -442,6 +442,34 @@ describe('/ui/fw', () => {
     });
   });
 
+  describe('projects', () => {
+    it('lists each project with what holds its label, and keeps what the page creates', async () => {
+      gw.put('/routes/own', { uri: '/own', labels: { project: 'demo' }, plugins: { 'apifw-bind': { policy: 'strict' } } });
+      gw.put('/routes/plain', { uri: '/plain', labels: { project: 'demo' } });
+      gw.put('/services/s1', { labels: { project: 'demo' }, plugins: { 'apifw-bind': { policy: 'strict' } } });
+      gw.put('/plugin_configs/p', { labels: { project: 'selfcare' }, plugins: { 'apifw-policy': policy('p') } });
+
+      assert.equal((await call('/ui/fw/projects', { role: 'editor', method: 'POST', body: { name: 'billing' } })).status, 403);
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'bad name!' } })).status, 400);
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'billing', description: 'x'.repeat(201) } })).status, 400);
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'billing', description: 'Invoices' } })).status, 200);
+      const dup = await call('/ui/fw/projects', { method: 'POST', body: { name: 'billing' } });
+      assert.deepEqual([dup.status, (await dup.json()).error], [409, 'project_exists']);
+      assert.ok(a.logs.some((l) => l.event === 'project_created' && l.project === 'billing'));
+
+      const { projects } = await (await call('/ui/fw/projects', { role: 'viewer' })).json();
+      const by = Object.fromEntries(projects.map((p) => [p.name, p]));
+      assert.deepEqual(projects.map((p) => p.name), ['billing', 'demo', 'selfcare']);
+      assert.deepEqual(by.billing, { name: 'billing', description: 'Invoices', routes: 0, services: 0, policies: 0, events: 0 });
+      assert.deepEqual([by.demo.routes, by.demo.services, by.demo.policies], [2, 1, 0]);
+      assert.equal(by.selfcare.policies, 1);
+      // events are counted by the project's routes, in one search
+      const q = searches.find((x) => x.body?.aggs?.projects);
+      assert.deepEqual(Object.keys(q.body.aggs.projects.filters.filters), ['demo']);
+      assert.deepEqual(q.body.aggs.projects.filters.filters.demo, { terms: { 'route.id': ['own', 'plain'] } });
+    });
+  });
+
   it('status never carries a credential and asks every engine', async () => {
     const text = await (await call('/ui/fw/status')).text();
     assert.doesNotMatch(text, /SECRET/);

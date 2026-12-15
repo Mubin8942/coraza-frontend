@@ -241,7 +241,12 @@ export const fwApi = {
   events: (q: URLSearchParams) => call<{ total: number; pageSize: number; events: FwEvent[] }>(`/events?${q}`),
   summary: () => call<{ dispositions: Partial<Record<Disposition, number>> }>('/events/summary'),
   eventsHealth: () => call<EventsHealth>('/events/health'),
+  projects: () => call<{ projects: ProjectInfo[] }>('/projects'),
+  createProject: (name: string, description: string) => call<object>('/projects', { method: 'POST', body: { name, description } }),
 };
+
+/** A project: what holds its label, and its events of the last 24 hours (null: not known). */
+export type ProjectInfo = { name: string; description: string; routes: number; services: number; policies: number; events: number | null };
 
 /** Each hop an event takes from the gateway to this console. */
 export type EventsHealth = {

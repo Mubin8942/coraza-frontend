@@ -14,68 +14,122 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Projects: what each holds, and a way to look at one of them.
-import { Button, TextInput } from '@mantine/core';
-import { useAtom } from 'jotai';
-import { useState } from 'react';
+// Projects: an overview of what each project holds.
+import { Button, Modal, Textarea, TextInput } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { NO_PROJECT, projectAtom } from '@/stores/project';
+import { fwApi } from '@/config/firewall';
+import { useAccess } from '@/hooks/useAccess';
 import { matchesSearch } from '@/utils/search';
 
 import classes from './Firewall.module.css';
 import { FwErrorBox } from './parts';
-import { summarize } from './projectSummary';
-import { useFwBindings } from './useFirewall';
+import { refreshFirewall, useFwNotify,useFwProjects } from './useFirewall';
+
+const NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+
+const NewProject = ({ opened, onClose }: { opened: boolean; onClose: () => void }) => {
+  const { t } = useTranslation();
+  const notify = useFwNotify();
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [busy, setBusy] = useState(false);
+  const valid = NAME_RE.test(name.trim());
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    try {
+      await fwApi.createProject(name.trim(), description.trim());
+      await refreshFirewall();
+      notifications.show({ message: t('projects.created', { name: name.trim() }), color: 'green' });
+      setName('');
+      setDescription('');
+      onClose();
+    } catch (err) {
+      notify(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal opened={opened} onClose={onClose} title={t('projects.new')} centered>
+      <form onSubmit={save} className={classes.stack} noValidate>
+        <TextInput
+          label={t('projects.name')}
+          description={t('projects.nameHint')}
+          value={name}
+          maxLength={64}
+          required
+          data-autofocus
+          error={name && !valid ? t('projects.nameInvalid') : undefined}
+          onChange={(e) => setName(e.currentTarget.value)}
+        />
+        <Textarea label={t('projects.description')} value={description} maxLength={200} autosize minRows={2} onChange={(e) => setDescription(e.currentTarget.value)} />
+        <div className={table.foot}>
+          <Button type="submit" variant="gradient" disabled={!valid} loading={busy}>
+            {t('projects.create')}
+          </Button>
+          <Button variant="outline" color="dark" onClick={onClose}>
+            {t('firewall.cancel')}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+};
+
+const Stat = ({ value, label }: { value: number | null; label: string }) => (
+  <div>
+    <dd>{value === null ? '–' : value.toLocaleString('en-US')}</dd>
+    <dt>{label}</dt>
+  </div>
+);
 
 export const ProjectsPage = () => {
   const { t } = useTranslation();
-  const { data, error } = useFwBindings();
-  const [project, setProject] = useAtom(projectAtom);
+  const access = useAccess();
+  const { data, error } = useFwProjects();
   const [q, setQ] = useState('');
-  const projects = data ? summarize(data).filter((p) => matchesSearch(q, p.name === NO_PROJECT ? t('projects.none') : p.name)) : [];
+  const [adding, setAdding] = useState(false);
+  const projects = (data?.projects ?? []).filter((p) => matchesSearch(q, p.name, p.description));
   return (
     <>
       <PageHeader title={t('sources.projects')} desc={t('projects.lede')} />
       {error && <FwErrorBox error={error} fallback={t('firewall.errors.load')} />}
       <div className={classes.stack}>
-        <div className={classes.okNote}>{t('projects.how')}</div>
-        <TextInput label={t('search.label')} placeholder={t('projects.searchHint')} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={320} />
+        <div className={classes.filterBar}>
+          <TextInput label={t('search.label')} placeholder={t('projects.searchHint')} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={320} />
+          {access.firewall && (
+            <Button variant="gradient" onClick={() => setAdding(true)}>
+              {t('projects.new')}
+            </Button>
+          )}
+        </div>
         <div className={classes.cards}>
           {projects.map((p) => (
-            <section key={p.name} className={classes.item} data-active={p.name === project || undefined}>
-              <div className={classes.itemHead}>
-                <span>{p.name === NO_PROJECT ? t('projects.none') : p.name}</span>
-                {p.name !== NO_PROJECT && <span className={classes.tag}>{`project=${p.name}`}</span>}
+            <section key={p.name} className={classes.item}>
+              <div className={classes.itemHead} style={{ marginBottom: 0 }}>
+                <span>{p.name}</span>
+                <span className={classes.tag}>{`label project=${p.name}`}</span>
               </div>
+              <div className={table.desc}>{p.description}</div>
               <dl className={classes.stats}>
-                <div>
-                  <dt>{t('projects.routes')}</dt>
-                  <dd>{p.routes}</dd>
-                </div>
-                <div>
-                  <dt>{t('projects.blocking')}</dt>
-                  <dd>{p.blocking}</dd>
-                </div>
-                <div>
-                  <dt>{t('projects.services')}</dt>
-                  <dd>{p.services}</dd>
-                </div>
-                <div>
-                  <dt>{t('projects.policies')}</dt>
-                  <dd>{p.policies}</dd>
-                </div>
+                <Stat value={p.routes} label={t('projects.routes')} />
+                <Stat value={p.services} label={t('projects.services')} />
+                <Stat value={p.policies} label={t('projects.policies')} />
+                <Stat value={p.events} label={t('projects.events')} />
               </dl>
-              <Button mt="sm" size="compact-sm" variant={p.name === project ? 'filled' : 'light'} onClick={() => setProject(p.name)}>
-                {p.name === project ? t('projects.shown') : t('projects.show')}
-              </Button>
             </section>
           ))}
         </div>
-        {data && !projects.length && <p className={table.empty}>{t('search.noMatch')}</p>}
+        {data && !projects.length && <p className={table.empty}>{data.projects.length ? t('search.noMatch') : t('projects.empty')}</p>}
       </div>
+      <NewProject opened={adding} onClose={() => setAdding(false)} />
     </>
   );
 };
