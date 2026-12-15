@@ -45,13 +45,16 @@ export const useFwSummary = (enabled: boolean) =>
 export const useFwEvents = (search: string) =>
   useQuery({ queryKey: [KEY, 'events', search], queryFn: () => fwApi.events(new URLSearchParams(search)), retry: false });
 
+export const useFwEventsHealth = (enabled: boolean) =>
+  useQuery({ queryKey: [KEY, 'events-health'], queryFn: fwApi.eventsHealth, enabled, retry: false, staleTime: 15_000 });
+
 type ErrorKey = keyof Resources['en']['common']['firewall']['errors'];
 const KNOWN: ErrorKey[] = [
   'forbidden', 'mode_admin_only', 'policy_refused', 'invalid_policy', 'invalid_request', 'exists', 'changed', 'gone', 'id_taken', 'in_use',
   'policy_not_found', 'not_found', 'admin_api_unavailable', 'admin_api_refused', 'checker_busy', 'checker_failed', 'events_not_configured', 'events_unavailable',
 ];
 // the server's detail adds something a person can use
-const WITH_DETAIL: ErrorKey[] = ['policy_refused', 'invalid_request', 'in_use', 'admin_api_refused', 'checker_failed'];
+const WITH_DETAIL: ErrorKey[] = ['policy_refused', 'invalid_request', 'in_use', 'admin_api_refused', 'checker_failed', 'events_unavailable'];
 
 /** The message key for a failed request, and the detail to show with it. */
 export const fwError = (e: unknown): { key: ErrorKey; detail?: string } => {

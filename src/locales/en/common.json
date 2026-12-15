@@ -1114,6 +1114,21 @@
       "total_one": "{{count}} event",
       "total_other": "{{count}} events",
       "empty": "No events match.",
+      "delivery": {
+        "title": "Why are there no events?",
+        "lede": "Each step an event takes from the gateway to this page.",
+        "gateway": "The gateway sends events",
+        "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
+        "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
+        "store": "This console reaches the event store",
+        "store_off": "No event store is set for this console (OPENSEARCH_URL).",
+        "store_error": "The event store refused or did not answer: {{error}}. Check OPENSEARCH_URL, the login and the network policy.",
+        "stream": "Events have arrived",
+        "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
+        "stream_count": "{{count}} stored, the newest at {{latest}}.",
+        "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
+        "check": "Check again"
+      },
       "prev": "Newer",
       "next": "Older",
       "detail": {

@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { adminSegments, editorRefusal } from '../admin-guard.mjs';
-import { decideAccess, enforcement, eventQuery, prune, validateAccess } from '../firewall.mjs';
+import { createFirewall, decideAccess, enforcement, eventQuery, prune, validateAccess } from '../firewall.mjs';
 import { H, listen, login, post, startApp } from './helpers.mjs';
 
 const NEW_PW = 'Gateway-Secure-2026';
@@ -165,6 +165,9 @@ describe('/ui/fw', () => {
   const cookies = {};
   const searches = [];
   let verdict;
+  // what the fake event store answers for its data stream and for a search
+  let osStream;
+  let osSearch;
   const call = (path, { role = 'admin', method = 'GET', body, headers = {} } = {}) =>
     fetch(`${a.url}${path}`, {
       method,
@@ -178,7 +181,12 @@ describe('/ui/fw', () => {
       let b = '';
       req.on('data', (c) => (b += c));
       req.on('end', () => {
+        if (req.url.startsWith('/_data_stream/')) {
+          searches.push({ auth: req.headers.authorization, path: req.url });
+          return res.writeHead(osStream, { 'content-type': 'application/json' }).end('{}');
+        }
         searches.push({ auth: req.headers.authorization, body: JSON.parse(b) });
+        if (osSearch !== 200) return res.writeHead(osSearch, { 'content-type': 'application/json' }).end('{}');
         res.writeHead(200, { 'content-type': 'application/json' }).end(
           JSON.stringify({ hits: { total: { value: 1 }, hits: [{ _source: { event_id: 'e1', source: { ip: '192.0.2.1' } } }] }, aggregations: { dispositions: { buckets: [{ key: 'blocked', doc_count: 3 }] } } })
         );
@@ -215,6 +223,9 @@ describe('/ui/fw', () => {
     gw.db.clear();
     gw.seen.length = 0;
     verdict = { ok: true, message: 'compiled' };
+    osStream = 200;
+    osSearch = 200;
+    searches.length = 0;
     gw.put('/global_rules/apifw', ruleOf());
     gw.put('/plugin_configs/default', { plugins: { 'apifw-policy': { ...policy('default'), _meta: {} } } });
     gw.put('/plugin_configs/strict', { plugins: { 'apifw-policy': policy('strict', { mode: 'blocking' }) } });
@@ -239,6 +250,7 @@ describe('/ui/fw', () => {
       ['GET', '/bindings', undefined, 200, 200, 200],
       ['GET', '/events', undefined, 200, 200, 403],
       ['GET', '/events/summary', undefined, 200, 200, 200],
+      ['GET', '/events/health', undefined, 200, 200, 403],
       ['POST', '/policies/check', { policy: policy('x') }, 200, 200, 403],
       ['PUT', '/bindings', { kind: 'route', id: 'plain', policy: 'strict' }, 200, 200, 403],
       ['PUT', '/switch', { mode: 'monitor', reason: 'INC-1' }, 200, 403, 403],
@@ -250,6 +262,72 @@ describe('/ui/fw', () => {
         assert.equal((await call(`/ui/fw${path}`, { role, method, body })).status, codes[i], `${role} ${method} ${path}`);
       }
     }
+  });
+
+  describe('events/health: each hop an event takes', () => {
+    const health = async () => (await call('/ui/fw/events/health')).json();
+
+    it('all hops working', async () => {
+      const h = await health();
+      assert.deepEqual(h.gateway, { installed: true, sends: true });
+      assert.deepEqual(h.store, { configured: true, reachable: true });
+      assert.equal(h.stream.exists, true);
+      assert.equal(h.stream.total, 1);
+      // the store is asked with the console's login, and only for the newest event's time
+      assert.ok(searches.every((x) => x.auth === `Basic ${Buffer.from('u:p').toString('base64')}`));
+      const q = searches.find((x) => x.body).body;
+      assert.equal(q.size, 1);
+      assert.deepEqual(q._source, ['@timestamp']);
+    });
+
+    it('the gateway without the firewall, or without an events address', async () => {
+      gw.put('/global_rules/apifw', ruleOf({ events: undefined }));
+      assert.deepEqual((await health()).gateway, { installed: true, sends: false });
+      gw.db.delete('/global_rules/apifw');
+      assert.deepEqual((await health()).gateway, { installed: false, sends: false });
+    });
+
+    it('nothing ever stored: no data stream yet', async () => {
+      osStream = 404;
+      const h = await health();
+      assert.deepEqual(h.stream, { exists: false });
+      assert.equal(h.store.reachable, true);
+      assert.ok(!searches.some((x) => x.body), 'no search without a data stream');
+    });
+
+    it('a store that refuses the console\'s login says so, and no more', async () => {
+      osStream = 401;
+      const text = await (await call('/ui/fw/events/health')).text();
+      const h = JSON.parse(text);
+      assert.deepEqual(h.store, { configured: true, reachable: true, error: 'HTTP 401' });
+      assert.equal(h.stream, null);
+      assert.doesNotMatch(text, /SECRET|Basic /);
+    });
+
+    it('a store that cannot be reached, and a console with none', async () => {
+      const ask = (opensearch) =>
+        createFirewall({ adminUrl: gw.url, adminKey: 'k', firewall: { opensearch } }).handle({
+          method: 'GET',
+          sub: 'events/health',
+          s: { role: 'admin', name: 'a' },
+        });
+      const closed = await listen(() => {});
+      const port = new URL(closed.url).port;
+      await new Promise((r) => { closed.server.close(r); closed.server.closeAllConnections(); });
+      const down = await ask({ url: `http://127.0.0.1:${port}` });
+      assert.deepEqual(down.store, { configured: true, reachable: false, error: 'ECONNREFUSED' });
+      assert.equal(down.stream, null);
+      const none = await ask(undefined);
+      assert.deepEqual(none.store, { configured: false });
+      assert.equal(none.stream, null);
+    });
+
+    it('the events page names the store\'s answer when it fails', async () => {
+      osSearch = 401;
+      const r = await call('/ui/fw/events');
+      assert.equal(r.status, 502);
+      assert.deepEqual(await r.json(), { error: 'events_unavailable', detail: 'HTTP 401' });
+    });
   });
 
   it('status never carries a credential and asks every engine', async () => {

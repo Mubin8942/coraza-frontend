@@ -47,6 +47,8 @@ const ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const MODES = ['monitor', 'staging', 'blocking'];
 const MAX_POLICY = 1024 * 1024;
 const PAGE = 500;
+// the data stream the log shipper writes the gateway's events to
+const EVENTS = 'apifw-events';
 
 export class FwError extends Error {
   constructor(status, code, detail) {
@@ -398,24 +400,28 @@ export const createFirewall = (cfg, deps = {}) => {
     return { configured: true, list: await Promise.all(hosts.slice(0, 50).map(one)) };
   };
 
-  const search = async (body) => {
+  /** A request to the event store; throws events_unavailable when it cannot be reached. */
+  const store = async (method, path, body) => {
     const os = fw.opensearch;
     if (!os?.url) throw new FwError(503, 'events_not_configured');
-    let r;
     try {
-      r = await request(`${os.url.replace(/\/+$/, '')}/apifw-events/_search`, {
-        method: 'POST',
+      return await request(`${os.url.replace(/\/+$/, '')}${path}`, {
+        method,
         headers: {
-          'content-type': 'application/json',
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
           ...(os.user ? { authorization: `Basic ${Buffer.from(`${os.user}:${os.password || ''}`).toString('base64')}` } : {}),
         },
-        body: JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body),
         timeoutMs: 20_000,
         tls: { ca: os.ca || undefined, rejectUnauthorized: !os.insecure },
       });
     } catch (e) {
       throw new FwError(502, 'events_unavailable', e.code || e.message);
     }
+  };
+
+  const search = async (body) => {
+    const r = await store('POST', `/${EVENTS}/_search`, body);
     // no event has been stored yet
     if (r.status === 404) return { hits: { total: { value: 0 }, hits: [] }, aggregations: {} };
     if (r.status !== 200) throw new FwError(502, 'events_unavailable', `HTTP ${r.status}`);
@@ -587,6 +593,27 @@ export const createFirewall = (cfg, deps = {}) => {
       if (q.error) throw new FwError(400, 'invalid_request', q.error);
       const d = await search({ query: q.query, from: q.from, size: q.size, sort: [{ '@timestamp': 'desc' }], track_total_hits: 10_000 });
       return { total: d.hits?.total?.value ?? 0, pageSize: q.size, events: (d.hits?.hits || []).map((h) => h._source) };
+    },
+    // Each hop an event takes, for a page that has none to show: does the
+    // gateway send events, can the store be reached, has anything arrived.
+    'GET events/health': async ({ s }) => {
+      need(s, 'admin', 'editor');
+      const rule = await admin('GET', `/global_rules/${FIREWALL_RULE}`).catch(() => null);
+      const settings = rule?.value?.plugins?.[FIREWALL_RULE];
+      const gateway = { installed: !!settings, sends: !!settings?.events?.uri };
+      if (!fw.opensearch?.url) return { gateway, store: { configured: false }, stream: null };
+      const r = await store('GET', `/_data_stream/${EVENTS}`).catch((e) => ({ error: e.detail || e.code }));
+      if (r.error || (r.status !== 200 && r.status !== 404)) {
+        // 401 and 403: the console's OpenSearch login is wrong or lacks rights
+        return { gateway, store: { configured: true, reachable: !r.error, error: r.error || `HTTP ${r.status}` }, stream: null };
+      }
+      if (r.status === 404) return { gateway, store: { configured: true, reachable: true }, stream: { exists: false } };
+      const d = await search({ size: 1, sort: [{ '@timestamp': 'desc' }], _source: ['@timestamp'], track_total_hits: true });
+      return {
+        gateway,
+        store: { configured: true, reachable: true },
+        stream: { exists: true, total: d.hits?.total?.value ?? 0, latest: d.hits?.hits?.[0]?._source?.['@timestamp'] || null },
+      };
     },
     // counts only, no client addresses, so every role may see them
     'GET events/summary': async () => {

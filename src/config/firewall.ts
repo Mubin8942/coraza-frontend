@@ -205,6 +205,14 @@ export const fwApi = {
     call<{ ip: string; country: string | null; refused: string | null; trusted: boolean; enforced: boolean }>(`/access/test?ip=${encodeURIComponent(ip)}`),
   events: (q: URLSearchParams) => call<{ total: number; pageSize: number; events: FwEvent[] }>(`/events?${q}`),
   summary: () => call<{ dispositions: Partial<Record<Disposition, number>> }>('/events/summary'),
+  eventsHealth: () => call<EventsHealth>('/events/health'),
+};
+
+/** Each hop an event takes from the gateway to this console. */
+export type EventsHealth = {
+  gateway: { installed: boolean; sends: boolean };
+  store: { configured: boolean; reachable?: boolean; error?: string };
+  stream: { exists: boolean; total?: number; latest?: string | null } | null;
 };
 
 export const newPolicy = (): Policy => ({

@@ -24,6 +24,7 @@ import table from '@/components/plugins/PluginManagement.module.css';
 import { DISPOSITIONS, type FwEvent, targetOf } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
 
+import { EventDelivery } from './EventDelivery';
 import { EMPTY, type Filters, HOURS, type Range, TEXT, toQuery } from './eventFilters';
 import classes from './Firewall.module.css';
 import { DispositionBadge, Fact, FwErrorBox } from './parts';
@@ -131,6 +132,7 @@ export const EventsPage = () => {
         </Button>
       </form>
       {error && <FwErrorBox error={error} />}
+      {(error || data?.total === 0) && <EventDelivery />}
       {data && (
         <>
           <div className={table.scroll}>

@@ -171,3 +171,24 @@
   outline: 2px solid var(--c-crimson);
   outline-offset: 2px;
 }
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: 10px;
+}
+.steps > li > .badge {
+  padding: 3px 0;
+  text-align: center;
+}
+.stepTitle {
+  font-weight: 600;
+  font-size: 14px;
+}
