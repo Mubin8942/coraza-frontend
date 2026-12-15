@@ -23,7 +23,10 @@ import type { APISIXType } from '@/types/schema/apisix';
 import { APISIXCommon } from '@/types/schema/apisix/common';
 import { useNamePrefix } from '@/utils/useNamePrefix';
 
+import { useHasFirewall } from '../firewall/useFirewall';
 import { FormItemLabels } from '../form/Labels';
+import { FormItemProject } from '../form/Project';
+import { PROJECT_LABEL } from '../form/project-label';
 import { FormItemSelect } from '../form/Select';
 import { FormItemTextarea } from '../form/Textarea';
 import { FormItemTextInput } from '../form/TextInput';
@@ -54,6 +57,8 @@ const FormItemStatus = () => {
   );
 };
 
+const HIDDEN = [PROJECT_LABEL];
+
 export type FormPartBasicProps = Omit<FormSectionProps, 'form'> &
   PropsWithChildren & {
     before?: ReactNode;
@@ -61,6 +66,8 @@ export type FormPartBasicProps = Omit<FormSectionProps, 'form'> &
     showName?: boolean;
     showDesc?: boolean;
     showLabels?: boolean;
+    /** the Project dropdown: the object's label project=<name> */
+    showProject?: boolean;
   };
 
 export const FormPartBasic = (props: FormPartBasicProps) => {
@@ -71,11 +78,16 @@ export const FormPartBasic = (props: FormPartBasicProps) => {
     showName = true,
     showDesc = true,
     showLabels = true,
+    showProject = true,
     ...restProps
   } = props;
   const { control } = useFormContext<APISIXType['Basic']>();
   const { t } = useTranslation();
   const np = useNamePrefix();
+  // projects come from the console server; with an admin key alone there are none to choose.
+  // A part nested in another form (a route's own upstream) belongs to that form's project.
+  const nested = np('labels') !== 'labels';
+  const hasProjects = useHasFirewall() && showProject && showLabels && !nested;
 
   return (
     <FormSection legend={t('form.basic.title')} {...restProps}>
@@ -94,7 +106,10 @@ export const FormPartBasic = (props: FormPartBasicProps) => {
           control={control}
         />
       )}
-      {showLabels && <FormItemLabels name={np('labels')} control={control} />}
+      {hasProjects && <FormItemProject name={np('labels')} control={control} />}
+      {showLabels && (
+        <FormItemLabels name={np('labels')} control={control} hiddenKeys={hasProjects ? HIDDEN : undefined} />
+      )}
       {showStatus && <FormItemStatus />}
       {children}
     </FormSection>

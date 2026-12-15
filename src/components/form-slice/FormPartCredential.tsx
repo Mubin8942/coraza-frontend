@@ -24,7 +24,7 @@ export const FormPartCredential = () => {
   const { t } = useTranslation();
   return (
     <>
-      <FormPartBasic showName={false} />
+      <FormPartBasic showName={false} showProject={false} />
       <FormSection legend={t('form.plugins.label')}>
         <FormItemPlugins name="plugins" schema="consumer_schema" />
       </FormSection>

@@ -24,7 +24,8 @@
         "key": "Key",
         "placeholder": "`key:value` formatında girin ve enter'a basın",
         "title": "Label'lar",
-        "value": "Value"
+        "value": "Value",
+        "ownField": "Choose {{key}} in its own field above."
       },
       "name": "İsim",
       "status": "Durum",
@@ -1300,6 +1301,9 @@
     "description": "Description",
     "create": "Create project",
     "created": "Project {{name}} created.",
-    "empty": "No projects yet. Create one, or label a route with project:<name>."
+    "empty": "No projects yet. Create one, or label a route with project:<name>.",
+    "fieldHint": "Groups it with its project's routes, services and policies. Projects are made on the Projects page.",
+    "noneChosen": "No project",
+    "noneYet": "No projects yet: make one on the Projects page"
   }
 }

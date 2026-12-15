@@ -25,7 +25,7 @@ export const FormPartPluginConfig = (
   const { basicProps } = props;
   return (
     <>
-      <FormPartBasic {...basicProps} />
+      <FormPartBasic showProject={false} {...basicProps} />
       <FormSectionPluginsOnly />
     </>
   );

@@ -24,7 +24,8 @@
         "key": "Key",
         "placeholder": "输入类似 `key:value` 的文本，然后回车或失去焦点",
         "title": "标签",
-        "value": "值"
+        "value": "值",
+        "ownField": "Choose {{key}} in its own field above."
       },
       "name": "名字",
       "status": "状态",
@@ -1300,6 +1301,9 @@
     "description": "Description",
     "create": "Create project",
     "created": "Project {{name}} created.",
-    "empty": "No projects yet. Create one, or label a route with project:<name>."
+    "empty": "No projects yet. Create one, or label a route with project:<name>.",
+    "fieldHint": "Groups it with its project's routes, services and policies. Projects are made on the Projects page.",
+    "noneChosen": "No project",
+    "noneYet": "No projects yet: make one on the Projects page"
   }
 }

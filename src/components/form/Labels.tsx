@@ -36,12 +36,15 @@ export type FormItemLabels<T extends FieldValues> = UseControllerProps<T> &
   Omit<TagsInputProps, 'value' | 'onChange' | 'onBlur' | 'defaultValue'> & {
     onChange?: (value: APISIXType['Labels']) => void;
     defaultValue?: APISIXType['Labels'];
+    /** label keys edited elsewhere (the Project dropdown): not shown, and kept as they are */
+    hiddenKeys?: string[];
   };
 
 export const FormItemLabels = <T extends FieldValues>(
   props: FormItemLabels<T>
 ) => {
-  const { controllerProps, restProps } = genControllerProps(props);
+  const { hiddenKeys = [], ...ownProps } = props;
+  const { controllerProps, restProps } = genControllerProps(ownProps);
   const {
     field: { value, onChange: fOnChange, name: fName, ...restField },
     fieldState,
@@ -49,7 +52,17 @@ export const FormItemLabels = <T extends FieldValues>(
   const { t } = useTranslation();
   const [internalError, setInternalError] = useState<string | null>();
 
-  const values = useMemo(() => labelsToTags(value), [value]);
+  const hidden = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries((value ?? {}) as Record<string, string>).filter(([k]) => hiddenKeys.includes(k))
+      ),
+    [value, hiddenKeys]
+  );
+  const values = useMemo(
+    () => labelsToTags(value).filter((tag) => !hiddenKeys.some((k) => tag.startsWith(`${k}:`))),
+    [value, hiddenKeys]
+  );
 
   const handleSearchChange = useCallback(
     (val: string) => {
@@ -65,16 +78,22 @@ export const FormItemLabels = <T extends FieldValues>(
 
   const handleChange = useCallback(
     (vals: string[]) => {
-      const obj = tagsToLabels(vals, value);
-      if (!obj) {
+      const parsed = tagsToLabels(vals, value);
+      // a hidden key cannot be typed here: the dropdown that owns it decides
+      if (!parsed) {
         setInternalError(t('form.basic.labels.errorFormat'));
         return;
       }
+      if (Object.keys(parsed).some((k) => hiddenKeys.includes(k))) {
+        setInternalError(t('form.basic.labels.ownField', { key: hiddenKeys.join(', ') }));
+        return;
+      }
+      const obj = { ...parsed, ...hidden };
       setInternalError(null);
       fOnChange(obj);
       restProps.onChange?.(obj);
     },
-    [fOnChange, restProps, t, value]
+    [fOnChange, restProps, t, value, hiddenKeys, hidden]
   );
 
   return (
