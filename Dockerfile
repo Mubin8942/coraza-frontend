@@ -34,12 +34,22 @@ WORKDIR /app
 # 1000 cannot read. 0555 = readable by all, writable by no one.
 COPY --chmod=0555 server/*.mjs ./server/
 COPY --from=build --chmod=0555 /src/dist/ ./dist/
-# Static binary and data; the console runs it to compile a policy before saving
-COPY --from=engine /usr/local/bin/apifwctl /usr/local/bin/apifwctl
-COPY --from=engine /opt/apifw/crs /opt/apifw/crs
+# Static binary and data; the console runs it to compile a policy before saving.
+# 0555: readable by uid 1000 whatever modes the engine image was built with.
+# Without it, an engine image whose rule files only root can read gives
+# "CRS pack ... has no rules/*.conf files" on every policy save.
+COPY --from=engine --chmod=0555 /usr/local/bin/apifwctl /usr/local/bin/apifwctl
+COPY --from=engine --chmod=0555 /opt/apifw/crs /opt/apifw/crs
 ENV APIFWCTL_PATH=/usr/local/bin/apifwctl APIFW_CRS_DIR=/opt/apifw/crs
 # numeric uid of the image's "node" user, so Kubernetes runAsNonRoot can verify it
 USER 1000:1000
+# The policy checker must work as the user the console runs as: compile a
+# policy against every rule set here, so a broken image fails its build.
+RUN set -e; for dir in /opt/apifw/crs/*/; do \
+      v="$(basename "$dir")"; \
+      printf 'format: 1\nid: image-selftest\nname: Image self-test\nmode: monitor\nwaf:\n  crs_version: "%s"\n  blocking_paranoia: 4\n  inbound_threshold: 5\n  outbound_threshold: 4\n  request_body_limit: 131072\n  allowed_methods: [GET]\n' "$v" > /tmp/selftest.yaml; \
+      apifwctl policy validate -crs-dir /opt/apifw/crs /tmp/selftest.yaml; \
+    done; rm -f /tmp/selftest.yaml
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/ui/auth/health || exit 1
 CMD ["node", "server/index.mjs"]

@@ -18,7 +18,10 @@ stages:
   tags:
     - robi-builder-3
   script:
-    - docker build -t $IMAGE .
+    # --pull: the policy checker and the rule sets come from the engine image
+    # (ENGINE_IMAGE in the Dockerfile, coraza-engine:dev). Without it the
+    # builder reuses whatever copy of that tag it pulled last.
+    - docker build --pull -t $IMAGE .
     - docker push "$IMAGE"
 
 
