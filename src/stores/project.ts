@@ -14,20 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// The project the console shows: picked once at the top of the page, and every
-// list follows it. A project is an APISIX label, project=<name>, on routes,
-// services, upstreams and policies.
-import { atomWithStorage } from 'jotai/utils';
-
-export const ALL_PROJECTS = '';
-/** objects with no project label */
-export const NO_PROJECT = '-';
-
-export const projectAtom = atomWithStorage<string>('console.project', ALL_PROJECTS);
-
-/** Whether an object with this project label is shown when `selected` is picked. */
-export const inProject = (selected: string, label: string | null | undefined) =>
-  selected === ALL_PROJECTS || (selected === NO_PROJECT ? !label : label === selected);
+// Projects: the label project=<name> on routes, services, upstreams and policies.
 
 /** The projects named by the objects' labels, sorted, each once. */
 export const projectsOf = (labels: (string | null | undefined)[]) =>

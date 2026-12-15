@@ -31,7 +31,7 @@ import { API_GLOBAL_RULES } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
-import { loaderListParams } from '@/utils/search';
+import { adminListParams } from '@/utils/search';
 
 
 
@@ -129,5 +129,5 @@ export const Route = createFileRoute('/global_rules/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getGlobalRuleListQueryOptions(loaderListParams(deps, '/global_rules/'))),
+    queryClient.ensureQueryData(getGlobalRuleListQueryOptions(adminListParams(deps))),
 });

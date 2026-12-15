@@ -32,7 +32,7 @@ import { API_SERVICES } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
-import { loaderListParams } from '@/utils/search';
+import { adminListParams } from '@/utils/search';
 
 const ServiceList = () => {
   const { data, isLoading, refetch, pagination, params, setParams } = useServiceList();
@@ -155,5 +155,5 @@ export const Route = createFileRoute('/services/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getServiceListQueryOptions(loaderListParams(deps, '/services/'))),
+    queryClient.ensureQueryData(getServiceListQueryOptions(adminListParams(deps))),
 });

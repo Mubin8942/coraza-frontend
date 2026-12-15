@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { Select, TextInput } from '@mantine/core';
-import { useAtomValue } from 'jotai';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -24,7 +23,6 @@ import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { isAddon } from '@/config/firewall';
-import { inProject, projectAtom } from '@/stores/project';
 import { timeAgo } from '@/utils/relativeTime';
 import { matchesSearch } from '@/utils/search';
 
@@ -37,15 +35,12 @@ const COLUMNS = ['policy', 'kind', 'project', 'mode', 'crs', 'paranoia', 'limits
 export const PolicyList = () => {
   const { t } = useTranslation();
   const { data, error, isLoading } = useFwPolicies();
-  const project = useAtomValue(projectAtom);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<string | null>(null);
-  // a policy without a project is shared, and shown in every project
   const shown = (data?.policies ?? []).filter(
     ({ id, policy: p, project: pr }) =>
-      (inProject(project, pr) || !pr) &&
       (!kind || (kind === 'addon') === isAddon(p)) &&
-      matchesSearch(q, id, p.name, p.description, ...(p.waf.exclusions ?? []).map((x) => x.id), ...(p.rate_limits ?? []).map((x) => x.id))
+      matchesSearch(q, id, pr, p.name, p.description, ...(p.waf.exclusions ?? []).map((x) => x.id), ...(p.rate_limits ?? []).map((x) => x.id))
   );
   return (
     <>

@@ -17,7 +17,6 @@
 import { Button, Checkbox, Drawer, Select, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Link } from '@tanstack/react-router';
-import { useAtomValue } from 'jotai';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -25,7 +24,6 @@ import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { type Bindings, fwApi, type RouteBinding } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
-import { inProject, projectAtom } from '@/stores/project';
 import { matchesSearch } from '@/utils/search';
 
 import classes from './Firewall.module.css';
@@ -289,7 +287,6 @@ export const BindingsPage = () => {
   const { t } = useTranslation();
   const access = useAccess();
   const { data, error } = useFwBindings();
-  const project = useAtomValue(projectAtom);
   const [q, setQ] = useState('');
   const [policyFilter, setPolicyFilter] = useState(ANY);
   const [modeFilter, setModeFilter] = useState(ANY);
@@ -299,14 +296,13 @@ export const BindingsPage = () => {
     () =>
       (data?.routes ?? []).filter(
         (r) =>
-          inProject(project, r.project) &&
-          matchesSearch(q, r.id, r.name, r.policy, ...r.uris, ...r.addons) &&
+          matchesSearch(q, r.id, r.name, r.policy, r.project, ...r.uris, ...r.addons) &&
           (!policyFilter || r.policy === policyFilter || r.addons.includes(policyFilter)) &&
           (!modeFilter || r.mode === modeFilter)
       ),
-    [data, project, q, policyFilter, modeFilter]
+    [data, q, policyFilter, modeFilter]
   );
-  const services = (data?.services ?? []).filter((s) => inProject(project, s.project) && matchesSearch(q, s.id, s.name, s.policy));
+  const services = (data?.services ?? []).filter((s) => matchesSearch(q, s.id, s.name, s.policy, s.project));
 
   return (
     <>

@@ -16,15 +16,9 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { ALL_PROJECTS, inProject, NO_PROJECT, projectsOf } from './project';
+import { projectsOf } from './project';
 
 describe('project', () => {
-  it('shows everything, one project, or what has none', () => {
-    expect([inProject(ALL_PROJECTS, 'demo'), inProject(ALL_PROJECTS, null)]).toEqual([true, true]);
-    expect([inProject('demo', 'demo'), inProject('demo', 'other'), inProject('demo', null)]).toEqual([true, false, false]);
-    expect([inProject(NO_PROJECT, null), inProject(NO_PROJECT, ''), inProject(NO_PROJECT, 'demo')]).toEqual([true, true, false]);
-  });
-
   it('lists the projects once, sorted', () => {
     expect(projectsOf(['selfcare', null, 'demo', 'selfcare', undefined, ''])).toEqual(['demo', 'selfcare']);
   });
