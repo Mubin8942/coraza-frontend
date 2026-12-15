@@ -16,7 +16,7 @@
  */
 // Add or edit one policy. The tabs and the YAML tab edit the same document,
 // so a field this form does not know survives an edit here.
-import { Button, NumberInput, Select, Switch, TagsInput, Textarea, TextInput } from '@mantine/core';
+import { Autocomplete, Button, NumberInput, Select, Switch, TagsInput, Textarea, TextInput } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { Editor } from '@monaco-editor/react';
@@ -58,9 +58,9 @@ const strings = (v?: (string | number)[]) => (v ?? []).map(String);
 /** '' and NaN from a cleared number field mean "not set" */
 const num = (v: string | number) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 
-type Props = { initial: Policy; rev: string | null; usedBy?: PolicyUser[]; startTab?: PolicyTab; dirty?: boolean };
+type Props = { initial: Policy; rev: string | null; usedBy?: PolicyUser[]; startTab?: PolicyTab; dirty?: boolean; project?: string | null; projects?: string[] };
 
-export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty = false }: Props) => {
+export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty = false, project: initialProject = null, projects = [] }: Props) => {
   const { t } = useTranslation();
   const access = useAccess();
   const navigate = useNavigate();
@@ -72,6 +72,7 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<string | null>(null);
   const [touched, setTouched] = useState(dirty);
+  const [project, setProject] = useState<string>(initialProject ?? '');
   const addon = isAddon(doc);
 
   const isNew = rev === null;
@@ -118,7 +119,7 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
         else setError({ refused: r.message });
         return;
       }
-      const r = await fwApi.save(doc, rev);
+      const r = await fwApi.save(doc, rev, project.trim() || null);
       setTouched(false);
       notifications.show({ message: t(r.compiled ? 'firewall.form.saved' : 'firewall.form.savedNotCompiled'), color: r.compiled ? 'green' : 'yellow' });
       await refreshFirewall();
@@ -198,6 +199,17 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
                 allowDeselect={false}
                 disabled={!isNew}
                 onChange={(v) => update(v === 'addon' ? toAddon(doc) : { ...newPolicy(), id: doc.id, name: doc.name, description: doc.description })}
+              />
+              <Autocomplete
+                label={t('firewall.form.project')}
+                description={t('firewall.form.projectHint')}
+                data={projects}
+                value={project}
+                maxLength={64}
+                onChange={(v) => {
+                  setProject(v);
+                  setTouched(true);
+                }}
               />
               {addon ? (
                 <p className={classes.text}>{t('firewall.form.addonHint')}</p>

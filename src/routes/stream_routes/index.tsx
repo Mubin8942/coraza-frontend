@@ -33,6 +33,7 @@ import { API_STREAM_ROUTES } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 import type { ListPageKeys } from '@/utils/useTablePagination';
 
 export type StreamRouteListProps = {
@@ -166,5 +167,5 @@ export const Route = createFileRoute('/stream_routes/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getStreamRouteListQueryOptions(deps)),
+    queryClient.ensureQueryData(getStreamRouteListQueryOptions(loaderListParams(deps, '/stream_routes/'))),
 });

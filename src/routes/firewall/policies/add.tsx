@@ -15,11 +15,19 @@
  * limitations under the License.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { useAtomValue } from 'jotai';
 
 import { PolicyForm } from '@/components/firewall/PolicyForm';
+import { useProjects } from '@/components/firewall/useFirewall';
 import { newPolicy } from '@/config/firewall';
+import { NO_PROJECT, projectAtom } from '@/stores/project';
 
-const RouteComponent = () => <PolicyForm initial={newPolicy()} rev={null} />;
+const RouteComponent = () => {
+  const project = useAtomValue(projectAtom);
+  const projects = useProjects();
+  // a new policy belongs to the project being looked at
+  return <PolicyForm initial={newPolicy()} rev={null} project={project && project !== NO_PROJECT ? project : null} projects={projects} />;
+};
 
 export const Route = createFileRoute('/firewall/policies/add')({
   component: RouteComponent,

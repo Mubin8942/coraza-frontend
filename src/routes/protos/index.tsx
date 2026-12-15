@@ -31,6 +31,7 @@ import { API_PROTOS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 
 function RouteComponent() {
   const { t } = useTranslation();
@@ -117,5 +118,5 @@ export const Route = createFileRoute('/protos/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getProtoListQueryOptions(deps)),
+    queryClient.ensureQueryData(getProtoListQueryOptions(loaderListParams(deps, '/protos/'))),
 });

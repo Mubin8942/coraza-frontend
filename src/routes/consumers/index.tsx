@@ -31,6 +31,7 @@ import { API_CONSUMERS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 
 function ConsumersList() {
   const { t } = useTranslation();
@@ -138,5 +139,5 @@ export const Route = createFileRoute('/consumers/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getConsumerListQueryOptions(deps)),
+    queryClient.ensureQueryData(getConsumerListQueryOptions(loaderListParams(deps, '/consumers/'))),
 });

@@ -20,7 +20,7 @@ import { z } from 'zod';
 
 import { FwErrorBox } from '@/components/firewall/parts';
 import { PolicyForm } from '@/components/firewall/PolicyForm';
-import { useFwPolicies } from '@/components/firewall/useFirewall';
+import { useFwPolicies, useProjects } from '@/components/firewall/useFirewall';
 import { exclusionFrom, FwRequestError } from '@/config/firewall';
 
 // set by "Exclude here" on the Events page
@@ -36,6 +36,7 @@ const RouteComponent = () => {
   const { id } = Route.useParams();
   const search = Route.useSearch();
   const { data, error } = useFwPolicies();
+  const projects = useProjects();
   if (error) return <FwErrorBox error={error} fallback={t('firewall.errors.load')} />;
   if (!data) return <p>{t('firewall.loading')}</p>;
   const item = data.policies.find((p) => p.id === id);
@@ -44,7 +45,7 @@ const RouteComponent = () => {
   const initial = suggested
     ? { ...item.policy, waf: { ...item.policy.waf, exclusions: [...(item.policy.waf.exclusions ?? []), suggested] } }
     : item.policy;
-  return <PolicyForm key={`${id}@${item.rev}`} initial={initial} rev={item.rev} usedBy={item.usedBy} startTab={suggested ? 'exclusions' : 'general'} dirty={!!suggested} />;
+  return <PolicyForm key={`${id}@${item.rev}`} initial={initial} rev={item.rev} usedBy={item.usedBy} startTab={suggested ? 'exclusions' : 'general'} dirty={!!suggested} project={item.project} projects={projects} />;
 };
 
 export const Route = createFileRoute('/firewall/policies/detail/$id')({

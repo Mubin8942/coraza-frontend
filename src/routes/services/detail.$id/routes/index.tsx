@@ -23,6 +23,7 @@ import { ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
 import { queryClient } from '@/config/global';
 import { RouteList } from '@/routes/routes';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 
 function RouteComponent() {
   const { t } = useTranslation();
@@ -54,5 +55,5 @@ export const Route = createFileRoute('/services/detail/$id/routes/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getRouteListQueryOptions(deps)),
+    queryClient.ensureQueryData(getRouteListQueryOptions(loaderListParams(deps, '/services/detail/$id/routes/'))),
 });

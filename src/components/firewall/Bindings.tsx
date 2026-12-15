@@ -17,6 +17,7 @@
 import { Button, Checkbox, Drawer, Select, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Link } from '@tanstack/react-router';
+import { useAtomValue } from 'jotai';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -24,6 +25,7 @@ import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { type Bindings, fwApi, type RouteBinding } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
+import { inProject, projectAtom } from '@/stores/project';
 import { matchesSearch } from '@/utils/search';
 
 import classes from './Firewall.module.css';
@@ -153,7 +155,7 @@ const AddonsDrawer = ({ target, data, onClose }: { target: Target | null; data: 
                 onChange={(e) => toggle(p.id, e.currentTarget.checked)}
                 label={
                   <>
-                    <b>{p.id}</b>
+                    <b>{p.id}</b> {p.project && <span className={classes.tag}>{p.project}</span>}
                   </>
                 }
               />
@@ -287,6 +289,7 @@ export const BindingsPage = () => {
   const { t } = useTranslation();
   const access = useAccess();
   const { data, error } = useFwBindings();
+  const project = useAtomValue(projectAtom);
   const [q, setQ] = useState('');
   const [policyFilter, setPolicyFilter] = useState(ANY);
   const [modeFilter, setModeFilter] = useState(ANY);
@@ -296,13 +299,14 @@ export const BindingsPage = () => {
     () =>
       (data?.routes ?? []).filter(
         (r) =>
+          inProject(project, r.project) &&
           matchesSearch(q, r.id, r.name, r.policy, ...r.uris, ...r.addons) &&
           (!policyFilter || r.policy === policyFilter || r.addons.includes(policyFilter)) &&
           (!modeFilter || r.mode === modeFilter)
       ),
-    [data, q, policyFilter, modeFilter]
+    [data, project, q, policyFilter, modeFilter]
   );
-  const services = (data?.services ?? []).filter((s) => matchesSearch(q, s.id, s.name, s.policy));
+  const services = (data?.services ?? []).filter((s) => inProject(project, s.project) && matchesSearch(q, s.id, s.name, s.policy));
 
   return (
     <>
@@ -327,7 +331,7 @@ export const BindingsPage = () => {
             <table className={table.table}>
               <thead>
                 <tr>
-                  {(['route', 'uri', 'base', 'addons', 'mode'] as const).map((c) => (
+                  {(['route', 'project', 'uri', 'base', 'addons', 'mode'] as const).map((c) => (
                     <th key={c}>{t(`firewall.bindings.table.${c}`)}</th>
                   ))}
                 </tr>
@@ -341,6 +345,7 @@ export const BindingsPage = () => {
                       </Link>
                       {r.name && <div className={table.desc}>{r.id}</div>}
                     </td>
+                    <td>{r.project ? <span className={classes.tag}>{r.project}</span> : <span className={table.desc}>{t('projects.none')}</span>}</td>
                     <td className={table.mono}>
                       <div className={classes.path} title={r.uris.join(', ')}>
                         {r.uris.join(', ')}
@@ -375,6 +380,7 @@ export const BindingsPage = () => {
                 <thead>
                   <tr>
                     <th>{t('firewall.bindings.table.service')}</th>
+                    <th>{t('firewall.bindings.table.project')}</th>
                     <th>{t('firewall.bindings.table.base')}</th>
                     <th>{t('firewall.bindings.table.addons')}</th>
                   </tr>
@@ -387,6 +393,7 @@ export const BindingsPage = () => {
                           {s.name || s.id}
                         </Link>
                       </td>
+                      <td>{s.project && <span className={classes.tag}>{s.project}</span>}</td>
                       <td>
                         <PolicyPicker kind="service" id={s.id} own={s.policy} addons={s.addons} policies={bases} />
                       </td>

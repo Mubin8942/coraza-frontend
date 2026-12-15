@@ -16,16 +16,18 @@
  */
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
+import { useAtomValue } from 'jotai';
 
 import { getRouteListReq, getRouteReq } from '@/apis/routes';
 import { getUpstreamListReq, getUpstreamReq } from '@/apis/upstreams';
 import { req } from '@/config/req';
+import { projectAtom } from '@/stores/project';
 import type {
   APISIXDetailResponse,
   APISIXListResponse,
 } from '@/types/schema/apisix/type';
 import { type PageSearchType } from '@/types/schema/pageSearch';
-import { adminListParams } from '@/utils/search';
+import { adminListParams, hasProjects } from '@/utils/search';
 import { useSearchParams } from '@/utils/useSearchParams';
 import {
   type ListPageKeys,
@@ -86,8 +88,11 @@ export const genUseList = <
   return (replaceKey?: U, defaultParams?: Partial<P>) => {
     const key = replaceKey || routeKey;
     const { params, setParams } = useSearchParams<T | U, P>(key);
+    const project = useAtomValue(projectAtom);
     const listQuery = useSuspenseQuery(
-      listQueryOptions(adminListParams({ ...defaultParams, ...params } as P))
+      listQueryOptions(
+        adminListParams({ ...defaultParams, ...params } as P, project, hasProjects(key))
+      )
     );
     const { data, isLoading, refetch } = listQuery;
     const opts = { data, setParams, params };

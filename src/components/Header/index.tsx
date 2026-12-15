@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import robiLogo from '@/assets/robi-logo.svg';
 
 import classes from './Header.module.css';
+import { ProjectPicker } from './ProjectPicker';
 import { SettingModalBtn } from './SettingModalBtn';
 import { UserMenu } from './UserMenu';
 
@@ -57,6 +58,7 @@ export const Header: FC<HeaderProps> = (props) => {
           </Text>
         </Group>
         <Group h="100%" gap="xs" wrap="nowrap">
+          <ProjectPicker />
           <SettingModalBtn />
           <UserMenu />
         </Group>

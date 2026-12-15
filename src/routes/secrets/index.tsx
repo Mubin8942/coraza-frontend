@@ -31,6 +31,7 @@ import { API_SECRETS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 
 function SecretList() {
   const { t } = useTranslation();
@@ -133,5 +134,5 @@ export const Route = createFileRoute('/secrets/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getSecretListQueryOptions(deps)),
+    queryClient.ensureQueryData(getSecretListQueryOptions(loaderListParams(deps, '/secrets/'))),
 });

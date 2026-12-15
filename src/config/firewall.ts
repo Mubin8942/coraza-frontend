@@ -85,7 +85,7 @@ export type Policy = {
 };
 
 export type PolicyUser = { kind: 'default' | 'route' | 'service' | 'plugin_config'; id: string; name: string };
-export type PolicyItem = { id: string; rev: string; updated?: number; policy: Policy; usedBy: PolicyUser[] };
+export type PolicyItem = { id: string; rev: string; updated?: number; project: string | null; policy: Policy; usedBy: PolicyUser[] };
 export const isAddon = (p?: Pick<Policy, 'kind'> | null) => p?.kind === 'addon';
 /** what an add-on may hold besides its name: the rest belongs to the base policy */
 export const toAddon = (p: Policy): Policy => ({
@@ -133,6 +133,7 @@ export type RouteBinding = {
   name: string;
   uris: string[];
   disabled: boolean;
+  project: string | null;
   policy: string;
   /** add-on policies merged into it, from where the policy is bound */
   addons: string[];
@@ -144,8 +145,8 @@ export type Bindings = {
   installed: boolean;
   defaultPolicy: string;
   routes: RouteBinding[];
-  services: { id: string; name: string; policy: string | null; addons: string[] }[];
-  policies: { id: string; mode?: Mode; kind: PolicyKind }[];
+  services: { id: string; name: string; project: string | null; policy: string | null; addons: string[] }[];
+  policies: { id: string; mode?: Mode; kind: PolicyKind; project: string | null }[];
 };
 export type Disposition = 'clean' | 'bypassed' | 'flagged' | 'staged' | 'monitored' | 'uninspected' | 'blocked' | 'rejected';
 export const DISPOSITIONS: Disposition[] = ['blocked', 'monitored', 'rejected', 'uninspected', 'flagged', 'staged', 'bypassed', 'clean'];
@@ -224,8 +225,8 @@ export const fwApi = {
     })),
   check: (policy: Policy) => call<{ ok: boolean; compiled: boolean; message: string }>('/policies/check', { method: 'POST', body: { policy } }),
   /** rev: the revision that was edited, null for a new policy */
-  save: (policy: Policy, rev: string | null) =>
-    call<SaveResult>(`/policies/${encodeURIComponent(policy.id)}`, { method: 'PUT', body: { policy, rev } }),
+  save: (policy: Policy, rev: string | null, project?: string | null) =>
+    call<SaveResult>(`/policies/${encodeURIComponent(policy.id)}`, { method: 'PUT', body: { policy, rev, project } }),
   remove: (id: string) => call<object>(`/policies/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   bindings: () => call<Bindings>('/bindings'),
   /** add: the add-on policies merged into it; omitted keeps none */

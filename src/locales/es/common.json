@@ -378,7 +378,8 @@
     "upstreams": "Upstreams",
     "dashboard": "Panel",
     "pluginManagement": "Plugin Management",
-    "customPlugins": "Custom Plugins"
+    "customPlugins": "Custom Plugins",
+    "projects": "Projects"
   },
   "ssls": {
     "singular": "SSL"
@@ -1017,7 +1018,8 @@
         "usedBy": "Used by",
         "updated": "Updated",
         "actions": "Actions",
-        "kind": "Kind"
+        "kind": "Kind",
+        "project": "Project"
       },
       "isDefault": "default",
       "usedBy_one": "{{count}} place",
@@ -1025,7 +1027,8 @@
       "empty": "The gateway holds no policy yet. Requests get the engine's built-in one, which only monitors.",
       "searchHint": "Policy ID, name, exclusion or limit",
       "anyKind": "Base and add-on",
-      "followsBase": "the base's"
+      "followsBase": "the base's",
+      "shared": "Shared"
     },
     "bindings": {
       "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
@@ -1040,7 +1043,8 @@
         "mode": "Mode",
         "change": "Own policy",
         "base": "Base policy",
-        "addons": "Add-on policies"
+        "addons": "Add-on policies",
+        "project": "Project"
       },
       "inherit": "No own policy",
       "missing": "{{id}} does not exist; the default applies",
@@ -1245,7 +1249,9 @@
       "kindHint": "A base policy decides how a route is inspected. An add-on brings exclusions, rules, rate limits and access lists to any number of routes.",
       "kindFixed": "A policy keeps its kind; make a new one for the other kind.",
       "addonHint": "An add-on has no mode: it follows the base policy of each route it is added to.",
-      "addonWafHint": "An add-on adds to the base policy's inspection. Mode, rule set, paranoia, thresholds and limits stay the base policy's."
+      "addonWafHint": "An add-on adds to the base policy's inspection. Mode, rule set, paranoia, thresholds and limits stay the base policy's.",
+      "project": "Project",
+      "projectHint": "Groups the policy with its project's routes. Leave empty for a policy every project shares."
     },
     "kind": {
       "base": "Base",
@@ -1271,7 +1277,23 @@
   },
   "search": {
     "label": "Search",
-    "noMatch": "Nothing matches the search.",
+    "noMatch": "Nothing matches the search or the project.",
     "byName": "Search by name"
+  },
+  "projects": {
+    "singular": "Project",
+    "none": "Unassigned",
+    "all": "All projects",
+    "picker": "Project",
+    "pickerHint": "Every page shows only this project's objects.",
+    "lede": "Routes, services, upstreams and policies grouped by project, so one team's APIs are easy to find among everyone's.",
+    "how": "A project is the APISIX label project=<name>. Add it under Labels when you create or edit a route, a service or an upstream (for example project: selfcare), and set Project on a policy. Pick a project at the top of the page and every list shows only its objects; policies without a project are shared by all.",
+    "searchHint": "Project name",
+    "routes": "Routes",
+    "blocking": "Blocking",
+    "services": "Services",
+    "policies": "Policies",
+    "show": "Show only this project",
+    "shown": "Shown"
   }
 }

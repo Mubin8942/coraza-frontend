@@ -24,6 +24,7 @@ import { fwApi,FwRequestError } from '@/config/firewall';
 import { queryClient } from '@/config/global';
 import type { Resources } from '@/config/i18n';
 import { authAtom } from '@/stores/global';
+import { projectsOf } from '@/stores/project';
 
 const KEY = 'firewall';
 export const refreshFirewall = () => queryClient.invalidateQueries({ queryKey: [KEY] });
@@ -47,6 +48,17 @@ export const useFwEvents = (search: string) =>
 
 export const useFwEventsHealth = (enabled: boolean) =>
   useQuery({ queryKey: [KEY, 'events-health'], queryFn: fwApi.eventsHealth, enabled, retry: false, staleTime: 15_000 });
+
+/** Every project a route, a service or a policy is labelled with. */
+export const useProjects = () => {
+  const enabled = useHasFirewall();
+  const { data: bindings } = useQuery({ queryKey: [KEY, 'bindings'], queryFn: fwApi.bindings, enabled, retry: false });
+  return projectsOf([
+    ...(bindings?.routes ?? []).map((r) => r.project),
+    ...(bindings?.services ?? []).map((x) => x.project),
+    ...(bindings?.policies ?? []).map((x) => x.project),
+  ]);
+};
 
 type ErrorKey = keyof Resources['en']['common']['firewall']['errors'];
 const KNOWN: ErrorKey[] = [

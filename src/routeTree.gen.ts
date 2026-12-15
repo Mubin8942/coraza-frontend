@@ -29,6 +29,7 @@ import { Route as Global_rulesAddRouteImport } from './routes/global_rules/add'
 import { Route as Plugin_configsIndexRouteImport } from './routes/plugin_configs/index'
 import { Route as Plugin_configsAddRouteImport } from './routes/plugin_configs/add'
 import { Route as Plugin_metadataIndexRouteImport } from './routes/plugin_metadata/index'
+import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProtosIndexRouteImport } from './routes/protos/index'
 import { Route as ProtosAddRouteImport } from './routes/protos/add'
 import { Route as RoutesIndexRouteImport } from './routes/routes/index'
@@ -172,6 +173,11 @@ const Plugin_configsAddRoute = Plugin_configsAddRouteImport.update({
 const Plugin_metadataIndexRoute = Plugin_metadataIndexRouteImport.update({
   id: '/plugin_metadata/',
   path: '/plugin_metadata/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtosIndexRoute = ProtosIndexRouteImport.update({
@@ -434,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/global_rules/': typeof Global_rulesIndexRoute
   '/plugin_configs/': typeof Plugin_configsIndexRoute
   '/plugin_metadata/': typeof Plugin_metadataIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/protos/': typeof ProtosIndexRoute
   '/routes/': typeof RoutesIndexRoute
   '/secrets/': typeof SecretsIndexRoute
@@ -500,6 +507,7 @@ export interface FileRoutesByTo {
   '/global_rules': typeof Global_rulesIndexRoute
   '/plugin_configs': typeof Plugin_configsIndexRoute
   '/plugin_metadata': typeof Plugin_metadataIndexRoute
+  '/projects': typeof ProjectsIndexRoute
   '/protos': typeof ProtosIndexRoute
   '/routes': typeof RoutesIndexRoute
   '/secrets': typeof SecretsIndexRoute
@@ -565,6 +573,7 @@ export interface FileRoutesById {
   '/global_rules/': typeof Global_rulesIndexRoute
   '/plugin_configs/': typeof Plugin_configsIndexRoute
   '/plugin_metadata/': typeof Plugin_metadataIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/protos/': typeof ProtosIndexRoute
   '/routes/': typeof RoutesIndexRoute
   '/secrets/': typeof SecretsIndexRoute
@@ -633,6 +642,7 @@ export interface FileRouteTypes {
     | '/global_rules/'
     | '/plugin_configs/'
     | '/plugin_metadata/'
+    | '/projects/'
     | '/protos/'
     | '/routes/'
     | '/secrets/'
@@ -699,6 +709,7 @@ export interface FileRouteTypes {
     | '/global_rules'
     | '/plugin_configs'
     | '/plugin_metadata'
+    | '/projects'
     | '/protos'
     | '/routes'
     | '/secrets'
@@ -763,6 +774,7 @@ export interface FileRouteTypes {
     | '/global_rules/'
     | '/plugin_configs/'
     | '/plugin_metadata/'
+    | '/projects/'
     | '/protos/'
     | '/routes/'
     | '/secrets/'
@@ -830,6 +842,7 @@ export interface RootRouteChildren {
   Global_rulesIndexRoute: typeof Global_rulesIndexRoute
   Plugin_configsIndexRoute: typeof Plugin_configsIndexRoute
   Plugin_metadataIndexRoute: typeof Plugin_metadataIndexRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
   ProtosIndexRoute: typeof ProtosIndexRoute
   RoutesIndexRoute: typeof RoutesIndexRoute
   SecretsIndexRoute: typeof SecretsIndexRoute
@@ -998,6 +1011,13 @@ declare module '@tanstack/react-router' {
       path: '/plugin_metadata'
       fullPath: '/plugin_metadata/'
       preLoaderRoute: typeof Plugin_metadataIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/protos/': {
@@ -1388,6 +1408,7 @@ const rootRouteChildren: RootRouteChildren = {
   Global_rulesIndexRoute: Global_rulesIndexRoute,
   Plugin_configsIndexRoute: Plugin_configsIndexRoute,
   Plugin_metadataIndexRoute: Plugin_metadataIndexRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
   ProtosIndexRoute: ProtosIndexRoute,
   RoutesIndexRoute: RoutesIndexRoute,
   SecretsIndexRoute: SecretsIndexRoute,

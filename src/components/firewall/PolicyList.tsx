@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { Select, TextInput } from '@mantine/core';
+import { useAtomValue } from 'jotai';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +24,7 @@ import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { isAddon } from '@/config/firewall';
+import { inProject, projectAtom } from '@/stores/project';
 import { timeAgo } from '@/utils/relativeTime';
 import { matchesSearch } from '@/utils/search';
 
@@ -30,15 +32,18 @@ import classes from './Firewall.module.css';
 import { FwErrorBox, ModeBadge } from './parts';
 import { useFwPolicies } from './useFirewall';
 
-const COLUMNS = ['policy', 'kind', 'mode', 'crs', 'paranoia', 'limits', 'exclusions', 'usedBy', 'updated', 'actions'] as const;
+const COLUMNS = ['policy', 'kind', 'project', 'mode', 'crs', 'paranoia', 'limits', 'exclusions', 'usedBy', 'updated', 'actions'] as const;
 
 export const PolicyList = () => {
   const { t } = useTranslation();
   const { data, error, isLoading } = useFwPolicies();
+  const project = useAtomValue(projectAtom);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<string | null>(null);
+  // a policy without a project is shared, and shown in every project
   const shown = (data?.policies ?? []).filter(
-    ({ id, policy: p }) =>
+    ({ id, policy: p, project: pr }) =>
+      (inProject(project, pr) || !pr) &&
       (!kind || (kind === 'addon') === isAddon(p)) &&
       matchesSearch(q, id, p.name, p.description, ...(p.waf.exclusions ?? []).map((x) => x.id), ...(p.rate_limits ?? []).map((x) => x.id))
   );
@@ -70,7 +75,7 @@ export const PolicyList = () => {
             </tr>
           </thead>
           <tbody>
-            {shown.map(({ id, policy: p, usedBy, updated }) => (
+            {shown.map(({ id, policy: p, usedBy, updated, project: pr }) => (
               <tr key={id}>
                 <td>
                   <div className={table.name}>
@@ -81,6 +86,7 @@ export const PolicyList = () => {
                 <td>
                   <span className={classes.tag}>{t(`firewall.kind.${isAddon(p) ? 'addon' : 'base'}`)}</span>
                 </td>
+                <td>{pr ? <span className={classes.tag}>{pr}</span> : <span className={table.desc}>{t('firewall.policies.shared')}</span>}</td>
                 <td>{isAddon(p) ? <span className={table.desc}>{t('firewall.policies.followsBase')}</span> : <ModeBadge mode={p.waf.disabled ? 'off' : (p.waf.mode ?? p.mode ?? 'monitor')} />}</td>
                 <td className={table.mono}>{p.waf.crs_version ?? ''}</td>
                 <td>{p.waf.blocking_paranoia ?? ''}</td>

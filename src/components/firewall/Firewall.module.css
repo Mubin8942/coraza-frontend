@@ -258,3 +258,34 @@
   text-transform: uppercase;
   color: var(--c-ink-2);
 }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.cards > [data-active] {
+  border-color: var(--c-crimson);
+}
+.stats {
+  display: flex;
+  gap: 18px;
+  margin: 6px 0 0;
+}
+.stats dt {
+  font-size: 12px;
+  color: var(--c-ink-2);
+}
+.stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.okNote {
+  padding: 10px 12px;
+  border-left: 3px solid var(--c-crimson);
+  border-radius: 6px;
+  background: rgb(195 13 66 / 5%);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--c-ink-2);
+}

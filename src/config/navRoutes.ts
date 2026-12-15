@@ -21,6 +21,7 @@ import type { FileRouteTypes } from '@/routeTree.gen';
 import IconStreamRoutes from '~icons/tabler/arrows-right-left';
 import IconSSLs from '~icons/tabler/certificate';
 import IconProtos from '~icons/tabler/file-code';
+import IconProjects from '~icons/tabler/folders';
 import IconSecrets from '~icons/tabler/key';
 import IconDashboard from '~icons/tabler/layout-dashboard';
 import IconPluginConfigs from '~icons/tabler/puzzle';
@@ -42,6 +43,8 @@ export type NavRoute = {
   icon: NavIcon;
   /** extra path prefixes that also highlight this entry */
   activePaths?: string[];
+  /** shown only when signed in to the console server, not with an admin key alone */
+  needsConsole?: boolean;
 };
 export const navRoutes: NavRoute[] = [
   // first entry: the landing page after sign-in (see routes/index.tsx)
@@ -49,6 +52,12 @@ export const navRoutes: NavRoute[] = [
     to: '/dashboard',
     label: 'dashboard',
     icon: IconDashboard,
+  },
+  {
+    to: '/projects',
+    label: 'projects',
+    icon: IconProjects,
+    needsConsole: true,
   },
   {
     to: '/services',

@@ -32,7 +32,7 @@ import { API_UPSTREAMS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
-import { adminListParams } from '@/utils/search';
+import { loaderListParams } from '@/utils/search';
 
 function RouteComponent() {
   const { t } = useTranslation();
@@ -53,6 +53,12 @@ function RouteComponent() {
         dataIndex: ['value', 'name'],
         title: t('form.basic.name'),
         key: 'name',
+        valueType: 'text',
+      },
+      {
+        dataIndex: ['value', 'labels', 'project'],
+        title: t('projects.picker'),
+        key: 'project',
         valueType: 'text',
       },
       {
@@ -141,5 +147,5 @@ export const Route = createFileRoute('/upstreams/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getUpstreamListQueryOptions(adminListParams(deps))),
+    queryClient.ensureQueryData(getUpstreamListQueryOptions(loaderListParams(deps, '/upstreams/'))),
 });

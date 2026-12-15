@@ -16,7 +16,9 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { adminListParams, matchesSearch, nameFilter } from './search';
+import { ALL_PROJECTS, NO_PROJECT } from '@/stores/project';
+
+import { adminListParams, hasProjects, matchesSearch, nameFilter } from './search';
 
 describe('search', () => {
   it('searches any of the values, ignoring case and surrounding spaces', () => {
@@ -32,5 +34,15 @@ describe('search', () => {
     expect(adminListParams({ page: 2, name: 'x' })).toEqual({ page: 2, name: '(?i)x' });
     expect('name' in adminListParams({ page: 2, name: '' })).toBe(false);
     expect(adminListParams<{ page: number; name?: string }>({ page: 1 })).toEqual({ page: 1 });
+  });
+
+  it('asks for the picked project by its label value, where objects carry labels', () => {
+    expect(adminListParams<{ page: number; label?: string }>({ page: 1 }, 'demo', true)).toEqual({ page: 1, label: 'project:demo' });
+    expect(adminListParams<{ page: number; label?: string }>({ page: 1 }, 'demo', false)).toEqual({ page: 1 });
+    expect(adminListParams<{ page: number; label?: string }>({ page: 1 }, ALL_PROJECTS, true)).toEqual({ page: 1 });
+    expect(adminListParams<{ page: number; label?: string }>({ page: 1 }, NO_PROJECT, true)).toEqual({ page: 1 });
+    expect(adminListParams<{ page: number; label?: string }>({ page: 1, label: 'team' }, 'demo', true).label).toBe('team');
+    expect([hasProjects('/routes/'), hasProjects('/services/'), hasProjects('/upstreams/')]).toEqual([true, true, true]);
+    expect([hasProjects('/global_rules/'), hasProjects('/protos/'), hasProjects('/secrets/'), hasProjects('/services/detail/$id/routes/')]).toEqual([false, false, false, false]);
   });
 });

@@ -133,12 +133,14 @@ export const Navbar = () => {
   const hasFirewall = useHasFirewall();
   return (
     <AppShellNavbar style={{ overflowY: 'auto' }}>
-      {navRoutes.map(({ icon: Icon, activePaths, ...route }) => (
+      {navRoutes
+        .filter((r) => !r.needsConsole || hasFirewall)
+        .map(({ icon: Icon, activePaths, to, label }) => (
         <NavbarLink
-          {...route}
-          key={route.to}
-          active={(activePaths ?? [route.to]).some(isUnder)}
-          label={t(`sources.${route.label}`)}
+          to={to}
+          key={to}
+          active={(activePaths ?? [to]).some(isUnder)}
+          label={t(`sources.${label}`)}
           classNames={linkClasses}
           // decorative: the link's accessible name must stay the label alone
           leftSection={<Icon aria-hidden focusable="false" />}

@@ -24,6 +24,7 @@ import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_route
 import { queryClient } from '@/config/global';
 import { StreamRouteList } from '@/routes/stream_routes';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 
 function StreamRouteComponent() {
   const { t } = useTranslation();
@@ -56,5 +57,5 @@ export const Route = createFileRoute('/services/detail/$id/stream_routes/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getStreamRouteListQueryOptions(deps)),
+    queryClient.ensureQueryData(getStreamRouteListQueryOptions(loaderListParams(deps, '/services/detail/$id/stream_routes/'))),
 });

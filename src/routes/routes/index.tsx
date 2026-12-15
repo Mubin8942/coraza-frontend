@@ -33,7 +33,7 @@ import { API_ROUTES } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
-import { adminListParams } from '@/utils/search';
+import { loaderListParams } from '@/utils/search';
 import type { ListPageKeys } from '@/utils/useTablePagination';
 
 export type RouteListProps = {
@@ -65,6 +65,12 @@ export const RouteList = (props: RouteListProps) => {
         dataIndex: ['value', 'name'],
         title: t('form.basic.name'),
         key: 'name',
+        valueType: 'text',
+      },
+      {
+        dataIndex: ['value', 'labels', 'project'],
+        title: t('projects.picker'),
+        key: 'project',
         valueType: 'text',
       },
       {
@@ -161,5 +167,5 @@ export const Route = createFileRoute('/routes/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getRouteListQueryOptions(adminListParams(deps))),
+    queryClient.ensureQueryData(getRouteListQueryOptions(loaderListParams(deps, '/routes/'))),
 });

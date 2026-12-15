@@ -284,6 +284,14 @@ export const apifwctlChecker = ({ path, crsDir }) => {
   return check;
 };
 
+// A project is an APISIX label value: what the gateway accepts as one.
+export const PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+const readProject = (v) => {
+  if (v === null || v === '') return null;
+  if (typeof v !== 'string' || !PROJECT_RE.test(v)) throw new FwError(400, 'invalid_request', 'project');
+  return v;
+};
+
 /** Reads { policy, add } from a request: a base policy (or null) and its add-ons, in order. */
 const readCombination = (b) => {
   if (b?.policy !== null && (typeof b?.policy !== 'string' || !ID_RE.test(b.policy))) throw new FwError(400, 'invalid_request', 'policy');
@@ -347,7 +355,7 @@ export const createFirewall = (cfg, deps = {}) => {
   const getPolicy = async (id) => {
     const item = await admin('GET', `/plugin_configs/${id}`);
     const policy = policyOf(item);
-    return { exists: !!item?.value, policy, rev: policy ? String(item.modifiedIndex ?? '') : null };
+    return { exists: !!item?.value, policy, rev: policy ? String(item.modifiedIndex ?? '') : null, project: item?.value?.labels?.project || null };
   };
 
   const snapshot = async () => {
@@ -364,6 +372,7 @@ export const createFirewall = (cfg, deps = {}) => {
         id: String(i.value?.id),
         rev: String(i.modifiedIndex ?? ''),
         updated: i.value?.update_time,
+        project: i.value?.labels?.project || null,
         policy: policyOf(i),
       }))
       .filter((p) => p.policy);
@@ -394,6 +403,7 @@ export const createFirewall = (cfg, deps = {}) => {
         name: v.name || '',
         uris: v.uris || (v.uri ? [v.uri] : []),
         disabled: v.status === 0,
+        project: v.labels?.project || null,
         policy,
         addons: from ? addonsOf(from) : [],
         via,
@@ -405,6 +415,7 @@ export const createFirewall = (cfg, deps = {}) => {
     const serviceRows = services.map((x) => ({
       id: String(x.value?.id),
       name: x.value?.name || '',
+      project: x.value?.labels?.project || null,
       policy: bound(x),
       addons: addonsOf(x),
     }));
@@ -580,7 +591,7 @@ export const createFirewall = (cfg, deps = {}) => {
     'GET policies/:id': async ({ id }) => {
       const p = await getPolicy(id);
       if (!p.policy) throw new FwError(404, 'not_found');
-      return { id, rev: p.rev, policy: p.policy };
+      return { id, rev: p.rev, project: p.project, policy: p.policy };
     },
     'PUT policies/:id': async ({ id, s, readJson, audit }) => {
       need(s, 'admin', 'editor');
@@ -602,9 +613,11 @@ export const createFirewall = (cfg, deps = {}) => {
         const r = await checkCombination(c.policy, c.add, { [id]: doc });
         if (!r.ok) throw new FwError(422, 'policy_refused', `${[c.policy, ...c.add].join(' + ')}: ${r.message}`);
       }
+      // the project the policy belongs to: kept unless the page names another, or none (null)
+      const project = body.project === undefined ? before.project : readProject(body.project);
       await admin('PUT', `/plugin_configs/${id}`, {
         desc: doc.name || `API Firewall policy ${id}`,
-        labels: { 'apifw-kind': 'policy' },
+        labels: { 'apifw-kind': 'policy', ...(project ? { project } : {}) },
         plugins: { [POLICY]: doc },
       });
       audit({ event: 'fw_policy_saved', policy: id, mode: doc.mode, kind: isAddon(doc) ? 'addon' : 'base', created: !before.policy });
@@ -628,7 +641,7 @@ export const createFirewall = (cfg, deps = {}) => {
         defaultPolicy: snap.defaultPolicy,
         routes: snap.routes,
         services: snap.services,
-        policies: snap.policies.map((p) => ({ id: p.id, mode: p.policy.mode, kind: p.policy.kind === 'addon' ? 'addon' : 'base' })),
+        policies: snap.policies.map((p) => ({ id: p.id, mode: p.policy.mode, kind: p.policy.kind === 'addon' ? 'addon' : 'base', project: p.project })),
       };
     },
     // What a route would get with these add-ons, before anything is written.

@@ -346,19 +346,19 @@ describe('/ui/fw', () => {
   describe('add-on policies', () => {
     const addon = (id, over = {}) => ({ format: 1, id, kind: 'addon', ...over });
     beforeEach(() => {
-      gw.put('/plugin_configs/geo', { plugins: { 'apifw-policy': addon('geo', { access: { geo: { deny: ['KP'] } } }) } });
+      gw.put('/plugin_configs/geo', { labels: { project: 'shared' }, plugins: { 'apifw-policy': addon('geo', { access: { geo: { deny: ['KP'] } } }) } });
       gw.put('/plugin_configs/limits', { plugins: { 'apifw-policy': addon('limits') } });
     });
     const bind = (body, role = 'admin') => call('/ui/fw/bindings', { role, method: 'PUT', body });
 
     it('lists each route\'s add-ons, and which policies are add-ons', async () => {
-      gw.put('/routes/own', { uri: '/own', plugins: { 'apifw-bind': { policy: 'strict', add: ['geo', 'limits'] } } });
+      gw.put('/routes/own', { uri: '/own', labels: { project: 'demo' }, plugins: { 'apifw-bind': { policy: 'strict', add: ['geo', 'limits'] } } });
       const d = await (await call('/ui/fw/bindings')).json();
       const own = d.routes.find((r) => r.id === 'own');
-      assert.deepEqual([own.policy, own.addons, own.mode], ['strict', ['geo', 'limits'], 'blocking']);
+      assert.deepEqual([own.policy, own.addons, own.project, own.mode], ['strict', ['geo', 'limits'], 'demo', 'blocking']);
       assert.deepEqual(d.routes.find((r) => r.id === 'plain').addons, []);
-      const kinds = Object.fromEntries(d.policies.map((p) => [p.id, p.kind]));
-      assert.deepEqual([kinds.geo, kinds.strict], ['addon', 'base']);
+      const kinds = Object.fromEntries(d.policies.map((p) => [p.id, [p.kind, p.project]]));
+      assert.deepEqual([kinds.geo, kinds.strict], [['addon', 'shared'], ['base', null]]);
     });
 
     it('checks a combination before anything is written', async () => {
@@ -407,7 +407,7 @@ describe('/ui/fw', () => {
     });
 
     it('saves add-ons: an editor only one that enforces nothing', async () => {
-      const save = (doc, role = 'admin') => call(`/ui/fw/policies/${doc.id}`, { role, method: 'PUT', body: { rev: null, policy: doc } });
+      const save = (doc, role = 'admin', extra = {}) => call(`/ui/fw/policies/${doc.id}`, { role, method: 'PUT', body: { rev: null, policy: doc, ...extra } });
       assert.equal((await save(addon('ex', { waf: { staged_rules: [942100] } }), 'editor')).status, 200);
       assert.equal((await save(addon('deny', { access: { geo: { deny: ['KP'] } } }), 'editor')).status, 403);
       assert.equal((await save(addon('mon', { access: { mode: 'monitor', geo: { deny: ['KP'] } } }), 'editor')).status, 200);
@@ -417,6 +417,17 @@ describe('/ui/fw', () => {
       const geo = await (await call('/ui/fw/policies/geo')).json();
       const turned = await call('/ui/fw/policies/geo', { method: 'PUT', body: { rev: geo.rev, policy: { ...policy('geo') } } });
       assert.deepEqual([turned.status, (await turned.json()).error], [409, 'kind_changed']);
+      // the project label is kept, replaced or taken off
+      assert.equal(geo.project, 'shared');
+      assert.equal((await save(addon('p1'), 'admin', { project: 'demo' })).status, 200);
+      assert.deepEqual(gw.db.get('/plugin_configs/p1').value.labels, { 'apifw-kind': 'policy', project: 'demo' });
+      const p1 = await (await call('/ui/fw/policies/p1')).json();
+      await call('/ui/fw/policies/p1', { method: 'PUT', body: { rev: p1.rev, policy: addon('p1', { description: 'x' }) } });
+      assert.equal(gw.db.get('/plugin_configs/p1').value.labels.project, 'demo', 'kept when not named');
+      const again = await (await call('/ui/fw/policies/p1')).json();
+      await call('/ui/fw/policies/p1', { method: 'PUT', body: { rev: again.rev, policy: addon('p1'), project: null } });
+      assert.deepEqual(gw.db.get('/plugin_configs/p1').value.labels, { 'apifw-kind': 'policy' });
+      assert.equal((await save(addon('p2'), 'admin', { project: 'not ok!' })).status, 400);
     });
 
     it('does not save a change that breaks a combination a route names', async () => {

@@ -31,6 +31,7 @@ import { API_CONSUMER_GROUPS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
+import { loaderListParams } from '@/utils/search';
 
 function ConsumerGroupsList() {
   const { t } = useTranslation();
@@ -146,5 +147,5 @@ export const Route = createFileRoute('/consumer_groups/')({
   validateSearch: pageSearchSchema,
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
-    queryClient.ensureQueryData(getConsumerGroupListQueryOptions(deps)),
+    queryClient.ensureQueryData(getConsumerGroupListQueryOptions(loaderListParams(deps, '/consumer_groups/'))),
 });
