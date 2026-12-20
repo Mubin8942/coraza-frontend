@@ -29,6 +29,7 @@ import { RouteLinkBtn } from '@/components/Btn';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import {
+  crsChoices,
   type Exclusion,
   fwApi,
   isAddon,
@@ -46,7 +47,7 @@ import { setupMonacoEditor } from '@/utils/monaco';
 import { AccessFields } from './AccessFields';
 import classes from './Firewall.module.css';
 import { FwErrorBox } from './parts';
-import { refreshFirewall } from './useFirewall';
+import { refreshFirewall, useFwStatus } from './useFirewall';
 
 setupMonacoEditor();
 
@@ -64,6 +65,7 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
   const { t } = useTranslation();
   const access = useAccess();
   const navigate = useNavigate();
+  const { data: status } = useFwStatus();
   const [doc, setDoc] = useState<Policy>(initial);
   const [tab, setTab] = useState<PolicyTab>(startTab);
   const [yaml, setYaml] = useState('');
@@ -248,7 +250,7 @@ export const PolicyForm = ({ initial, rev, usedBy, startTab = 'general', dirty =
             <>
               <Switch label={t('firewall.form.wafOff')} description={t('firewall.form.wafOffHint')} color="crimson" checked={!waf.disabled} disabled={lockModes} onChange={(e) => setWaf({ disabled: e.currentTarget.checked ? undefined : true })} />
               <div className={classes.two}>
-                <Select label={t('firewall.form.crs')} description={t('firewall.form.crsHint')} data={[...new Set(['4.31.0', '4.25.2', ...(waf.crs_version ? [waf.crs_version] : [])])]} value={waf.crs_version ?? null} allowDeselect={false} onChange={(v) => v && setWaf({ crs_version: v })} />
+                <Select label={t('firewall.form.crs')} description={t('firewall.form.crsHint')} data={crsChoices(status?.engines.list, waf.crs_version)} value={waf.crs_version ?? null} allowDeselect={false} onChange={(v) => v && setWaf({ crs_version: v })} />
                 <NumberInput label={t('firewall.form.paranoia')} description={t('firewall.form.paranoiaHint')} min={1} max={4} value={waf.blocking_paranoia ?? ''} onChange={(v) => setWaf({ blocking_paranoia: num(v) })} />
                 <NumberInput label={t('firewall.form.detection')} description={t('firewall.form.detectionHint')} min={1} max={4} value={waf.detection_paranoia ?? ''} onChange={(v) => setWaf({ detection_paranoia: num(v) })} />
                 <NumberInput label={t('firewall.form.inbound')} description={t('firewall.form.inboundHint')} min={1} value={waf.inbound_threshold ?? ''} onChange={(v) => setWaf({ inbound_threshold: num(v) })} />

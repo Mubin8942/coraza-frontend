@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { DISPOSITIONS, type Engine } from '@/config/firewall';
+import { type CrsSync, DISPOSITIONS, type Engine, type FwStatus } from '@/config/firewall';
 
 import classes from './Firewall.module.css';
 import { DispositionBadge, Fact, FwErrorBox, ModeBadge } from './parts';
@@ -48,6 +48,82 @@ const EngineRow = ({ e }: { e: Engine }) => {
         </tr>
       ))}
     </>
+  );
+};
+
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString() : '');
+
+const SyncRow = ({ name, s }: { name: string; s?: CrsSync }) => {
+  const { t } = useTranslation();
+  if (!s?.enabled) {
+    return (
+      <tr>
+        <td className={table.mono}>{name}</td>
+        <td colSpan={4}>{t('firewall.overview.sync.off')}</td>
+      </tr>
+    );
+  }
+  const errors = [...(s.error ? [s.error] : []), ...(s.last?.errors ?? [])];
+  const added = s.last?.added ?? [];
+  const result = s.running
+    ? t('firewall.overview.sync.running')
+    : errors.length
+      ? t('firewall.overview.sync.failed')
+      : !s.last
+        ? t('firewall.overview.sync.notYet')
+        : added.length
+          ? t('firewall.overview.sync.added', { list: added.join(', ') })
+          : t('firewall.overview.sync.nothing', { latest: s.last.latest || '' });
+  return (
+    <>
+      <tr>
+        <td className={table.mono}>{name}</td>
+        <td>{t('firewall.overview.sync.daily', { at: s.at })}</td>
+        <td>{when(s.last?.finished)}</td>
+        <td>
+          <span className={classes.badge} data-tone={errors.length ? 'bad' : 'ok'}>
+            {result}
+          </span>
+        </td>
+        <td>{when(s.next)}</td>
+      </tr>
+      {errors.map((e, i) => (
+        <tr key={i}>
+          <td colSpan={5}>
+            <div className={table.error}>{e}</div>
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+};
+
+const CrsUpdates = ({ data }: { data: FwStatus }) => {
+  const { t } = useTranslation();
+  const engines = data.engines.list.filter((e) => e.reachable);
+  const anyOn = !!data.checkerSync?.enabled || engines.some((e) => e.crsSync?.enabled);
+  return (
+    <section className={table.card}>
+      <h2 className={table.cardHead}>{t('firewall.overview.sync.title')}</h2>
+      <p className={classes.text}>{t(anyOn ? 'firewall.overview.sync.hint' : 'firewall.overview.sync.offHint')}</p>
+      <div className={table.scroll} style={{ marginTop: 12 }}>
+        <table className={table.table}>
+          <thead>
+            <tr>
+              {(['source', 'schedule', 'last', 'result', 'next'] as const).map((k) => (
+                <th key={k}>{t(`firewall.overview.sync.${k}`)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <SyncRow name={t('firewall.overview.sync.checker')} s={data.checkerSync} />
+            {engines.map((e) => (
+              <SyncRow key={e.address} name={e.address} s={e.crsSync} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 };
 
@@ -131,6 +207,8 @@ export const FirewallOverview = () => {
               </div>
             )}
           </section>
+
+          <CrsUpdates data={data} />
 
           {s && (
             <section className={table.card}>

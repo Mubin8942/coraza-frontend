@@ -14,26 +14,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Anchor, type AnchorProps, Tooltip } from '@mantine/core';
+import { Anchor, type AnchorProps, Select, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { createLink } from '@tanstack/react-router';
 import { HttpStatusCode, isAxiosError } from 'axios';
 import { forwardRef } from 'react';
-import { type FieldValues, useWatch } from 'react-hook-form';
+import { type FieldValues, useController, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import {
+  getConsumerGroupListQueryOptions,
   getConsumerGroupQueryOptions,
+  getPluginConfigListQueryOptions,
   getPluginConfigQueryOptions,
+  getServiceListQueryOptions,
   getServiceQueryOptions,
+  getUpstreamListQueryOptions,
   getUpstreamQueryOptions,
 } from '@/apis/hooks';
 import { toRefId } from '@/components/form/ref-id';
+import { refOptions, type RefRow } from '@/components/form/ref-options';
 import {
   FormItemTextInput,
   type FormItemTextInputProps,
 } from '@/components/form/TextInput';
+import { PAGE_SIZE_MAX } from '@/config/constant';
 import type { FileRoutesByTo } from '@/routeTree.gen';
 import IconWarning from '~icons/tabler/alert-triangle';
 // An in-app router navigation, not a new window: `external-link` would say
@@ -65,6 +71,7 @@ const ResourceRefLink = createLink(MantineAnchorLink);
 
 /** The four referenced resources all carry an optional `name`. */
 type RefDetail = { value?: { name?: string } };
+type RefList = { total: number; list: RefRow[] };
 
 /**
  * The referenceable resources. The `satisfies` checks the route strings
@@ -80,22 +87,30 @@ export const REFS = {
   upstreams: {
     to: '/upstreams/detail/$id',
     getQueryOptions: getUpstreamQueryOptions,
+    getListQueryOptions: getUpstreamListQueryOptions,
   },
   services: {
     to: '/services/detail/$id',
     getQueryOptions: getServiceQueryOptions,
+    getListQueryOptions: getServiceListQueryOptions,
   },
   pluginConfigs: {
     to: '/plugin_configs/detail/$id',
     getQueryOptions: getPluginConfigQueryOptions,
+    getListQueryOptions: getPluginConfigListQueryOptions,
   },
   consumerGroups: {
     to: '/consumer_groups/detail/$id',
     getQueryOptions: getConsumerGroupQueryOptions,
+    getListQueryOptions: getConsumerGroupListQueryOptions,
   },
 } satisfies Record<
   string,
-  { to: keyof FileRoutesByTo; getQueryOptions: (id: string) => unknown }
+  {
+    to: keyof FileRoutesByTo;
+    getQueryOptions: (id: string) => unknown;
+    getListQueryOptions: (p: { page: number; page_size: number }) => unknown;
+  }
 > as unknown as Record<
   'upstreams' | 'services' | 'pluginConfigs' | 'consumerGroups',
   {
@@ -103,6 +118,10 @@ export const REFS = {
     getQueryOptions: (id: string) => {
       queryKey: readonly unknown[];
       queryFn: () => Promise<RefDetail>;
+    };
+    getListQueryOptions: (p: { page: number; page_size: number }) => {
+      queryKey: readonly unknown[];
+      queryFn: () => Promise<RefList>;
     };
   }
 >;
@@ -186,13 +205,62 @@ export const FormItemResourceRef = <T extends FieldValues>(
     );
   })();
 
+  // A searchable list of the resources that exist, when they fit in one page;
+  // past that, the free-text input, so a reference can always be typed.
+  const listOptions = REFS[resource].getListQueryOptions({ page: 1, page_size: PAGE_SIZE_MAX });
+  const { data: list } = useQuery({ queryKey: listOptions.queryKey, queryFn: listOptions.queryFn, staleTime: 30_000 });
+  const picker = !!list && list.total <= PAGE_SIZE_MAX;
+
+  if (!picker) {
+    return (
+      <FormItemTextInput
+        {...inputProps}
+        rightSection={rightSection}
+        // Mantine sets `pointer-events: none` on input sections by default,
+        // which would render the link and then swallow every click on it.
+        rightSectionPointerEvents="all"
+      />
+    );
+  }
+  return <RefPicker {...inputProps} resource={resource} rows={list.list} rightSection={rightSection} />;
+};
+
+type RefPickerProps<T extends FieldValues> = FormItemTextInputProps<T> & {
+  resource: ResourceRefTarget;
+  rows: RefRow[];
+};
+
+const RefPicker = <T extends FieldValues>(props: RefPickerProps<T>) => {
+  const { t } = useTranslation();
+  const { resource, rows, rightSection, control, name, defaultValue, rules, shouldUnregister, label, description, disabled, placeholder, required } = props;
+  const {
+    field: { value, onChange, onBlur, ref },
+    fieldState,
+  } = useController<T>({ control, name, defaultValue, rules, shouldUnregister, disabled });
+  const current = toRefId(value);
+  const data = refOptions(resource, rows, current);
   return (
-    <FormItemTextInput
-      {...inputProps}
-      rightSection={rightSection}
-      // Mantine sets `pointer-events: none` on input sections by default,
-      // which would render the link and then swallow every click on it.
-      rightSectionPointerEvents="all"
+    <Select
+      ref={ref}
+      label={label}
+      description={description}
+      required={required}
+      disabled={disabled}
+      placeholder={placeholder ?? t('form.ref.choose')}
+      data={data}
+      value={current || null}
+      searchable
+      clearable
+      nothingFoundMessage={t('form.ref.none')}
+      error={fieldState.error?.message}
+      // the form keeps an empty string for "none", as the text input did
+      onChange={(v) => onChange((v ?? '') as never)}
+      onBlur={onBlur}
+      // the link (or the missing warning) on the left: the right keeps
+      // Select's own clear button and chevron
+      leftSection={rightSection}
+      leftSectionPointerEvents="all"
+      comboboxProps={{ withinPortal: true }}
     />
   );
 };

@@ -322,8 +322,22 @@ export const apifwctlChecker = ({ path, crsDir }) => {
   return check;
 };
 
+// An engine's crs_sync, reduced to what the console shows: an engine is
+// trusted with its own status, but not with the size of what it sends.
+const crsSyncOf = (s) => {
+  if (!isObject(s)) return { enabled: false };
+  const str = (v, n = 200) => (typeof v === 'string' ? v.slice(0, n) : '');
+  const list = (v, n) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, n).map((x) => x.slice(0, 500)) : []);
+  const last = isObject(s.last)
+    ? { started: str(s.last.started, 40), finished: str(s.last.finished, 40), latest: str(s.last.latest, 20), added: list(s.last.added, 20), errors: list(s.last.errors, 10) }
+    : null;
+  return { enabled: !!s.enabled, at: str(s.at, 5), next: str(s.next, 40), running: !!s.running, last, error: str(s.error, 1000) };
+};
+
 // where the Projects page keeps project names and descriptions (store kind 'meta')
 const PROJECTS_KEY = 'projects';
+// every kind of gateway object that can carry the label project=<name>
+const PROJECT_KINDS = ['routes', 'services', 'upstreams', 'consumers', 'consumer_groups', 'plugin_configs', 'ssls', 'stream_routes', 'global_rules', 'protos'];
 
 // A project is an APISIX label value: what the gateway accepts as one.
 export const PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
@@ -347,7 +361,8 @@ const readCombination = (b) => {
 
 /**
  * cfg: { adminUrl, adminKey, firewall: { engineUrl, opensearch: { url, user, password, ca, insecure }, apifwctl, crsDir } }
- * deps: { store (the console's own: project names and descriptions), checkPolicy, checkCompose, resolveHosts, now }
+ * deps: { store (the console's own: project names and descriptions), checkPolicy, checkCompose, resolveHosts, now,
+ *         crsSync (the console's own rule-set sync, crssync.mjs) }
  */
 export const createFirewall = (cfg, deps = {}) => {
   const fw = cfg.firewall || {};
@@ -538,6 +553,7 @@ export const createFirewall = (cfg, deps = {}) => {
           firewallApplied: d.sync?.firewall_applied ?? null,
           syncError: d.sync?.last_error || '',
           geoip: !!d.geoip?.loaded,
+          crsSync: crsSyncOf(d.crs_sync),
         };
       } catch (e) {
         return { address, reachable: false, ready: false, error: e.code || e.message };
@@ -619,6 +635,7 @@ export const createFirewall = (cfg, deps = {}) => {
         access: access || null,
         engines: eng,
         checker: !!check,
+        checkerSync: deps.crsSync ? deps.crsSync.status() : { enabled: false },
         events: !!fw.opensearch?.url,
         policies: snap.policies.length,
       };
@@ -800,10 +817,10 @@ export const createFirewall = (cfg, deps = {}) => {
       const [snap, saved] = await Promise.all([snapshot(), savedProjects()]);
       const by = new Map();
       const get = (name) => {
-        if (!by.has(name)) by.set(name, { name, description: '', routes: 0, services: 0, policies: 0, routeIds: [] });
+        if (!by.has(name)) by.set(name, { name, description: '', saved: false, routes: 0, services: 0, policies: 0, routeIds: [] });
         return by.get(name);
       };
-      for (const p of saved) get(p.name).description = p.description || '';
+      for (const p of saved) Object.assign(get(p.name), { description: p.description || '', saved: true });
       for (const r of snap.routes) if (r.project) {
         const x = get(r.project);
         x.routes++;
@@ -866,6 +883,27 @@ export const createFirewall = (cfg, deps = {}) => {
       await deps.store.put('meta', { username: PROJECTS_KEY, list: next });
       audit({ event: 'project_created', project: name });
       return { name, description };
+    },
+    // A project made on the Projects page goes only when nothing carries its
+    // label: every kind of gateway object that can have labels is read (not
+    // filtered by the Admin API, which not every kind supports), so "empty"
+    // means empty. A project known only from labels has nothing to delete.
+    'DELETE projects/:name': async ({ name, s, audit }) => {
+      need(s, 'admin');
+      if (!deps.store) throw new FwError(503, 'store_unavailable');
+      const saved = await savedProjects();
+      if (!saved.some((p) => p.name === name)) throw new FwError(404, 'not_found');
+      const users = [];
+      for (const kind of PROJECT_KINDS) {
+        const n = (await list(kind)).filter((i) => i?.value?.labels?.project === name).length;
+        if (n) users.push(`${n} ${kind}`);
+      }
+      if (users.length) throw new FwError(409, 'project_in_use', users.join(', '));
+      // read again: another admin may have changed the list meanwhile
+      const latest = await savedProjects();
+      await deps.store.put('meta', { username: PROJECTS_KEY, list: latest.filter((p) => p.name !== name) });
+      audit({ event: 'project_deleted', project: name });
+      return {};
     },
     // counts only, no client addresses, so every role may see them
     'GET events/summary': async () => {
@@ -936,6 +974,11 @@ export const createFirewall = (cfg, deps = {}) => {
     if (m && routes[`${method} policies/:id`]) {
       if (!ID_RE.test(m[1])) throw new FwError(400, 'invalid_policy', 'id');
       return routes[`${method} policies/:id`]({ ...ctx, id: m[1] });
+    }
+    const pm = /^projects\/([^/]+)$/.exec(path);
+    if (pm && routes[`${method} projects/:name`]) {
+      if (!PROJECT_RE.test(pm[1])) throw new FwError(400, 'invalid_request', 'name');
+      return routes[`${method} projects/:name`]({ ...ctx, name: pm[1] });
     }
     throw new FwError(404, 'not_found');
   };

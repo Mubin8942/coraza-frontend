@@ -88,7 +88,9 @@
     "ref": {
       "view": "{{name}} görüntüle",
       "viewNamed": "{{resource}} görüntüle: {{name}}",
-      "missing": "Bu ID'ye sahip {{name}} yok"
+      "missing": "Bu ID'ye sahip {{name}} yok",
+      "choose": "Listeden seçin",
+      "none": "Eşleşen yok"
     },
     "routes": {
       "enableWebsocket": "WebSocket Aktif",
@@ -436,8 +438,8 @@
     "brandEyebrow": "Robi · API Güvenliği",
     "headline1": "Her istek,",
     "headline2": "denetlenir.",
-    "brandLede": "API ağ geçidinin rotalarını, upstream'lerini ve Coraza WAF politikalarını tek yerden yönetin.",
-    "console": "Coraza Gateway Console",
+    "brandLede": "API ağ geçidinin rotalarını, upstream'lerini ve WAF politikalarını tek yerden yönetin.",
+    "console": "API Gateway Console",
     "signIn": "Oturum aç",
     "lede": "Devam etmek için Robi Microsoft hesabınızı kullanın.",
     "ledeLocalOnly": "Devam etmek için hesabınızla oturum açın.",
@@ -1058,7 +1060,8 @@
       "events_unavailable": "The event store does not answer.",
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
-      "project_exists": "A project with this name exists already."
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "Projede hâlâ şunlar var:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1108,7 +1111,25 @@
         "sent": "Sent to the event store",
         "notSent": "Not sent"
       },
-      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console."
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "Kural seti güncellemeleri",
+        "hint": "Yeni Core Rule Set sürümleri bu zamanlamayla indirilir, CRS projesinin imzasıyla doğrulanır ve bir politika kullanmadan önce test edilir. Politikalar siz değiştirene kadar belirttikleri sürümü korur.",
+        "offHint": "Zamanlanmış eşitleme yok: imajdaki kural setleri kullanılır, yeni sürüm yeni imajla gelir. Motorlarda APIFW_CRS_SYNC_ENABLED, konsolda CRS_SYNC_ENABLED ile açın.",
+        "source": "Nerede",
+        "schedule": "Zamanlama",
+        "last": "Son çalışma",
+        "result": "Sonuç",
+        "next": "Sonraki çalışma",
+        "checker": "Konsol (politika denetleyici)",
+        "off": "Kapalı: yalnızca imajdakiler",
+        "daily": "Her gün {{at}}",
+        "running": "Çalışıyor",
+        "failed": "Başarısız",
+        "notYet": "Henüz çalışmadı",
+        "added": "Eklendi: {{list}}",
+        "nothing": "Güncel (en yeni {{latest}})"
+      }
     },
     "disposition": {
       "clean": "Clean",
@@ -1143,7 +1164,9 @@
       "searchHint": "Policy ID, name, exclusion or limit",
       "anyKind": "Base and add-on",
       "followsBase": "the base's",
-      "shared": "Shared"
+      "shared": "Shared",
+      "deleteDefault": "Varsayılan politika silinemez. Önce Genel Bakış'ta başka bir varsayılan seçin.",
+      "deleteInUse": "{{list}} tarafından kullanılıyor. Önce Korunan Rotalar'da bağlantısını kaldırın."
     },
     "bindings": {
       "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
@@ -1240,7 +1263,8 @@
         "client": "Client",
         "policy": "Policy",
         "rules": "Rules",
-        "status": "Status"
+        "status": "Status",
+        "took": "Süre"
       },
       "total_one": "{{count}} event",
       "total_other": "{{count}} events",
@@ -1276,6 +1300,19 @@
         "noFindings": "No rule matched.",
         "exclude": "Exclude here",
         "raw": "Full event"
+      },
+      "timing": {
+        "title": "Yanıt süresi",
+        "total": "Toplam",
+        "upstream": "Upstream (arka uç)",
+        "gateway": "Ağ geçidi",
+        "firewall": "Güvenlik duvarı, politika {{policy}}",
+        "engine": "bunun inceleme motoru kısmı",
+        "plugins": "Eklentiler",
+        "none": "Bu olay için süre kaydı yok: bu sürümden eski ya da istek hiçbir eklenti çalışmadan bitti.",
+        "note": "Eklenti süreleri ağ geçidinde mikrosaniye hassasiyetle ölçülür; toplam ve upstream nginx'ten milisaniye hassasiyetle gelir.",
+        "dropped": "Listelenmeyen {{count}} işleyici daha.",
+        "short": "güvenlik duvarı {{ms}}"
       }
     },
     "form": {
@@ -1388,6 +1425,77 @@
       "edit": "Change add-ons",
       "remove": "Remove {{id}}",
       "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "Neden engellendi",
+        "rejected": "Neden reddedildi",
+        "monitored": "Neden geçirildi",
+        "staged": "Neden geçirildi",
+        "flagged": "Neden yanıtlandı",
+        "uninspected": "Neden incelenmedi",
+        "bypassed": "Neden incelenmedi",
+        "clean": "Neden yanıtlandı",
+        "refusedLater": "Neden reddedildi"
+      },
+      "level": {
+        "cluster": "ağ geçidinin",
+        "policy": "politikanın"
+      },
+      "rate_limit": "{{limit}} hız sınırının üzerinde ({{rate}}): incelemeden önce {{status}} ile reddedildi. İstemci Retry-After süresinden sonra yeniden deneyebilir.",
+      "list": {
+        "ip": {
+          "deny": "İstemci adresi {{ip}}, {{level}} reddedilen adresler listesinde.",
+          "allow": "İstemci adresi {{ip}}, {{level}} izin verilen adresler listesinde değil."
+        },
+        "geo": {
+          "deny": "İstemcinin ülkesi {{country}}, {{level}} reddedilen ülkeler listesinde.",
+          "allow": "İstemcinin ülkesi {{country}}, {{level}} izin verilen ülkeler listesinde değil.",
+          "unknown": "İstemcinin ülkesi bilinmiyor ve {{level}} listeleri bilinmeyen ülkeleri reddediyor."
+        },
+        "other": "{{level}} {{list}} erişim listesi tarafından reddedildi.",
+        "status": "İncelemeden önce {{status}} ile reddedildi."
+      },
+      "waf": {
+        "score": "WAF anomali puanı {{score}} oldu; {{policy}} politikasının engelleme puanı {{threshold}} veya üzeri: {{status}} ile reddedildi.",
+        "plain": "WAF, {{policy}} politikası altında bir saldırı buldu: {{status}} ile reddedildi.",
+        "own": "Özel kural {{rule}} eşleşen istekleri kendisi reddeder: {{status}} ile yanıtlandı."
+      },
+      "rules": "Eşleşenler: {{rules}}.",
+      "rejected": {
+        "body_too_large": "İstek gövdesi politikanın izin verdiğinden büyük: incelemeden önce 413 ile reddedildi.",
+        "body_encoding_unsupported": "Gövde, ağ geçidinin açmadığı bir biçimde sıkıştırılmış: 415 ile reddedildi.",
+        "body_undecodable": "Gövde, Content-Encoding başlığının söylediği gibi değil: 400 ile reddedildi.",
+        "engine_unavailable": "İnceleme motoru zamanında yanıt vermedi ({{engine}}) ve ağ geçidi bu istekleri reddeder: 503.",
+        "rate_limit_unavailable": "İstek sayılamadı (sayaç deposu yanıt vermedi) ve sınır bu durumda reddeder: 503.",
+        "other": "Ağ geçidi tarafından reddedildi ({{reason}}): {{status}}."
+      },
+      "monitored": {
+        "switch": "Acil durum anahtarı İzle konumunda: hiçbir yerde engelleme yapılmıyor.",
+        "mode": "{{policy}} politikası İzleme modunda: raporlar, engellemez.",
+        "body": "Engelleyen bir politika gövdesini reddederdi ({{reason}}).",
+        "limit": "Yalnızca izleyen {{limit}} hız sınırını aştı ({{rate}}).",
+        "list": "Bir erişim listesi bunu reddederdi, ancak liste yalnızca izliyor:",
+        "waf": "WAF anomali puanı {{score}}, engelleme puanı {{threshold}} değerine ulaştı.",
+        "other": "Bir denetim bunu reddederdi, ancak uygulanmıyor."
+      },
+      "staged": "Yalnızca aşamalı kurallar engellerdi. Aşamalı kurallar kaydedilir ve hiç engellemez: {{rules}}.",
+      "flagged": {
+        "score": "Kurallar eşleşti, ancak anomali puanı {{score}}, engelleme puanı {{threshold}} değerinin altında kaldı.",
+        "plain": "Kurallar eşleşti, engelleme puanının altında."
+      },
+      "uninspected": {
+        "engine": "İnceleme motoru karar vermedi ({{status}}) ve ağ geçidi bu durumda istekleri geçirir. Genel Bakış'taki motorlara bakın.",
+        "not_run": "İstek, güvenlik duvarı çalışmadan bitti; örneğin daha önceki bir eklenti yanıtladı."
+      },
+      "bypassed": "Acil durum anahtarı Kapalı: hiçbir şey incelenmiyor.",
+      "clean": "{{policy}} politikası altında incelendi; hiçbir kural eşleşmedi.",
+      "exclusions": "Kullanılan istisnalar: {{exclusions}}.",
+      "answered": {
+        "plugin": "Ardından {{plugin}} eklentisi, isteği arka uca ulaşmadan {{status}} ile reddetti.",
+        "gateway": "Ardından ağ geçidi arka uca ulaşmadan {{status}} yanıtı verdi: hiçbir rota eşleşmedi ya da bir eklenti reddetti.",
+        "upstream": "Arka uç {{status}} yanıtı verdi."
+      }
     }
   },
   "search": {
@@ -1450,6 +1558,12 @@
       "services_other": "{{count}} services",
       "policies_one": "{{count}} policy",
       "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "Sil",
+      "title": "{{name}} projesini sil",
+      "confirm": "{{name}} projesi silinsin mi? Yalnızca hiçbir şey — rota, servis, upstream, tüketici, tüketici grubu, eklenti yapılandırması, SSL veya politika — etiketini taşımıyorsa silinebilir.",
+      "done": "{{name}} projesi silindi."
     }
   },
   "charts": {

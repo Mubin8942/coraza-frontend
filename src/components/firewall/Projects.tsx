@@ -17,6 +17,7 @@
 // Projects: each project's traffic, threats and protection over the chosen
 // period, and a heatmap to compare them.
 import { Button, Modal, Textarea, TextInput } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -178,6 +179,43 @@ const Figure = ({ value, label, dot }: { value: string; label: string; dot?: str
   </div>
 );
 
+/**
+ * Delete, for administrators, on a project made on this page that holds no
+ * route, service or policy. The server checks every other kind of object
+ * (upstreams, consumers, consumer groups, …) before it deletes.
+ */
+const DeleteProject = ({ p }: { p: ProjectInfo }) => {
+  const { t } = useTranslation();
+  const access = useAccess();
+  const notify = useFwNotify();
+  const [busy, setBusy] = useState(false);
+  if (!access.firewall || !p.saved || p.routes + p.services + p.policies > 0) return null;
+  const ask = () =>
+    modals.openConfirmModal({
+      title: t('projects.delete.title', { name: p.name }),
+      children: t('projects.delete.confirm', { name: p.name }),
+      labels: { confirm: t('projects.delete.action'), cancel: t('firewall.cancel') },
+      confirmProps: { color: 'red' },
+      onConfirm: async () => {
+        setBusy(true);
+        try {
+          await fwApi.deleteProject(p.name);
+          await refreshFirewall();
+          notifications.show({ message: t('projects.delete.done', { name: p.name }), color: 'green' });
+        } catch (e) {
+          notify(e);
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
+  return (
+    <Button size="compact-xs" variant="subtle" color="red" loading={busy} onClick={ask} aria-label={t('projects.delete.title', { name: p.name })}>
+      {t('projects.delete.action')}
+    </Button>
+  );
+};
+
 const ProjectCard = ({ p, posture, fetching }: { p: ProjectInfo; posture: Posture; fetching: boolean }) => {
   const { t } = useTranslation();
   const a = p.activity;
@@ -247,8 +285,11 @@ const ProjectCard = ({ p, posture, fetching }: { p: ProjectInfo; posture: Postur
       )}
 
       <div className={css.foot}>
-        {t(p.services === 1 ? 'projects.card.services_one' : 'projects.card.services_other', { count: p.services })} ·{' '}
-        {t(p.policies === 1 ? 'projects.card.policies_one' : 'projects.card.policies_other', { count: p.policies })}
+        <span>
+          {t(p.services === 1 ? 'projects.card.services_one' : 'projects.card.services_other', { count: p.services })} ·{' '}
+          {t(p.policies === 1 ? 'projects.card.policies_one' : 'projects.card.policies_other', { count: p.policies })}
+        </span>
+        <DeleteProject p={p} />
       </div>
     </section>
   );

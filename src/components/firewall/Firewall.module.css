@@ -122,7 +122,7 @@
   background: var(--c-hover);
 }
 .path {
-  max-width: 340px;
+  max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -277,4 +277,111 @@
 .stats dt {
   font-size: 13px;
   color: var(--c-ink-2);
+}
+/* Events: why an event ended as it did (EventExplain.tsx) */
+.why {
+  padding: 12px 14px;
+  border-left: 4px solid rgb(var(--c-ink-rgb) / 35%);
+  border-radius: 8px;
+  background: rgb(var(--c-ink-rgb) / 5%);
+}
+.why[data-tone='bad'] {
+  border-left-color: var(--c-crimson);
+  background: rgb(195 13 66 / 9%);
+}
+.why[data-tone='warn'] {
+  border-left-color: var(--c-sun);
+  background: rgb(251 184 51 / 14%);
+}
+.why[data-tone='ok'] {
+  border-left-color: #2fb36b;
+  background: rgb(47 179 107 / 9%);
+}
+.whyTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.whyCode {
+  font-family: var(--c-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--c-ink-3);
+}
+.whyLine {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+}
+/* Events: where the time went */
+.timing {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr 76px;
+  gap: 6px 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.timingName {
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+}
+.timingName small {
+  margin-left: 6px;
+  color: var(--c-ink-3);
+  font-family: var(--c-mono);
+  font-size: 11px;
+}
+.timingBar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(var(--c-ink-rgb) / 7%);
+  overflow: hidden;
+}
+.timingBar > span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 4px;
+  background: var(--c-plum-deep);
+}
+.timingBar[data-kind='firewall'] > span {
+  background: var(--c-crimson);
+}
+.timingBar[data-kind='upstream'] > span {
+  background: #2f7fb3;
+}
+.timingMs {
+  text-align: right;
+  font-family: var(--c-mono);
+  font-size: 12px;
+  color: var(--c-ink-2);
+}
+.timingTotal {
+  font-weight: 700;
+}
+.took {
+  white-space: nowrap;
+}
+.took small {
+  display: block;
+  color: var(--c-ink-3);
+  font-size: 11px;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+.rules {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

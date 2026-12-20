@@ -55,6 +55,12 @@ function ConsumerGroupsList() {
         valueType: 'text',
       },
       {
+        dataIndex: ['value', 'labels', 'project'],
+        title: t('projects.picker'),
+        key: 'project',
+        valueType: 'text',
+      },
+      {
         dataIndex: ['value', 'desc'],
         title: t('form.basic.desc'),
         key: 'desc',

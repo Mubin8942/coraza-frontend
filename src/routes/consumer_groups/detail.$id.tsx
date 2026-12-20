@@ -96,7 +96,7 @@ const ConsumerGroupDetailForm = (props: Props) => {
         )}
       >
         <FormSectionGeneral readOnly />
-        <FormPartPluginConfig basicProps={{ showName: false }} />
+        <FormPartPluginConfig basicProps={{ showName: false, showProject: true }} />
         {!readOnly && (
           <Group>
             <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>

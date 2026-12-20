@@ -40,6 +40,8 @@ COPY --from=build --chmod=0555 /src/dist/ ./dist/
 # "CRS pack ... has no rules/*.conf files" on every policy save.
 COPY --from=engine --chmod=0555 /usr/local/bin/apifwctl /usr/local/bin/apifwctl
 COPY --from=engine --chmod=0555 /opt/apifw/crs /opt/apifw/crs
+# the CRS signing key, for CRS_SYNC_ENABLED (verified when the engine image was built)
+COPY --from=engine --chmod=0444 /opt/apifw/crs-key.asc /opt/apifw/crs-key.asc
 ENV APIFWCTL_PATH=/usr/local/bin/apifwctl APIFW_CRS_DIR=/opt/apifw/crs
 # numeric uid of the image's "node" user, so Kubernetes runAsNonRoot can verify it
 USER 1000:1000

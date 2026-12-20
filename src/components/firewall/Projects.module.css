@@ -175,6 +175,10 @@
   color: var(--c-ink-3);
 }
 .foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid rgb(var(--c-ink-rgb) / 6%);

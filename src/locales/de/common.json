@@ -88,7 +88,9 @@
     "ref": {
       "view": "{{name}} anzeigen",
       "viewNamed": "{{resource}} anzeigen: {{name}}",
-      "missing": "{{name}} mit dieser ID existiert nicht"
+      "missing": "{{name}} mit dieser ID existiert nicht",
+      "choose": "Aus der Liste wählen",
+      "none": "Keine Treffer"
     },
     "routes": {
       "enableWebsocket": "WebSocket aktivieren",
@@ -436,8 +438,8 @@
     "brandEyebrow": "Robi · API-Sicherheit",
     "headline1": "Jede Anfrage,",
     "headline2": "geprüft.",
-    "brandLede": "Routen, Upstreams und Coraza-WAF-Richtlinien des API-Gateways an einem Ort verwalten.",
-    "console": "Coraza Gateway Console",
+    "brandLede": "Routen, Upstreams und WAF-Richtlinien des API-Gateways an einem Ort verwalten.",
+    "console": "API Gateway Console",
     "signIn": "Anmelden",
     "lede": "Melden Sie sich mit Ihrem Robi-Microsoft-Konto an.",
     "ledeLocalOnly": "Melden Sie sich mit Ihrem Konto an.",
@@ -1058,7 +1060,8 @@
       "events_unavailable": "The event store does not answer.",
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
-      "project_exists": "A project with this name exists already."
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "Das Projekt enthält noch:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1108,7 +1111,25 @@
         "sent": "Sent to the event store",
         "notSent": "Not sent"
       },
-      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console."
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "Regelsatz-Aktualisierungen",
+        "hint": "Neue Core-Rule-Set-Versionen werden nach diesem Zeitplan geladen, gegen die Signatur des CRS-Projekts geprüft und getestet, bevor eine Richtlinie sie nutzen kann. Richtlinien behalten ihre Version, bis Sie sie ändern.",
+        "offHint": "Keine geplante Synchronisierung: Es gelten die Regelsätze des Images; eine neue Version kommt mit einem neuen Image. Einschalten mit APIFW_CRS_SYNC_ENABLED auf den Engines und CRS_SYNC_ENABLED auf der Konsole.",
+        "source": "Wo",
+        "schedule": "Zeitplan",
+        "last": "Letzter Lauf",
+        "result": "Ergebnis",
+        "next": "Nächster Lauf",
+        "checker": "Konsole (Richtlinienprüfung)",
+        "off": "Aus: nur Regelsätze des Images",
+        "daily": "Täglich um {{at}}",
+        "running": "Läuft",
+        "failed": "Fehlgeschlagen",
+        "notYet": "Noch nicht gelaufen",
+        "added": "Hinzugefügt: {{list}}",
+        "nothing": "Aktuell (neueste {{latest}})"
+      }
     },
     "disposition": {
       "clean": "Clean",
@@ -1143,7 +1164,9 @@
       "searchHint": "Policy ID, name, exclusion or limit",
       "anyKind": "Base and add-on",
       "followsBase": "the base's",
-      "shared": "Shared"
+      "shared": "Shared",
+      "deleteDefault": "Die Standardrichtlinie kann nicht gelöscht werden. Wählen Sie zuerst in der Übersicht eine andere.",
+      "deleteInUse": "Verwendet von {{list}}. Lösen Sie die Bindung zuerst unter Geschützte Routen."
     },
     "bindings": {
       "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
@@ -1240,7 +1263,8 @@
         "client": "Client",
         "policy": "Policy",
         "rules": "Rules",
-        "status": "Status"
+        "status": "Status",
+        "took": "Dauer"
       },
       "total_one": "{{count}} event",
       "total_other": "{{count}} events",
@@ -1276,6 +1300,19 @@
         "noFindings": "No rule matched.",
         "exclude": "Exclude here",
         "raw": "Full event"
+      },
+      "timing": {
+        "title": "Zeit bis zur Antwort",
+        "total": "Gesamt",
+        "upstream": "Upstream (das Backend)",
+        "gateway": "Gateway",
+        "firewall": "Firewall, Richtlinie {{policy}}",
+        "engine": "davon Prüf-Engine",
+        "plugins": "Plugins",
+        "none": "Für dieses Ereignis wurde keine Zeit erfasst: Es ist älter als diese Version, oder die Anfrage endete, bevor ein Plugin lief.",
+        "note": "Plugin-Zeiten misst das Gateway auf die Mikrosekunde; Gesamt und Upstream stammen von nginx, auf die Millisekunde.",
+        "dropped": "{{count}} weitere Handler nicht aufgeführt.",
+        "short": "Firewall {{ms}}"
       }
     },
     "form": {
@@ -1388,6 +1425,77 @@
       "edit": "Change add-ons",
       "remove": "Remove {{id}}",
       "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "Warum blockiert",
+        "rejected": "Warum abgewiesen",
+        "monitored": "Warum durchgelassen",
+        "staged": "Warum durchgelassen",
+        "flagged": "Warum ausgeliefert",
+        "uninspected": "Warum nicht geprüft",
+        "bypassed": "Warum nicht geprüft",
+        "clean": "Warum ausgeliefert",
+        "refusedLater": "Warum abgewiesen"
+      },
+      "level": {
+        "cluster": "des Gateways",
+        "policy": "der Richtlinie"
+      },
+      "rate_limit": "Über dem Ratenlimit {{limit}} ({{rate}}): vor der Prüfung mit {{status}} abgewiesen. Der Client kann es nach der Zeit in Retry-After erneut versuchen.",
+      "list": {
+        "ip": {
+          "deny": "Die Client-Adresse {{ip}} steht auf der Liste {{level}} der abgewiesenen Adressen.",
+          "allow": "Die Client-Adresse {{ip}} steht nicht auf der Liste {{level}} der erlaubten Adressen."
+        },
+        "geo": {
+          "deny": "Das Land des Clients, {{country}}, steht auf der Liste {{level}} der abgewiesenen Länder.",
+          "allow": "Das Land des Clients, {{country}}, steht nicht auf der Liste {{level}} der erlaubten Länder.",
+          "unknown": "Das Land des Clients ist unbekannt, und die Listen {{level}} weisen unbekannte Länder ab."
+        },
+        "other": "Von der Zugriffsliste {{list}} {{level}} abgewiesen.",
+        "status": "Vor der Prüfung mit {{status}} abgewiesen."
+      },
+      "waf": {
+        "score": "Der Anomalie-Score der WAF erreichte {{score}}, mindestens den Sperr-Score {{threshold}} der Richtlinie {{policy}}: mit {{status}} abgewiesen.",
+        "plain": "Die WAF fand einen Angriff unter der Richtlinie {{policy}}: mit {{status}} abgewiesen.",
+        "own": "Die eigene Regel {{rule}} weist passende Anfragen selbst ab: beantwortet mit {{status}}."
+      },
+      "rules": "Getroffen: {{rules}}.",
+      "rejected": {
+        "body_too_large": "Der Anfrage-Body ist größer, als die Richtlinie erlaubt: vor der Prüfung mit 413 abgewiesen.",
+        "body_encoding_unsupported": "Der Body ist auf eine Weise komprimiert, die das Gateway nicht entpackt: mit 415 abgewiesen.",
+        "body_undecodable": "Der Body entspricht nicht seinem Content-Encoding: mit 400 abgewiesen.",
+        "engine_unavailable": "Die Prüf-Engine hat nicht rechtzeitig geantwortet ({{engine}}), und das Gateway weist solche Anfragen ab: 503.",
+        "rate_limit_unavailable": "Die Anfrage konnte nicht gezählt werden (der Zählerspeicher antwortete nicht), und das Limit weist dann ab: 503.",
+        "other": "Vom Gateway abgewiesen ({{reason}}): {{status}}."
+      },
+      "monitored": {
+        "switch": "Der Notschalter steht auf Überwachen: nirgends wird blockiert.",
+        "mode": "Die Richtlinie {{policy}} ist im Überwachungsmodus: sie meldet, sie blockiert nicht.",
+        "body": "Eine blockierende Richtlinie hätte den Body abgewiesen ({{reason}}).",
+        "limit": "Die Anfrage lag über dem Ratenlimit {{limit}} ({{rate}}), das nur überwacht.",
+        "list": "Eine Zugriffsliste würde sie abweisen, aber die Liste überwacht nur:",
+        "waf": "Der Anomalie-Score der WAF {{score}} erreichte den Sperr-Score {{threshold}}.",
+        "other": "Eine Kontrolle hätte sie abgewiesen, wird aber nicht durchgesetzt."
+      },
+      "staged": "Nur gestufte Regeln hätten sie blockiert. Gestufte Regeln werden protokolliert und blockieren nie: {{rules}}.",
+      "flagged": {
+        "score": "Regeln haben getroffen, aber der Anomalie-Score {{score}} blieb unter dem Sperr-Score {{threshold}}.",
+        "plain": "Regeln haben getroffen, unter dem Sperr-Score."
+      },
+      "uninspected": {
+        "engine": "Die Prüf-Engine gab kein Urteil ({{status}}), und das Gateway lässt Anfragen dann durch. Siehe die Engines in der Übersicht.",
+        "not_run": "Die Anfrage endete, bevor die Firewall lief, z. B. weil ein früheres Plugin sie beantwortet hat."
+      },
+      "bypassed": "Der Notschalter steht auf Aus: nichts wird geprüft.",
+      "clean": "Unter der Richtlinie {{policy}} geprüft; keine Regel hat getroffen.",
+      "exclusions": "Verwendete Ausnahmen: {{exclusions}}.",
+      "answered": {
+        "plugin": "Danach hat das Plugin {{plugin}} sie mit {{status}} abgewiesen, bevor sie das Backend erreichte.",
+        "gateway": "Danach hat das Gateway mit {{status}} geantwortet, ohne das Backend zu erreichen: keine Route passte, oder ein Plugin hat sie abgewiesen.",
+        "upstream": "Das Backend hat mit {{status}} geantwortet."
+      }
     }
   },
   "search": {
@@ -1450,6 +1558,12 @@
       "services_other": "{{count}} services",
       "policies_one": "{{count}} policy",
       "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "Löschen",
+      "title": "Projekt {{name}} löschen",
+      "confirm": "Das Projekt {{name}} löschen? Es lässt sich nur löschen, solange nichts – keine Route, kein Service, Upstream, Consumer, keine Consumer-Gruppe, Plugin-Konfiguration, kein SSL und keine Richtlinie – sein Label trägt.",
+      "done": "Projekt {{name}} gelöscht."
     }
   },
   "charts": {

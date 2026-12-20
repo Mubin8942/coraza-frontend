@@ -88,7 +88,9 @@
     "ref": {
       "view": "View {{name}}",
       "viewNamed": "View {{resource}}: {{name}}",
-      "missing": "No {{name}} with this ID"
+      "missing": "No {{name}} with this ID",
+      "choose": "Choose from the list",
+      "none": "Nothing matches"
     },
     "routes": {
       "enableWebsocket": "Enable WebSocket",
@@ -436,8 +438,8 @@
     "brandEyebrow": "Robi · API Security",
     "headline1": "Every request,",
     "headline2": "inspected.",
-    "brandLede": "Manage routes, upstreams and Coraza WAF policies for the API gateway — in one place.",
-    "console": "Coraza Gateway Console",
+    "brandLede": "Manage routes, upstreams and WAF policies for the API gateway — in one place.",
+    "console": "API Gateway Console",
     "signIn": "Sign in",
     "lede": "Use your Robi Microsoft account to continue.",
     "ledeLocalOnly": "Sign in with your account to continue.",
@@ -1058,7 +1060,8 @@
       "events_unavailable": "The event store does not answer.",
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
-      "project_exists": "A project with this name exists already."
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "The project still holds:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1108,7 +1111,25 @@
         "sent": "Sent to the event store",
         "notSent": "Not sent"
       },
-      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console."
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "Rule-set updates",
+        "hint": "New Core Rule Set releases are fetched on this schedule, checked against the CRS project's signature and tested before a policy can use them. Policies keep the version they name until you change it.",
+        "offHint": "No scheduled sync: the rule sets are the ones built into the image, and a new release arrives with a new image. Turn it on with APIFW_CRS_SYNC_ENABLED on the engines and CRS_SYNC_ENABLED on the console.",
+        "source": "Where",
+        "schedule": "Schedule",
+        "last": "Last run",
+        "result": "Result",
+        "next": "Next run",
+        "checker": "Console (policy checker)",
+        "off": "Off: rule sets of the image only",
+        "daily": "Every day at {{at}}",
+        "running": "Running",
+        "failed": "Failed",
+        "notYet": "Not run yet",
+        "added": "Added {{list}}",
+        "nothing": "Up to date (latest {{latest}})"
+      }
     },
     "disposition": {
       "clean": "Clean",
@@ -1143,7 +1164,9 @@
       "searchHint": "Policy ID, name, exclusion or limit",
       "anyKind": "Base and add-on",
       "followsBase": "the base's",
-      "shared": "Shared"
+      "shared": "Shared",
+      "deleteDefault": "The default policy cannot be deleted. Choose another default on the Overview first.",
+      "deleteInUse": "In use by {{list}}. Unbind it on Protected Routes first."
     },
     "bindings": {
       "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
@@ -1240,7 +1263,8 @@
         "client": "Client",
         "policy": "Policy",
         "rules": "Rules",
-        "status": "Status"
+        "status": "Status",
+        "took": "Took"
       },
       "total_one": "{{count}} event",
       "total_other": "{{count}} events",
@@ -1276,6 +1300,19 @@
         "noFindings": "No rule matched.",
         "exclude": "Exclude here",
         "raw": "Full event"
+      },
+      "timing": {
+        "title": "Time to serve",
+        "total": "Total",
+        "upstream": "Upstream (the backend)",
+        "gateway": "Gateway",
+        "firewall": "Firewall, policy {{policy}}",
+        "engine": "of which inspection engine",
+        "plugins": "Plugins",
+        "none": "No timing recorded for this event: it is older than this version, or the request ended before any plugin ran.",
+        "note": "Plugin times are measured in the gateway to the microsecond; total and upstream come from nginx, to the millisecond.",
+        "dropped": "{{count}} more handlers not listed.",
+        "short": "firewall {{ms}}"
       }
     },
     "form": {
@@ -1388,6 +1425,77 @@
       "edit": "Change add-ons",
       "remove": "Remove {{id}}",
       "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "Why it was blocked",
+        "rejected": "Why it was refused",
+        "monitored": "Why it was let through",
+        "staged": "Why it was let through",
+        "flagged": "Why it was served",
+        "uninspected": "Why it was not inspected",
+        "bypassed": "Why it was not inspected",
+        "clean": "Why it was served",
+        "refusedLater": "Why it was refused"
+      },
+      "level": {
+        "cluster": "gateway's",
+        "policy": "policy's"
+      },
+      "rate_limit": "Over the rate limit {{limit}} ({{rate}}): refused with {{status}} before inspection. The client may retry after the time in Retry-After.",
+      "list": {
+        "ip": {
+          "deny": "The client address {{ip}} is on the {{level}} list of refused addresses.",
+          "allow": "The client address {{ip}} is not on the {{level}} list of allowed addresses."
+        },
+        "geo": {
+          "deny": "The client's country, {{country}}, is on the {{level}} list of refused countries.",
+          "allow": "The client's country, {{country}}, is not on the {{level}} list of allowed countries.",
+          "unknown": "The client's country is not known, and the {{level}} lists refuse unknown countries."
+        },
+        "other": "Refused by the {{level}} access list {{list}}.",
+        "status": "Refused with {{status}} before inspection."
+      },
+      "waf": {
+        "score": "The WAF's anomaly score reached {{score}}, at or above the blocking score {{threshold}} of policy {{policy}}: refused with {{status}}.",
+        "plain": "The WAF found an attack under policy {{policy}}: refused with {{status}}.",
+        "own": "Own rule {{rule}} refuses matching requests by itself: answered {{status}}."
+      },
+      "rules": "Matched: {{rules}}.",
+      "rejected": {
+        "body_too_large": "The request body is larger than the policy allows: refused with 413 before inspection.",
+        "body_encoding_unsupported": "The body is compressed in a way the gateway does not decode: refused with 415.",
+        "body_undecodable": "The body is not what its Content-Encoding says: refused with 400.",
+        "engine_unavailable": "The inspection engine did not answer in time ({{engine}}), and the gateway refuses such requests: 503.",
+        "rate_limit_unavailable": "The request could not be counted (the rate-limit store did not answer), and the limit refuses then: 503.",
+        "other": "Refused by the gateway ({{reason}}): {{status}}."
+      },
+      "monitored": {
+        "switch": "The emergency switch is on Monitor: nothing is blocked anywhere.",
+        "mode": "Policy {{policy}} is in Monitor mode: it reports, it does not block.",
+        "body": "A policy that blocks would have refused its body ({{reason}}).",
+        "limit": "It went over the rate limit {{limit}} ({{rate}}), which only monitors.",
+        "list": "An access list would refuse it, but the list only monitors:",
+        "waf": "The WAF's anomaly score {{score}} reached the blocking score {{threshold}}.",
+        "other": "A control would have refused it, but it is not enforced."
+      },
+      "staged": "Only staged rules would have blocked it. Staged rules are logged and never block: {{rules}}.",
+      "flagged": {
+        "score": "Rules matched, but the anomaly score {{score}} stayed below the blocking score {{threshold}}.",
+        "plain": "Rules matched, below the blocking score."
+      },
+      "uninspected": {
+        "engine": "The inspection engine gave no verdict ({{status}}), and the gateway lets requests through when that happens. Look at the engines on the Overview.",
+        "not_run": "The request ended before the firewall ran, for example because an earlier plugin answered it."
+      },
+      "bypassed": "The emergency switch is Off: nothing is inspected.",
+      "clean": "Inspected under policy {{policy}}; no rule matched.",
+      "exclusions": "Exclusions used: {{exclusions}}.",
+      "answered": {
+        "plugin": "Then the plugin {{plugin}} refused it with {{status}}, before it reached the backend.",
+        "gateway": "Then the gateway answered {{status}} without reaching the backend: no route matched, or a plugin refused it.",
+        "upstream": "The backend answered {{status}}."
+      }
     }
   },
   "search": {
@@ -1450,6 +1558,12 @@
       "services_other": "{{count}} services",
       "policies_one": "{{count}} policy",
       "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete project {{name}}",
+      "confirm": "Delete the project {{name}}? It can be deleted only while nothing — no route, service, upstream, consumer, consumer group, plugin config, SSL or policy — carries its label.",
+      "done": "Project {{name}} deleted."
     }
   },
   "charts": {

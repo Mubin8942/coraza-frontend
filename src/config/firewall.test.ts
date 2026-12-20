@@ -22,7 +22,7 @@ import { accessOf, ROLE_PERMISSIONS } from '@/config/access';
 
 // @ts-expect-error the console server is plain JavaScript
 import { PERMISSIONS } from '../../server/roles.mjs';
-import { exclusionFrom, type Finding, targetOf } from './firewall';
+import { crsChoices, exclusionFrom, type Finding, targetOf } from './firewall';
 
 const list = (...v: object[]) => ({ total: v.length, items: v.map((value) => ({ value })) });
 
@@ -74,5 +74,18 @@ describe('roles', () => {
   });
   it('nobody without a session controls the firewall', () => {
     expect(accessOf({ status: 'loading' })).toMatchObject({ firewall: false, code: false, events: false });
+  });
+});
+
+describe('crsChoices', () => {
+  const eng = (crs: string[], reachable = true) => ({ address: 'x', reachable, ready: true, crs });
+  it('offers what every engine that answered has, newest first', () => {
+    expect(crsChoices([eng(['4.25.2', '4.31.0', '4.32.0']), eng(['4.31.0', '4.25.2']), eng([], false)])).toEqual(['4.31.0', '4.25.2']);
+    expect(crsChoices([eng(['4.9.0', '4.10.0'])])).toEqual(['4.10.0', '4.9.0']);
+  });
+  it('falls back to the image when no engine says, and keeps the policy’s own', () => {
+    expect(crsChoices(undefined)).toEqual(['4.31.0', '4.25.2']);
+    expect(crsChoices([eng(['4.31.0'], false)], '4.20.0')).toEqual(['4.31.0', '4.25.2', '4.20.0']);
+    expect(crsChoices([eng(['4.31.0'])], '4.25.2')).toEqual(['4.31.0', '4.25.2']);
   });
 });

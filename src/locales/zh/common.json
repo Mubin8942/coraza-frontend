@@ -88,7 +88,9 @@
     "ref": {
       "view": "查看{{name}}",
       "viewNamed": "查看{{resource}}：{{name}}",
-      "missing": "没有此 ID 的{{name}}"
+      "missing": "没有此 ID 的{{name}}",
+      "choose": "从列表中选择",
+      "none": "没有匹配项"
     },
     "routes": {
       "enableWebsocket": "启用WebSocket",
@@ -436,8 +438,8 @@
     "brandEyebrow": "Robi · API 安全",
     "headline1": "每一个请求，",
     "headline2": "都经过检查。",
-    "brandLede": "在一个地方管理 API 网关的路由、上游和 Coraza WAF 策略。",
-    "console": "Coraza Gateway Console",
+    "brandLede": "在一个地方管理 API 网关的路由、上游和 WAF 策略。",
+    "console": "API Gateway Console",
     "signIn": "登录",
     "lede": "使用您的 Robi Microsoft 账号继续。",
     "ledeLocalOnly": "使用您的账号登录以继续。",
@@ -1058,7 +1060,8 @@
       "events_unavailable": "The event store does not answer.",
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
-      "project_exists": "A project with this name exists already."
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "该项目仍包含："
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1108,7 +1111,25 @@
         "sent": "Sent to the event store",
         "notSent": "Not sent"
       },
-      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console."
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "规则集更新",
+        "hint": "按此计划获取新的 Core Rule Set 版本，使用 CRS 项目的签名校验并测试后，策略才能使用。策略会保留其指定的版本，直到您修改。",
+        "offHint": "未启用定时同步：使用镜像内置的规则集，新版本随新镜像发布。在引擎上设置 APIFW_CRS_SYNC_ENABLED、在控制台上设置 CRS_SYNC_ENABLED 以启用。",
+        "source": "位置",
+        "schedule": "计划",
+        "last": "上次运行",
+        "result": "结果",
+        "next": "下次运行",
+        "checker": "控制台（策略检查）",
+        "off": "关闭：仅使用镜像内置规则集",
+        "daily": "每天 {{at}}",
+        "running": "运行中",
+        "failed": "失败",
+        "notYet": "尚未运行",
+        "added": "已添加 {{list}}",
+        "nothing": "已是最新（最新 {{latest}}）"
+      }
     },
     "disposition": {
       "clean": "Clean",
@@ -1143,7 +1164,9 @@
       "searchHint": "Policy ID, name, exclusion or limit",
       "anyKind": "Base and add-on",
       "followsBase": "the base's",
-      "shared": "Shared"
+      "shared": "Shared",
+      "deleteDefault": "默认策略无法删除。请先在概览中选择其他默认策略。",
+      "deleteInUse": "正被 {{list}} 使用。请先在受保护的路由中解除绑定。"
     },
     "bindings": {
       "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
@@ -1240,7 +1263,8 @@
         "client": "Client",
         "policy": "Policy",
         "rules": "Rules",
-        "status": "Status"
+        "status": "Status",
+        "took": "耗时"
       },
       "total_one": "{{count}} event",
       "total_other": "{{count}} events",
@@ -1276,6 +1300,19 @@
         "noFindings": "No rule matched.",
         "exclude": "Exclude here",
         "raw": "Full event"
+      },
+      "timing": {
+        "title": "处理耗时",
+        "total": "总计",
+        "upstream": "上游（后端）",
+        "gateway": "网关",
+        "firewall": "防火墙，策略 {{policy}}",
+        "engine": "其中检查引擎",
+        "plugins": "插件",
+        "none": "此事件没有耗时记录：它早于此版本，或请求在任何插件运行前就已结束。",
+        "note": "插件耗时由网关以微秒精度测量；总计和上游来自 nginx，精度为毫秒。",
+        "dropped": "另有 {{count}} 个处理器未列出。",
+        "short": "防火墙 {{ms}}"
       }
     },
     "form": {
@@ -1388,6 +1425,77 @@
       "edit": "Change add-ons",
       "remove": "Remove {{id}}",
       "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "被拦截的原因",
+        "rejected": "被拒绝的原因",
+        "monitored": "被放行的原因",
+        "staged": "被放行的原因",
+        "flagged": "被处理的原因",
+        "uninspected": "未被检查的原因",
+        "bypassed": "未被检查的原因",
+        "clean": "被处理的原因",
+        "refusedLater": "被拒绝的原因"
+      },
+      "level": {
+        "cluster": "网关的",
+        "policy": "策略的"
+      },
+      "rate_limit": "超出限流规则 {{limit}}（{{rate}}）：在检查前以 {{status}} 拒绝。客户端可在 Retry-After 指定的时间后重试。",
+      "list": {
+        "ip": {
+          "deny": "客户端地址 {{ip}} 在{{level}}拒绝地址列表中。",
+          "allow": "客户端地址 {{ip}} 不在{{level}}允许地址列表中。"
+        },
+        "geo": {
+          "deny": "客户端所在国家 {{country}} 在{{level}}拒绝国家列表中。",
+          "allow": "客户端所在国家 {{country}} 不在{{level}}允许国家列表中。",
+          "unknown": "客户端所在国家未知，{{level}}列表拒绝未知国家。"
+        },
+        "other": "被{{level}}访问列表 {{list}} 拒绝。",
+        "status": "在检查前以 {{status}} 拒绝。"
+      },
+      "waf": {
+        "score": "WAF 异常分数达到 {{score}}，不低于策略 {{policy}} 的拦截分数 {{threshold}}：以 {{status}} 拒绝。",
+        "plain": "WAF 在策略 {{policy}} 下发现攻击：以 {{status}} 拒绝。",
+        "own": "自定义规则 {{rule}} 会直接拒绝匹配的请求：返回 {{status}}。"
+      },
+      "rules": "命中：{{rules}}。",
+      "rejected": {
+        "body_too_large": "请求体超过策略允许的大小：在检查前以 413 拒绝。",
+        "body_encoding_unsupported": "请求体的压缩方式网关无法解码：以 415 拒绝。",
+        "body_undecodable": "请求体与其 Content-Encoding 不符：以 400 拒绝。",
+        "engine_unavailable": "检查引擎未及时响应（{{engine}}），网关拒绝此类请求：503。",
+        "rate_limit_unavailable": "无法对请求计数（计数存储未响应），此时限流规则会拒绝：503。",
+        "other": "被网关拒绝（{{reason}}）：{{status}}。"
+      },
+      "monitored": {
+        "switch": "应急开关处于“监控”：任何地方都不拦截。",
+        "mode": "策略 {{policy}} 处于监控模式：只报告，不拦截。",
+        "body": "若策略为拦截模式，其请求体会被拒绝（{{reason}}）。",
+        "limit": "超出了仅监控的限流规则 {{limit}}（{{rate}}）。",
+        "list": "某个访问列表会拒绝它，但该列表仅监控：",
+        "waf": "WAF 异常分数 {{score}} 达到拦截分数 {{threshold}}。",
+        "other": "某个控制本会拒绝它，但未启用强制。"
+      },
+      "staged": "只有灰度规则会拦截它。灰度规则只记录、从不拦截：{{rules}}。",
+      "flagged": {
+        "score": "有规则命中，但异常分数 {{score}} 低于拦截分数 {{threshold}}。",
+        "plain": "有规则命中，但低于拦截分数。"
+      },
+      "uninspected": {
+        "engine": "检查引擎未给出结论（{{status}}），此时网关放行请求。请在概览中查看引擎。",
+        "not_run": "请求在防火墙运行前就已结束，例如前面的插件已作出响应。"
+      },
+      "bypassed": "应急开关处于“关闭”：不检查任何请求。",
+      "clean": "已按策略 {{policy}} 检查；没有规则命中。",
+      "exclusions": "使用的排除项：{{exclusions}}。",
+      "answered": {
+        "plugin": "随后插件 {{plugin}} 在请求到达后端之前以 {{status}} 拒绝了它。",
+        "gateway": "随后网关在未到达后端的情况下返回 {{status}}：没有匹配的路由，或某个插件拒绝了它。",
+        "upstream": "后端返回了 {{status}}。"
+      }
     }
   },
   "search": {
@@ -1450,6 +1558,12 @@
       "services_other": "{{count}} services",
       "policies_one": "{{count}} policy",
       "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "删除",
+      "title": "删除项目 {{name}}",
+      "confirm": "删除项目 {{name}}？只有在没有任何对象（路由、服务、上游、消费者、消费者组、插件配置、SSL 或策略）带有其标签时才能删除。",
+      "done": "项目 {{name}} 已删除。"
     }
   },
   "charts": {

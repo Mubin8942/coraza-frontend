@@ -88,7 +88,9 @@
     "ref": {
       "view": "Ver {{name}}",
       "viewNamed": "Ver {{resource}}: {{name}}",
-      "missing": "{{name}} con este ID no existe"
+      "missing": "{{name}} con este ID no existe",
+      "choose": "Elija de la lista",
+      "none": "Nada coincide"
     },
     "routes": {
       "enableWebsocket": "Habilitar WebSocket",
@@ -436,8 +438,8 @@
     "brandEyebrow": "Robi · Seguridad de API",
     "headline1": "Cada solicitud,",
     "headline2": "inspeccionada.",
-    "brandLede": "Gestione rutas, upstreams y políticas WAF de Coraza del gateway de API en un solo lugar.",
-    "console": "Coraza Gateway Console",
+    "brandLede": "Gestione rutas, upstreams y políticas WAF del gateway de API en un solo lugar.",
+    "console": "API Gateway Console",
     "signIn": "Iniciar sesión",
     "lede": "Use su cuenta Microsoft de Robi para continuar.",
     "ledeLocalOnly": "Inicie sesión con su cuenta para continuar.",
@@ -1058,7 +1060,8 @@
       "events_unavailable": "The event store does not answer.",
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
-      "project_exists": "A project with this name exists already."
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "El proyecto aún contiene:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1108,7 +1111,25 @@
         "sent": "Sent to the event store",
         "notSent": "Not sent"
       },
-      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console."
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "Actualizaciones del conjunto de reglas",
+        "hint": "Las nuevas versiones del Core Rule Set se descargan con esta programación, se comprueban con la firma del proyecto CRS y se prueban antes de que una política pueda usarlas. Las políticas conservan su versión hasta que la cambie.",
+        "offHint": "Sin sincronización programada: se usan los conjuntos de reglas de la imagen y una nueva versión llega con una nueva imagen. Actívela con APIFW_CRS_SYNC_ENABLED en los motores y CRS_SYNC_ENABLED en la consola.",
+        "source": "Dónde",
+        "schedule": "Programación",
+        "last": "Última ejecución",
+        "result": "Resultado",
+        "next": "Próxima ejecución",
+        "checker": "Consola (verificador de políticas)",
+        "off": "Desactivada: solo los de la imagen",
+        "daily": "Cada día a las {{at}}",
+        "running": "En curso",
+        "failed": "Falló",
+        "notYet": "Aún no se ha ejecutado",
+        "added": "Añadidas {{list}}",
+        "nothing": "Al día (última {{latest}})"
+      }
     },
     "disposition": {
       "clean": "Clean",
@@ -1143,7 +1164,9 @@
       "searchHint": "Policy ID, name, exclusion or limit",
       "anyKind": "Base and add-on",
       "followsBase": "the base's",
-      "shared": "Shared"
+      "shared": "Shared",
+      "deleteDefault": "La política predeterminada no puede eliminarse. Elija antes otra predeterminada en el Resumen.",
+      "deleteInUse": "En uso por {{list}}. Desvincúlela antes en Rutas protegidas."
     },
     "bindings": {
       "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
@@ -1240,7 +1263,8 @@
         "client": "Client",
         "policy": "Policy",
         "rules": "Rules",
-        "status": "Status"
+        "status": "Status",
+        "took": "Tardó"
       },
       "total_one": "{{count}} event",
       "total_other": "{{count}} events",
@@ -1276,6 +1300,19 @@
         "noFindings": "No rule matched.",
         "exclude": "Exclude here",
         "raw": "Full event"
+      },
+      "timing": {
+        "title": "Tiempo de respuesta",
+        "total": "Total",
+        "upstream": "Upstream (el backend)",
+        "gateway": "Gateway",
+        "firewall": "Firewall, política {{policy}}",
+        "engine": "de ello, motor de inspección",
+        "plugins": "Plugins",
+        "none": "No hay tiempos para este evento: es anterior a esta versión, o la petición terminó antes de que se ejecutara ningún plugin.",
+        "note": "El gateway mide los tiempos de los plugins al microsegundo; el total y el upstream vienen de nginx, al milisegundo.",
+        "dropped": "{{count}} manejadores más no listados.",
+        "short": "firewall {{ms}}"
       }
     },
     "form": {
@@ -1388,6 +1425,77 @@
       "edit": "Change add-ons",
       "remove": "Remove {{id}}",
       "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "Por qué se bloqueó",
+        "rejected": "Por qué se rechazó",
+        "monitored": "Por qué se dejó pasar",
+        "staged": "Por qué se dejó pasar",
+        "flagged": "Por qué se sirvió",
+        "uninspected": "Por qué no se inspeccionó",
+        "bypassed": "Por qué no se inspeccionó",
+        "clean": "Por qué se sirvió",
+        "refusedLater": "Por qué se rechazó"
+      },
+      "level": {
+        "cluster": "del gateway",
+        "policy": "de la política"
+      },
+      "rate_limit": "Por encima del límite de tasa {{limit}} ({{rate}}): rechazada con {{status}} antes de la inspección. El cliente puede reintentar tras el tiempo de Retry-After.",
+      "list": {
+        "ip": {
+          "deny": "La dirección del cliente {{ip}} está en la lista {{level}} de direcciones rechazadas.",
+          "allow": "La dirección del cliente {{ip}} no está en la lista {{level}} de direcciones permitidas."
+        },
+        "geo": {
+          "deny": "El país del cliente, {{country}}, está en la lista {{level}} de países rechazados.",
+          "allow": "El país del cliente, {{country}}, no está en la lista {{level}} de países permitidos.",
+          "unknown": "El país del cliente es desconocido, y las listas {{level}} rechazan los países desconocidos."
+        },
+        "other": "Rechazada por la lista de acceso {{list}} {{level}}.",
+        "status": "Rechazada con {{status}} antes de la inspección."
+      },
+      "waf": {
+        "score": "La puntuación de anomalía del WAF llegó a {{score}}, igual o superior a la puntuación de bloqueo {{threshold}} de la política {{policy}}: rechazada con {{status}}.",
+        "plain": "El WAF encontró un ataque con la política {{policy}}: rechazada con {{status}}.",
+        "own": "La regla propia {{rule}} rechaza por sí sola las peticiones que coinciden: respondida con {{status}}."
+      },
+      "rules": "Coincidencias: {{rules}}.",
+      "rejected": {
+        "body_too_large": "El cuerpo de la petición es mayor de lo que permite la política: rechazada con 413 antes de la inspección.",
+        "body_encoding_unsupported": "El cuerpo está comprimido de una forma que el gateway no descomprime: rechazada con 415.",
+        "body_undecodable": "El cuerpo no es lo que dice su Content-Encoding: rechazada con 400.",
+        "engine_unavailable": "El motor de inspección no respondió a tiempo ({{engine}}) y el gateway rechaza esas peticiones: 503.",
+        "rate_limit_unavailable": "No se pudo contar la petición (el almacén de contadores no respondió) y el límite rechaza en ese caso: 503.",
+        "other": "Rechazada por el gateway ({{reason}}): {{status}}."
+      },
+      "monitored": {
+        "switch": "El interruptor de emergencia está en Monitorizar: no se bloquea nada en ningún sitio.",
+        "mode": "La política {{policy}} está en modo Monitorizar: informa, no bloquea.",
+        "body": "Una política que bloquea habría rechazado su cuerpo ({{reason}}).",
+        "limit": "Superó el límite de tasa {{limit}} ({{rate}}), que solo monitoriza.",
+        "list": "Una lista de acceso la rechazaría, pero la lista solo monitoriza:",
+        "waf": "La puntuación de anomalía del WAF {{score}} alcanzó la puntuación de bloqueo {{threshold}}.",
+        "other": "Un control la habría rechazado, pero no se aplica."
+      },
+      "staged": "Solo reglas en pruebas la habrían bloqueado. Las reglas en pruebas se registran y nunca bloquean: {{rules}}.",
+      "flagged": {
+        "score": "Hubo coincidencias, pero la puntuación de anomalía {{score}} quedó por debajo de la puntuación de bloqueo {{threshold}}.",
+        "plain": "Hubo coincidencias, por debajo de la puntuación de bloqueo."
+      },
+      "uninspected": {
+        "engine": "El motor de inspección no dio veredicto ({{status}}) y el gateway deja pasar las peticiones en ese caso. Revise los motores en el Resumen.",
+        "not_run": "La petición terminó antes de que actuara el firewall, por ejemplo porque un plugin anterior la respondió."
+      },
+      "bypassed": "El interruptor de emergencia está en Apagado: no se inspecciona nada.",
+      "clean": "Inspeccionada con la política {{policy}}; ninguna regla coincidió.",
+      "exclusions": "Exclusiones usadas: {{exclusions}}.",
+      "answered": {
+        "plugin": "Después, el plugin {{plugin}} la rechazó con {{status}}, antes de llegar al backend.",
+        "gateway": "Después, el gateway respondió {{status}} sin llegar al backend: ninguna ruta coincidió o un plugin la rechazó.",
+        "upstream": "El backend respondió {{status}}."
+      }
     }
   },
   "search": {
@@ -1450,6 +1558,12 @@
       "services_other": "{{count}} services",
       "policies_one": "{{count}} policy",
       "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "Eliminar",
+      "title": "Eliminar el proyecto {{name}}",
+      "confirm": "¿Eliminar el proyecto {{name}}? Solo puede eliminarse mientras nada —ninguna ruta, servicio, upstream, consumidor, grupo de consumidores, configuración de plugins, SSL ni política— lleve su etiqueta.",
+      "done": "Proyecto {{name}} eliminado."
     }
   },
   "charts": {

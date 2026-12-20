@@ -25,6 +25,7 @@ import { DISPOSITIONS, type FwEvent, targetOf } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
 
 import { EventDelivery } from './EventDelivery';
+import { TimingBreakdown, TookCell, WhyBox } from './EventExplain';
 import { EMPTY, type Filters, HOURS, type Range, TEXT, toQuery } from './eventFilters';
 import classes from './Firewall.module.css';
 import { DispositionBadge, Fact, FwErrorBox } from './parts';
@@ -38,13 +39,13 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
   const a = e.apifw;
   return (
     <div className={classes.stack}>
+      <WhyBox e={e} />
       <dl className={classes.facts}>
         <Fact label={t('firewall.events.table.result')}>
           <DispositionBadge value={a.disposition} />
         </Fact>
         <Fact label={t('firewall.events.table.time')}>{when(e['@timestamp'])}</Fact>
         {a.incident_id && <Fact label={t('firewall.events.detail.incident')}>{a.incident_id}</Fact>}
-        {(a.reason || a.would_reject) && <Fact label={t('firewall.events.detail.reason')}>{a.reason || a.would_reject}</Fact>}
         <Fact label={t('firewall.events.table.request')}>
           {e.http?.request?.method} {e.url?.domain}
           {e.url?.path}
@@ -66,6 +67,7 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
         {!!a.exclusions?.length && <Fact label={t('firewall.events.detail.exclusions')}>{a.exclusions.join(', ')}</Fact>}
         {e.user_agent?.original && <Fact label={t('firewall.events.detail.agent')}>{e.user_agent.original}</Fact>}
       </dl>
+      <TimingBreakdown e={e} />
       <section>
         <h3 className={table.cardHead}>{t('firewall.events.detail.findings')}</h3>
         {!a.findings?.length && <p className={classes.text}>{t('firewall.events.detail.noFindings')}</p>}
@@ -139,7 +141,7 @@ export const EventsPage = () => {
             <table className={table.table}>
               <thead>
                 <tr>
-                  {(['time', 'result', 'request', 'client', 'policy', 'rules', 'status'] as const).map((c) => (
+                  {(['time', 'result', 'request', 'client', 'policy', 'rules', 'status', 'took'] as const).map((c) => (
                     <th key={c}>{t(`firewall.events.table.${c}`)}</th>
                   ))}
                 </tr>
@@ -164,8 +166,15 @@ export const EventsPage = () => {
                       {e.source?.ip} {e.source?.geo?.country_iso_code}
                     </td>
                     <td>{e.apifw.policy?.id}</td>
-                    <td className={table.mono}>{e.apifw.rule_ids?.slice(0, 3).join(', ')}</td>
+                    <td className={table.mono}>
+                      <div className={classes.rules} title={e.apifw.rule_ids?.join(', ')}>
+                        {e.apifw.rule_ids?.slice(0, 3).join(', ')}
+                      </div>
+                    </td>
                     <td className={table.mono}>{e.http?.response?.status_code}</td>
+                    <td className={table.mono}>
+                      <TookCell e={e} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

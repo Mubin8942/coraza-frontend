@@ -35,6 +35,12 @@
 //   OPENSEARCH_TLS_VERIFY "false" accepts any certificate (test clusters only)
 //   APIFWCTL_PATH         checks firewall policies before they are saved (set in the image)
 //   APIFW_CRS_DIR         rule sets apifwctl compiles against (set in the image)
+//   CRS_SYNC_ENABLED      "true" fetches new Core Rule Set releases at start and daily,
+//                         so policies can name what the engines' own sync added (default: off)
+//   CRS_SYNC_TIME         HH:MM in TZ (default 03:30)
+//   CRS_SYNC_DIR          writable directory for them (default: a directory under the temp dir)
+//   CRS_SYNC_VERSIONS     comma-separated versions to keep present
+//   CRS_SYNC_LATEST       "false": only CRS_SYNC_VERSIONS, not the newest release
 //   APP_VERSION           shown on the sign-in page (e.g. v0.0.1)
 //   PORT                  default 8080
 //   LOG_FILE              also write every log line to this file (a volume)
@@ -43,10 +49,12 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createApp } from './app.mjs';
+import { createCrsSync, crsSyncConfig } from './crssync.mjs';
 import { createLogger } from './logger.mjs';
 import { AzureOidc } from './oidc.mjs';
 import { loadStatic } from './static.mjs';
@@ -114,6 +122,18 @@ const firewall = {
 };
 if (!firewall.apifwctl) log({ event: 'warning', msg: 'APIFWCTL_PATH not set: firewall policies are saved without compiling their rules first' });
 
+let crsSync = null;
+try {
+  const c = crsSyncConfig(env, { dir: join(tmpdir(), 'crs-sync') });
+  if (c && !firewall.apifwctl) log({ event: 'warning', msg: 'CRS_SYNC_ENABLED is set, but APIFWCTL_PATH is not: no rule-set sync' });
+  else if (c) {
+    crsSync = createCrsSync({ ...c, apifwctl: firewall.apifwctl, crsDir: firewall.crsDir }, { log });
+    firewall.crsDir = crsSync.crsDir;
+  }
+} catch (e) {
+  die(e.message);
+}
+
 const distDir = env.DIST_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const files = await loadStatic(distDir);
 
@@ -147,8 +167,9 @@ const app = createApp(
     appVersion: (env.APP_VERSION || '').slice(0, 40),
     firewall,
   },
-  { store, files, azure }
+  { store, files, azure, firewall: { crsSync } }
 );
+crsSync?.start();
 
 const server = http.createServer(app);
 server.headersTimeout = 20_000;

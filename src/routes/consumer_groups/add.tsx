@@ -75,7 +75,7 @@ const ConsumerGroupAddForm = () => {
         )}
       >
         <FormSectionGeneral />
-        <FormPartPluginConfig basicProps={{ showName: false }} />
+        <FormPartPluginConfig basicProps={{ showName: false, showProject: true }} />
         <Group>
           <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
           <FormCancelBtn to="/consumer_groups" />

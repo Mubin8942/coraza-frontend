@@ -115,6 +115,35 @@ export type Engine = {
   crs?: string[];
   rejected?: Record<string, string>;
   geoip?: boolean;
+  crsSync?: CrsSync;
+};
+/** The scheduled Core Rule Set sync, of one engine or of the console's checker. */
+export type CrsSync = {
+  enabled: boolean;
+  at?: string;
+  next?: string | null;
+  running?: boolean;
+  last?: { started?: string; finished?: string; latest?: string; added?: string[]; errors?: string[] } | null;
+  error?: string;
+};
+
+// the rule sets of an image when no engine says what it has
+const IMAGE_CRS = ['4.31.0', '4.25.2'];
+const semverDesc = (a: string, b: string) => {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pb[i] ?? 0) - (pa[i] ?? 0);
+  return 0;
+};
+/**
+ * The rule sets a policy can name: those every engine that answered has, so a
+ * policy is never pinned to a version one engine lacks (that engine would
+ * refuse it). The policy's own version stays in the list whatever happens.
+ */
+export const crsChoices = (engines: Engine[] | undefined, current?: string) => {
+  const lists = (engines ?? []).filter((e) => e.reachable && e.crs?.length).map((e) => e.crs as string[]);
+  const common = lists.length ? lists.reduce((acc, l) => acc.filter((v) => l.includes(v))) : IMAGE_CRS;
+  return [...new Set([...common, ...(current ? [current] : [])])].sort(semverDesc);
 };
 export type FwStatus = {
   installed: boolean;
@@ -125,6 +154,7 @@ export type FwStatus = {
   access: (AccessLists & { reason?: string; by?: string; at?: string }) | null;
   engines: { configured: boolean; error?: string; list: Engine[] };
   checker: boolean;
+  checkerSync?: CrsSync;
   events: boolean;
   policies: number;
 };
@@ -157,7 +187,23 @@ export type Finding = {
   message?: string;
   severity?: string;
   data?: string;
+  /** found, not enforced (a staged rule, a monitored limit or list) */
+  staged?: boolean;
+  blocking?: boolean;
   targets?: { variable: string; key?: string; value?: string }[];
+};
+/** One plugin's handler and how long it took (apifw.timing.plugins). */
+export type PluginTime = { name: string; phase?: string; ms: number };
+/** Where the time to serve a request went (apifw.timing, template revision 10). */
+export type FwTiming = {
+  total_ms?: number;
+  upstream_ms?: number;
+  gateway_ms?: number;
+  plugins_ms?: number;
+  firewall_ms?: number;
+  engine_ms?: number;
+  plugins?: PluginTime[];
+  dropped?: number;
 };
 /** The fields the Events page reads (docs/architecture/event-schema.md in coraza-backend). */
 export type FwEvent = {
@@ -170,14 +216,17 @@ export type FwEvent = {
     would_reject?: string;
     incident_id?: string;
     mode?: string;
+    /** the emergency switch, not the policy, chose the mode */
+    mode_forced?: boolean;
     rule_ids?: number[];
     exclusions?: string[];
     limits?: string[];
     access?: string[];
     findings?: Finding[];
     policy?: { id: string; rev?: string };
-    waf?: { inbound_score?: number; inbound_threshold?: number };
+    waf?: { inbound_score?: number; inbound_threshold?: number; block_rule?: number };
     engine?: { status: string; latency_ms?: number };
+    timing?: FwTiming;
   };
   source?: { ip?: string; geo?: { country_iso_code?: string } };
   http?: { request?: { method?: string }; response?: { status_code?: number } };
@@ -244,6 +293,7 @@ export const fwApi = {
   eventsHealth: () => call<EventsHealth>('/events/health'),
   projects: (range: ChartRange) => call<{ window: EventWindow; projects: ProjectInfo[] }>(`/projects?range=${range}`),
   createProject: (name: string, description: string) => call<object>('/projects', { method: 'POST', body: { name, description } }),
+  deleteProject: (name: string) => call<object>(`/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),
 };
 
 /** The periods the Dashboard and Projects pages chart. */
@@ -276,6 +326,8 @@ export type EventsOverview = {
 export type ProjectInfo = {
   name: string;
   description: string;
+  /** made on the Projects page (and so deletable there), not only named by labels */
+  saved?: boolean;
   routes: number;
   services: number;
   policies: number;

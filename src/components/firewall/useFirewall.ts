@@ -71,10 +71,10 @@ type ErrorKey = keyof Resources['en']['common']['firewall']['errors'];
 const KNOWN: ErrorKey[] = [
   'forbidden', 'mode_admin_only', 'policy_refused', 'invalid_policy', 'invalid_request', 'exists', 'changed', 'gone', 'id_taken', 'in_use',
   'policy_not_found', 'not_found', 'admin_api_unavailable', 'admin_api_refused', 'checker_busy', 'checker_failed', 'events_not_configured', 'events_unavailable',
-  'kind_changed', 'project_exists',
+  'kind_changed', 'project_exists', 'project_in_use',
 ];
 // the server's detail adds something a person can use
-const WITH_DETAIL: ErrorKey[] = ['policy_refused', 'invalid_request', 'in_use', 'admin_api_refused', 'checker_failed', 'events_unavailable'];
+const WITH_DETAIL: ErrorKey[] = ['policy_refused', 'invalid_request', 'in_use', 'project_in_use', 'admin_api_refused', 'checker_failed', 'events_unavailable'];
 
 /** The message key for a failed request, and the detail to show with it. */
 export const fwError = (e: unknown): { key: ErrorKey; detail?: string } => {

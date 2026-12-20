@@ -14,7 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Select, TextInput } from '@mantine/core';
+import { Button, Select, TextInput, Tooltip } from '@mantine/core';
+import { modals } from '@mantine/modals';
+import { notifications } from '@mantine/notifications';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,18 +24,62 @@ import { RouteLinkBtn } from '@/components/Btn';
 import PageHeader from '@/components/page/PageHeader';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { isAddon } from '@/config/firewall';
+import { fwApi, isAddon } from '@/config/firewall';
+import { useAccess } from '@/hooks/useAccess';
 import { timeAgo } from '@/utils/relativeTime';
 import { matchesSearch } from '@/utils/search';
 
 import classes from './Firewall.module.css';
 import { FwErrorBox, ModeBadge } from './parts';
-import { useFwPolicies } from './useFirewall';
+import { refreshFirewall, useFwNotify, useFwPolicies } from './useFirewall';
+
+/**
+ * Delete beside View. A policy in use, or the default, cannot go (the server
+ * says so as well): the button says why instead of failing after a click.
+ */
+const DeletePolicy = ({ id, name, blocked }: { id: string; name: string; blocked: string | null }) => {
+  const { t } = useTranslation();
+  const notify = useFwNotify();
+  const [busy, setBusy] = useState(false);
+  const ask = () =>
+    modals.openConfirmModal({
+      centered: true,
+      title: t('firewall.form.delete'),
+      children: t('firewall.form.deleteConfirm', { id }),
+      labels: { confirm: t('firewall.form.delete'), cancel: t('firewall.cancel') },
+      confirmProps: { color: 'red' },
+      onConfirm: async () => {
+        setBusy(true);
+        try {
+          await fwApi.remove(id);
+          notifications.show({ message: t('firewall.form.deleted'), color: 'green' });
+          await refreshFirewall();
+        } catch (e) {
+          notify(e);
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
+  const btn = (
+    <Button size="compact-xs" variant="light" color="red" loading={busy} disabled={!!blocked} onClick={ask} aria-label={`${t('firewall.form.delete')} ${name}`}>
+      {t('firewall.form.delete')}
+    </Button>
+  );
+  return blocked ? (
+    <Tooltip label={blocked} withArrow multiline w={260}>
+      <span>{btn}</span>
+    </Tooltip>
+  ) : (
+    btn
+  );
+};
 
 const COLUMNS = ['policy', 'kind', 'project', 'mode', 'crs', 'paranoia', 'limits', 'exclusions', 'usedBy', 'updated', 'actions'] as const;
 
 export const PolicyList = () => {
   const { t } = useTranslation();
+  const access = useAccess();
   const { data, error, isLoading } = useFwPolicies();
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<string | null>(null);
@@ -92,9 +138,24 @@ export const PolicyList = () => {
                 </td>
                 <td className={table.mono}>{updated ? timeAgo(updated) : ''}</td>
                 <td>
-                  <RouteLinkBtn size="compact-xs" variant="light" to="/firewall/policies/detail/$id" params={{ id }}>
-                    {t('form.btn.view')}
-                  </RouteLinkBtn>
+                  <div className={classes.actions}>
+                    <RouteLinkBtn size="compact-xs" variant="light" to="/firewall/policies/detail/$id" params={{ id }}>
+                      {t('form.btn.view')}
+                    </RouteLinkBtn>
+                    {access.delete && (
+                      <DeletePolicy
+                        id={id}
+                        name={p.name || id}
+                        blocked={
+                          id === data?.defaultPolicy
+                            ? t('firewall.policies.deleteDefault')
+                            : usedBy.length
+                              ? t('firewall.policies.deleteInUse', { list: usedBy.map((u) => u.name || u.id).join(', ') })
+                              : null
+                        }
+                      />
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

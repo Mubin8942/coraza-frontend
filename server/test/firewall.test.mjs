@@ -215,7 +215,7 @@ describe('/ui/fw', () => {
     engine = await listen((req, res) => {
       const ip = new URL(req.url, 'http://x').searchParams.get('ip');
       res.writeHead(200, { 'content-type': 'application/json' }).end(
-        JSON.stringify(ip ? { country: 'KP' } : { ready: true, version: 'dev', coraza: 'v3.8.1', crs: ['4.31.0'], policies: [], sync: { firewall_applied: true, rejected: { p: 'bad rule' } } })
+        JSON.stringify(ip ? { country: 'KP' } : { ready: true, version: 'dev', coraza: 'v3.8.1', crs: ['4.31.0'], policies: [], sync: { firewall_applied: true, rejected: { p: 'bad rule' } }, crs_sync: { enabled: true, at: '03:30', next: '2026-12-21T03:30:00Z', last: { finished: '2026-12-20T03:30:05Z', latest: '4.31.0', added: ['4.31.0', 7], errors: ['x'.repeat(5000)] }, extra: 'dropped' } })
       );
     });
     const port = new URL(engine.url).port;
@@ -229,6 +229,7 @@ describe('/ui/fw', () => {
             return composeVerdict;
           },
           resolveHosts: async () => ['127.0.0.1', '127.0.0.2'],
+          crsSync: { status: () => ({ enabled: true, at: '04:00', running: false, last: null, error: '', next: null }) },
         },
       }
     );
@@ -290,6 +291,7 @@ describe('/ui/fw', () => {
       ['PUT', '/switch', { mode: 'monitor', reason: 'INC-1' }, 200, 403, 403],
       ['PUT', '/access', { access: { ip: { deny: ['192.0.2.1'] } }, reason: 'INC-1' }, 200, 403, 403],
       ['DELETE', '/policies/unused', undefined, 404, 403, 403],
+      ['DELETE', '/projects/nope', undefined, 404, 403, 403],
     ];
     for (const [method, path, body, ...codes] of want) {
       for (const [i, role] of ['admin', 'editor', 'viewer'].entries()) {
@@ -543,7 +545,8 @@ describe('/ui/fw', () => {
       const by = Object.fromEntries(projects.map((p) => [p.name, p]));
       assert.deepEqual(projects.map((p) => p.name), ['billing', 'demo', 'selfcare']);
       const { activity, ...billing } = by.billing;
-      assert.deepEqual(billing, { name: 'billing', description: 'Invoices', routes: 0, services: 0, policies: 0, events: 0 });
+      assert.deepEqual(billing, { name: 'billing', description: 'Invoices', saved: true, routes: 0, services: 0, policies: 0, events: 0 });
+      assert.equal(by.demo.saved, false);
       assert.equal(activity.timeline.length, 24);
       assert.ok(activity.timeline.every((x) => x.n === 0 && x.threats === 0));
       assert.deepEqual([by.demo.routes, by.demo.services, by.demo.policies], [2, 1, 0]);
@@ -585,6 +588,39 @@ describe('/ui/fw', () => {
       assert.equal((await call('/ui/fw/projects?range=forever')).status, 400);
     });
 
+    it('deletes a project only when it is empty, and only for an administrator', async () => {
+      for (const name of ['tmp-empty', 'tmp-busy']) {
+        assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name } })).status, 200);
+      }
+      // labels on kinds the project list does not count must still keep it
+      gw.put('/upstreams/u-busy', { nodes: { 'a:1': 1 }, labels: { project: 'tmp-busy' } });
+      gw.put('/consumer_groups/g-busy', { plugins: {}, labels: { project: 'tmp-busy' } });
+      gw.put('/upstreams/u-other', { nodes: { 'a:1': 1 }, labels: { project: 'tmp-busy-not' } });
+
+      for (const role of ['editor', 'viewer']) {
+        assert.equal((await call('/ui/fw/projects/tmp-empty', { role, method: 'DELETE' })).status, 403, role);
+      }
+      const busy = await call('/ui/fw/projects/tmp-busy', { method: 'DELETE' });
+      const why = await busy.json();
+      assert.deepEqual([busy.status, why.error], [409, 'project_in_use']);
+      assert.match(why.detail, /1 upstreams/);
+      assert.match(why.detail, /1 consumer_groups/);
+      assert.ok(!gw.seen.some((x) => x.method === 'DELETE'));
+
+      assert.equal((await call('/ui/fw/projects/tmp-empty', { method: 'DELETE' })).status, 200);
+      assert.ok(a.logs.some((l) => l.event === 'project_deleted' && l.project === 'tmp-empty'));
+      const { projects } = await (await call('/ui/fw/projects')).json();
+      assert.ok(!projects.some((p) => p.name === 'tmp-empty'));
+      assert.ok(projects.some((p) => p.name === 'tmp-busy' && p.saved));
+
+      assert.equal((await call('/ui/fw/projects/tmp-empty', { method: 'DELETE' })).status, 404);
+      // a project known only from labels is not the page's to delete
+      gw.put('/routes/lbl', { uri: '/lbl', labels: { project: 'only-labels' } });
+      assert.equal((await call('/ui/fw/projects/only-labels', { method: 'DELETE' })).status, 404);
+      assert.equal((await call('/ui/fw/projects/bad%20name', { method: 'DELETE' })).status, 400);
+      assert.equal((await call('/ui/fw/projects/..%2F..', { method: 'DELETE' })).status, 400);
+    });
+
     it('without an event store, activity is not known', async () => {
       gw.put('/routes/own', { uri: '/own', labels: { project: 'demo' } });
       osSearch = 503;
@@ -601,6 +637,11 @@ describe('/ui/fw', () => {
     assert.equal(s.installed, true);
     assert.equal(s.engines.list.length, 2);
     assert.equal(s.engines.list[0].rejected.p, 'bad rule');
+    // the rule-set sync of each engine, cut to what the page shows, and the console's own
+    const sync = s.engines.list[0].crsSync;
+    assert.deepEqual([sync.enabled, sync.at, sync.last.added, sync.extra], [true, '03:30', ['4.31.0'], undefined]);
+    assert.equal(sync.last.errors[0].length, 500);
+    assert.deepEqual([s.checkerSync.enabled, s.checkerSync.at], [true, '04:00']);
   });
 
   it('works out each route\'s policy in the gateway\'s order', async () => {
