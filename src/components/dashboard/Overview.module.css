@@ -145,6 +145,12 @@
 .grid > .recent {
   grid-column: span 4;
 }
+.grid > .wide {
+  grid-column: span 8;
+}
+.grid > .half {
+  grid-column: span 6;
+}
 .card {
   border: 1px solid var(--c-rule);
   border-radius: 12px;
@@ -360,8 +366,12 @@
   }
   .grid > *,
   .grid > .waf,
-  .grid > .recent {
+  .grid > .recent,
+  .grid > .half {
     grid-column: span 6;
+  }
+  .grid > .wide {
+    grid-column: span 12;
   }
 }
 @media (max-width: 48em) {
@@ -370,7 +380,9 @@
   }
   .grid > *,
   .grid > .waf,
-  .grid > .recent {
+  .grid > .recent,
+  .grid > .wide,
+  .grid > .half {
     grid-column: span 12;
   }
   .title {
@@ -391,4 +403,74 @@
 
 .note a {
   color: var(--c-crimson);
+}
+
+/* security section */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 12px;
+  font-family: var(--c-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+}
+.section::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-rule);
+}
+.section + .grid,
+.section + .tiles {
+  margin-top: 0;
+}
+.grid + .section {
+  margin-top: 32px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.kpis + .grid {
+  margin-top: 16px;
+}
+.footText {
+  font-size: 12px;
+  color: var(--c-ink-3);
+}
+.legendRow {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(var(--c-ink-rgb) / 6%);
+}
+.postureBar {
+  margin: 16px 0 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13.5px;
+}
+@media (max-width: 75em) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 48em) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

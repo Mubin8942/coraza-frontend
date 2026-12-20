@@ -212,7 +212,45 @@ export const eventQuery = (q) => {
   return { query: { bool: { filter } }, from: (page - 1) * size, size };
 };
 
-const request = (url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, tls = {} } = {}) =>
+// The periods the Dashboard and Projects pages chart, in steps of one bucket each.
+const WINDOWS = {
+  '1h': { span: 3_600_000, step: 300_000, interval: '5m' },
+  '24h': { span: 86_400_000, step: 3_600_000, interval: '1h' },
+  '7d': { span: 7 * 86_400_000, step: 21_600_000, interval: '6h' },
+};
+// what the charts call a threat: rules matched, and what was or would have been stopped for it
+export const THREATS = ['blocked', 'monitored', 'staged', 'flagged'];
+
+/**
+ * The period a chart covers: whole steps ending with the one now running,
+ * and the period before it to compare with. Null for a range not offered.
+ */
+export const eventWindow = (range, nowMs) => {
+  const name = range || '24h';
+  const w = Object.hasOwn(WINDOWS, name) ? WINDOWS[name] : null;
+  if (!w) return null;
+  const end = Math.ceil((nowMs + 1) / w.step) * w.step;
+  return { range: name, step: w.step, interval: w.interval, start: end - w.span, end, previous: end - 2 * w.span };
+};
+
+const iso = (t) => new Date(t).toISOString();
+const byDisposition = { terms: { field: 'apifw.disposition', size: 10 } };
+const counts = (agg) => Object.fromEntries((agg?.buckets || []).map((b) => [b.key, b.doc_count]));
+const ranked = (agg) => (agg?.buckets || []).map((b) => ({ key: b.key, n: b.doc_count }));
+const histogram = (w, aggs) => ({
+  date_histogram: { field: '@timestamp', fixed_interval: w.interval, min_doc_count: 0, extended_bounds: { min: w.start, max: w.end - 1 } },
+  aggs,
+});
+/** One entry per step of the window, empty steps included. */
+const timelineOf = (agg, w, pick) => {
+  const at = new Map((agg?.buckets || []).map((b) => [Number(b.key), b]));
+  const out = [];
+  for (let t = w.start; t < w.end; t += w.step) out.push({ t, ...pick(at.get(t)) });
+  return out;
+};
+const ms = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+
+const request =(url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, tls = {} } = {}) =>
   new Promise((resolve, reject) => {
     const u = new URL(url);
     const secure = u.protocol === 'https:';
@@ -756,7 +794,9 @@ export const createFirewall = (cfg, deps = {}) => {
     // Each project, by the label project=<name> on its objects, and what it
     // holds. Names and descriptions made on the Projects page are kept in the
     // console's store; a project named only by labels is listed all the same.
-    'GET projects': async () => {
+    'GET projects': async ({ query }) => {
+      const w = eventWindow(query.get('range'), now());
+      if (!w) throw new FwError(400, 'invalid_request', 'range');
       const [snap, saved] = await Promise.all([snapshot(), savedProjects()]);
       const by = new Map();
       const get = (name) => {
@@ -772,25 +812,43 @@ export const createFirewall = (cfg, deps = {}) => {
       for (const x of snap.services) if (x.project) get(x.project).services++;
       for (const p of snap.policies) if (p.project) get(p.project).policies++;
       const list = [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
-      // events of the last 24 hours, by the routes each project holds; unknown without an event store
-      let counts = null;
+      // events of the window, by the routes each project holds; unknown without an event store
+      let buckets = null;
       const withRoutes = list.filter((p) => p.routeIds.length);
       if (fw.opensearch?.url && withRoutes.length) {
         try {
           const d = await search({
             size: 0,
-            query: { bool: { filter: [{ range: { '@timestamp': { gte: 'now-24h' } } }] } },
-            aggs: { projects: { filters: { filters: Object.fromEntries(withRoutes.map((p) => [p.name, { terms: { 'route.id': p.routeIds } }])) } } },
+            track_total_hits: false,
+            query: { bool: { filter: [{ range: { '@timestamp': { gte: iso(w.start), lt: iso(w.end) } } }] } },
+            aggs: {
+              projects: {
+                filters: { filters: Object.fromEntries(withRoutes.map((p) => [p.name, { terms: { 'route.id': p.routeIds } }])) },
+                aggs: {
+                  dispositions: byDisposition,
+                  timeline: histogram(w, { threats: { filter: { terms: { 'apifw.disposition': THREATS } } } }),
+                  threats: { filter: { terms: { 'apifw.disposition': THREATS } }, aggs: { categories: { terms: { field: 'apifw.categories', size: 3 } } } },
+                },
+              },
+            },
           });
-          counts = Object.fromEntries(Object.entries(d.aggregations?.projects?.buckets || {}).map(([k, v]) => [k, v.doc_count]));
+          buckets = d.aggregations?.projects?.buckets || {};
         } catch {
-          counts = null;
+          buckets = null;
         }
       }
+      const known = buckets !== null || (!!fw.opensearch?.url && !withRoutes.length);
+      const activityOf = (b) => ({
+        dispositions: counts(b?.dispositions),
+        timeline: timelineOf(b?.timeline, w, (x) => ({ n: x?.doc_count ?? 0, threats: x?.threats?.doc_count ?? 0 })),
+        categories: ranked(b?.threats?.categories),
+      });
       return {
+        window: { range: w.range, step: w.step, start: w.start, end: w.end },
         projects: list.map(({ routeIds: _ids, ...p }) => ({
           ...p,
-          events: counts ? (counts[p.name] ?? 0) : fw.opensearch?.url && !withRoutes.length ? 0 : null,
+          events: known ? (buckets?.[p.name]?.doc_count ?? 0) : null,
+          activity: known ? activityOf(buckets?.[p.name]) : null,
         })),
       };
     },
@@ -817,6 +875,55 @@ export const createFirewall = (cfg, deps = {}) => {
         aggs: { dispositions: { terms: { field: 'apifw.disposition', size: 10 } } },
       });
       return { dispositions: Object.fromEntries((d.aggregations?.dispositions?.buckets || []).map((x) => [x.key, x.doc_count])) };
+    },
+    // What the Dashboard charts: events by time and disposition, and the
+    // threats among them by attack type, rule, country and route, against
+    // the period before. Counts only: no client address, path or matched
+    // value leaves the event store, so every role may see them.
+    'GET events/overview': async ({ query }) => {
+      const w = eventWindow(query.get('range'), now());
+      if (!w) throw new FwError(400, 'invalid_request', 'range');
+      const d = await search({
+        size: 0,
+        track_total_hits: false,
+        query: { bool: { filter: [{ range: { '@timestamp': { gte: iso(w.previous), lt: iso(w.end) } } }] } },
+        aggs: {
+          previous: { filter: { range: { '@timestamp': { lt: iso(w.start) } } }, aggs: { dispositions: byDisposition } },
+          current: {
+            filter: { range: { '@timestamp': { gte: iso(w.start) } } },
+            aggs: {
+              dispositions: byDisposition,
+              timeline: histogram(w, { dispositions: byDisposition }),
+              threats: {
+                filter: { terms: { 'apifw.disposition': THREATS } },
+                aggs: {
+                  categories: { terms: { field: 'apifw.categories', size: 8 } },
+                  rules: { terms: { field: 'apifw.rule_ids', size: 8 } },
+                  countries: { terms: { field: 'source.geo.country_iso_code', size: 8 } },
+                  routes: { terms: { field: 'route.id', size: 8 }, aggs: { name: { terms: { field: 'route.name', size: 1 } }, dispositions: byDisposition } },
+                },
+              },
+              stopped: { filter: { terms: { 'apifw.disposition': ['blocked', 'rejected'] } }, aggs: { reasons: { terms: { field: 'apifw.reason', size: 10 } } } },
+              inspection: { filter: { term: { 'apifw.engine.status': 'ok' } }, aggs: { ms: { percentiles: { field: 'apifw.engine.latency_ms', percents: [50, 95, 99] } } } },
+            },
+          },
+        },
+      });
+      const cur = d.aggregations?.current;
+      const threats = cur?.threats;
+      const pct = cur?.inspection?.ms?.values || {};
+      return {
+        window: { range: w.range, step: w.step, start: w.start, end: w.end },
+        dispositions: counts(cur?.dispositions),
+        previous: counts(d.aggregations?.previous?.dispositions),
+        timeline: timelineOf(cur?.timeline, w, (b) => ({ d: counts(b?.dispositions) })),
+        categories: ranked(threats?.categories),
+        rules: ranked(threats?.rules),
+        countries: ranked(threats?.countries),
+        routes: (threats?.routes?.buckets || []).map((b) => ({ id: b.key, name: b.name?.buckets?.[0]?.key || '', n: b.doc_count, d: counts(b.dispositions) })),
+        reasons: ranked(cur?.stopped?.reasons),
+        inspection: { n: cur?.inspection?.doc_count ?? 0, p50: ms(pct['50.0']), p95: ms(pct['95.0']), p99: ms(pct['99.0']) },
+      };
     },
   };
 

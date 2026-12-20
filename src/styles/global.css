@@ -16,6 +16,20 @@
   --c-ink-rgb: 23 18 26;
   --c-surface-2: #faf8f9;
   --c-hover: #faf6f8;
+  /* chart colours (components/charts). Each set was checked for readers with
+     red-green colour blindness against this theme's paper; the yellow is
+     below 3:1 on white, so every chart that uses it names its values too. */
+  --viz-blocked: #c30d42;
+  --viz-allowed: #eda100;
+  --viz-flagged: #6250d6;
+  --viz-blocking: #008300;
+  --viz-staging: #2a78d6;
+  --viz-monitor: #eda100;
+  --viz-off: #8a8089;
+  --viz-unknown: rgb(var(--c-ink-rgb) / 22%);
+  --viz-traffic: #4e4552;
+  --viz-grid: rgb(var(--c-ink-rgb) / 8%);
+  --viz-empty: rgb(var(--c-ink-rgb) / 5%);
 }
 
 /* Dark theme (Settings > Appearance). Ink becomes the light colour and
@@ -31,6 +45,14 @@
   --c-surface-2: #1c171f;
   --c-hover: #221b25;
   --c-plum-deep: #6b1d61;
+  --viz-blocked: #e64675;
+  --viz-allowed: #c98500;
+  --viz-flagged: #9085e9;
+  --viz-blocking: #0ca30c;
+  --viz-staging: #3987e5;
+  --viz-monitor: #c98500;
+  --viz-off: #8e8592;
+  --viz-traffic: #c4bbc7;
   --mantine-color-body: var(--c-paper);
   --mantine-color-text: var(--c-ink);
   color-scheme: dark;

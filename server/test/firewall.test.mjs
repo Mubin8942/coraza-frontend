@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { adminSegments, editorRefusal } from '../admin-guard.mjs';
-import { createFirewall, decideAccess, enforcement, eventQuery, prune, validateAccess } from '../firewall.mjs';
+import { createFirewall, decideAccess, enforcement, eventQuery, eventWindow, prune, validateAccess } from '../firewall.mjs';
 import { H, listen, login, post, startApp } from './helpers.mjs';
 
 const NEW_PW = 'Gateway-Secure-2026';
@@ -155,6 +155,21 @@ describe('policies and lists', () => {
       assert.equal(q(s).error, e, s);
     }
   });
+  it('charts whole steps of a window offered, ending with the step now running', () => {
+    const at = Date.UTC(2026, 11, 20, 10, 17, 5);
+    const day = eventWindow('24h', at);
+    assert.equal(day.end, Date.UTC(2026, 11, 20, 11));
+    assert.equal((day.end - day.start) / day.step, 24);
+    assert.equal(day.previous, day.start - 86_400_000);
+    const hour = eventWindow('1h', at);
+    assert.deepEqual([hour.end, (hour.end - hour.start) / hour.step, hour.interval], [Date.UTC(2026, 11, 20, 10, 20), 12, '5m']);
+    const week = eventWindow('7d', at);
+    assert.deepEqual([week.end, (week.end - week.start) / week.step], [Date.UTC(2026, 11, 20, 12), 28]);
+    // on a step's first millisecond, that step is the one running
+    assert.equal(eventWindow('24h', Date.UTC(2026, 11, 20, 10)).end, Date.UTC(2026, 11, 20, 11));
+    assert.equal(eventWindow(null, at).range, '24h');
+    for (const r of ['2d', '__proto__', 'constructor', '24H']) assert.equal(eventWindow(r, at), null, r);
+  });
 });
 
 describe('/ui/fw', () => {
@@ -170,6 +185,8 @@ describe('/ui/fw', () => {
   // what the fake event store answers for its data stream and for a search
   let osStream;
   let osSearch;
+  // builds the body of a search's answer from the search, when a test sets it
+  let osAnswer;
   const call = (path, { role = 'admin', method = 'GET', body, headers = {} } = {}) =>
     fetch(`${a.url}${path}`, {
       method,
@@ -189,6 +206,7 @@ describe('/ui/fw', () => {
         }
         searches.push({ auth: req.headers.authorization, body: JSON.parse(b) });
         if (osSearch !== 200) return res.writeHead(osSearch, { 'content-type': 'application/json' }).end('{}');
+        if (osAnswer) return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(osAnswer(JSON.parse(b))));
         res.writeHead(200, { 'content-type': 'application/json' }).end(
           JSON.stringify({ hits: { total: { value: 1 }, hits: [{ _source: { event_id: 'e1', source: { ip: '192.0.2.1' } } }] }, aggregations: { dispositions: { buckets: [{ key: 'blocked', doc_count: 3 }] } } })
         );
@@ -238,6 +256,7 @@ describe('/ui/fw', () => {
     composed.length = 0;
     osStream = 200;
     osSearch = 200;
+    osAnswer = null;
     searches.length = 0;
     gw.put('/global_rules/apifw', ruleOf());
     gw.put('/plugin_configs/default', { plugins: { 'apifw-policy': { ...policy('default'), _meta: {} } } });
@@ -263,6 +282,8 @@ describe('/ui/fw', () => {
       ['GET', '/bindings', undefined, 200, 200, 200],
       ['GET', '/events', undefined, 200, 200, 403],
       ['GET', '/events/summary', undefined, 200, 200, 200],
+      ['GET', '/events/overview', undefined, 200, 200, 200],
+      ['GET', '/projects', undefined, 200, 200, 200],
       ['GET', '/events/health', undefined, 200, 200, 403],
       ['POST', '/policies/check', { policy: policy('x') }, 200, 200, 403],
       ['PUT', '/bindings', { kind: 'route', id: 'plain', policy: 'strict' }, 200, 200, 403],
@@ -340,6 +361,67 @@ describe('/ui/fw', () => {
       const r = await call('/ui/fw/events');
       assert.equal(r.status, 502);
       assert.deepEqual(await r.json(), { error: 'events_unavailable', detail: 'HTTP 401' });
+    });
+  });
+
+  describe('events/overview: what the Dashboard charts', () => {
+    const buckets = (o) => Object.entries(o).map(([key, doc_count]) => ({ key, doc_count }));
+
+    it('asks for counts only, over the window and the one before it', async () => {
+      const r = await call('/ui/fw/events/overview?range=1h', { role: 'viewer' });
+      assert.equal(r.status, 200);
+      const q = searches.find((x) => x.body?.aggs?.current).body;
+      const { gte, lt } = q.query.bool.filter[0].range['@timestamp'];
+      assert.equal(Date.parse(lt) - Date.parse(gte), 2 * 3_600_000);
+      assert.equal(q.size, 0);
+      assert.equal(q.aggs.current.aggs.timeline.date_histogram.fixed_interval, '5m');
+      // nothing that names a client or what it sent
+      assert.doesNotMatch(JSON.stringify(q), /source\.ip|url\.path|user_agent|findings|query_keys/);
+      assert.equal((await call('/ui/fw/events/overview?range=2d')).status, 400);
+    });
+
+    it('fills every step, and shapes what the store found', async () => {
+      osAnswer = (q) => {
+        const start = q.aggs.current.aggs.timeline.date_histogram.extended_bounds.min;
+        return {
+          aggregations: {
+            previous: { doc_count: 9, dispositions: { buckets: buckets({ clean: 8, blocked: 1 }) } },
+            current: {
+              doc_count: 14,
+              dispositions: { buckets: buckets({ clean: 10, blocked: 3, monitored: 1 }) },
+              // the store leaves out steps with nothing in them at either end
+              timeline: { buckets: [{ key: start + 300_000, doc_count: 4, dispositions: { buckets: buckets({ clean: 3, blocked: 1 }) } }] },
+              threats: {
+                doc_count: 4,
+                categories: { buckets: buckets({ sqli: 3, xss: 1 }) },
+                rules: { buckets: [{ key: 942100, doc_count: 3 }] },
+                countries: { buckets: buckets({ BD: 2 }) },
+                routes: { buckets: [{ key: 'own', doc_count: 4, name: { buckets: buckets({ orders: 4 }) }, dispositions: { buckets: buckets({ blocked: 3, monitored: 1 }) } }] },
+              },
+              stopped: { doc_count: 3, reasons: { buckets: buckets({ waf: 2, rate_limit: 1 }) } },
+              inspection: { doc_count: 13, ms: { values: { '50.0': 0.8123, '95.0': 2.456, '99.0': null } } },
+            },
+          },
+        };
+      };
+      const o = await (await call('/ui/fw/events/overview?range=1h')).json();
+      assert.equal(o.window.range, '1h');
+      assert.equal(o.timeline.length, 12);
+      assert.deepEqual(o.timeline[1], { t: o.window.start + 300_000, d: { clean: 3, blocked: 1 } });
+      assert.deepEqual(o.timeline[0], { t: o.window.start, d: {} });
+      assert.deepEqual([o.dispositions, o.previous], [{ clean: 10, blocked: 3, monitored: 1 }, { clean: 8, blocked: 1 }]);
+      assert.deepEqual(o.rules, [{ key: 942100, n: 3 }]);
+      assert.deepEqual(o.routes, [{ id: 'own', name: 'orders', n: 4, d: { blocked: 3, monitored: 1 } }]);
+      assert.deepEqual(o.reasons, [{ key: 'waf', n: 2 }, { key: 'rate_limit', n: 1 }]);
+      assert.deepEqual(o.inspection, { n: 13, p50: 0.81, p95: 2.46, p99: null });
+    });
+
+    it('an empty store charts zeros', async () => {
+      osAnswer = () => ({ aggregations: {} });
+      const o = await (await call('/ui/fw/events/overview')).json();
+      assert.equal(o.timeline.length, 24);
+      assert.ok(o.timeline.every((x) => Object.keys(x.d).length === 0));
+      assert.deepEqual([o.categories, o.routes, o.inspection], [[], [], { n: 0, p50: null, p95: null, p99: null }]);
     });
   });
 
@@ -460,13 +542,55 @@ describe('/ui/fw', () => {
       const { projects } = await (await call('/ui/fw/projects', { role: 'viewer' })).json();
       const by = Object.fromEntries(projects.map((p) => [p.name, p]));
       assert.deepEqual(projects.map((p) => p.name), ['billing', 'demo', 'selfcare']);
-      assert.deepEqual(by.billing, { name: 'billing', description: 'Invoices', routes: 0, services: 0, policies: 0, events: 0 });
+      const { activity, ...billing } = by.billing;
+      assert.deepEqual(billing, { name: 'billing', description: 'Invoices', routes: 0, services: 0, policies: 0, events: 0 });
+      assert.equal(activity.timeline.length, 24);
+      assert.ok(activity.timeline.every((x) => x.n === 0 && x.threats === 0));
       assert.deepEqual([by.demo.routes, by.demo.services, by.demo.policies], [2, 1, 0]);
       assert.equal(by.selfcare.policies, 1);
       // events are counted by the project's routes, in one search
       const q = searches.find((x) => x.body?.aggs?.projects);
       assert.deepEqual(Object.keys(q.body.aggs.projects.filters.filters), ['demo']);
       assert.deepEqual(q.body.aggs.projects.filters.filters.demo, { terms: { 'route.id': ['own', 'plain'] } });
+    });
+
+    it('charts each project\'s requests and threats over the window', async () => {
+      gw.put('/routes/own', { uri: '/own', labels: { project: 'demo' } });
+      osAnswer = (q) => {
+        const start = q.aggs.projects.aggs.timeline.date_histogram.extended_bounds.min;
+        return {
+          aggregations: {
+            projects: {
+              buckets: {
+                demo: {
+                  doc_count: 7,
+                  dispositions: { buckets: [{ key: 'clean', doc_count: 5 }, { key: 'blocked', doc_count: 2 }] },
+                  timeline: { buckets: [{ key: start + 6 * 21_600_000, doc_count: 7, threats: { doc_count: 2 } }] },
+                  threats: { doc_count: 2, categories: { buckets: [{ key: 'xss', doc_count: 2 }] } },
+                },
+              },
+            },
+          },
+        };
+      };
+      const r = await (await call('/ui/fw/projects?range=7d')).json();
+      assert.equal(r.window.range, '7d');
+      // billing, made by the test before, is kept by the console
+      const demo = r.projects.find((p) => p.name === 'demo');
+      assert.equal(demo.events, 7);
+      assert.deepEqual(demo.activity.dispositions, { clean: 5, blocked: 2 });
+      assert.deepEqual(demo.activity.categories, [{ key: 'xss', n: 2 }]);
+      assert.equal(demo.activity.timeline.length, 28);
+      assert.deepEqual(demo.activity.timeline[6], { t: r.window.start + 6 * 21_600_000, n: 7, threats: 2 });
+      assert.equal((await call('/ui/fw/projects?range=forever')).status, 400);
+    });
+
+    it('without an event store, activity is not known', async () => {
+      gw.put('/routes/own', { uri: '/own', labels: { project: 'demo' } });
+      osSearch = 503;
+      const { projects } = await (await call('/ui/fw/projects')).json();
+      const demo = projects.find((p) => p.name === 'demo');
+      assert.deepEqual([demo.events, demo.activity], [null, null]);
     });
   });
 

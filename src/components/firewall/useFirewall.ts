@@ -15,12 +15,12 @@
  * limitations under the License.
  */
 import { notifications } from '@mantine/notifications';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { fwApi,FwRequestError } from '@/config/firewall';
+import { type ChartRange, fwApi, FwRequestError } from '@/config/firewall';
 import { queryClient } from '@/config/global';
 import type { Resources } from '@/config/i18n';
 import { authAtom } from '@/stores/global';
@@ -43,12 +43,14 @@ export const useFwBindings = () => {
 };
 export const useFwSummary = (enabled: boolean) =>
   useQuery({ queryKey: [KEY, 'summary'], queryFn: fwApi.summary, enabled, refetchInterval: 60_000, retry: false });
+export const useFwOverview = (range: ChartRange, enabled: boolean) =>
+  useQuery({ queryKey: [KEY, 'overview', range], queryFn: () => fwApi.overview(range), enabled, refetchInterval: 60_000, retry: false, placeholderData: keepPreviousData });
 export const useFwEvents = (search: string) =>
   useQuery({ queryKey: [KEY, 'events', search], queryFn: () => fwApi.events(new URLSearchParams(search)), retry: false });
 
-export const useFwProjects = () => {
+export const useFwProjects = (range: ChartRange) => {
   const enabled = useHasFirewall();
-  return useQuery({ queryKey: [KEY, 'projects'], queryFn: fwApi.projects, enabled, retry: false, refetchInterval: 60_000 });
+  return useQuery({ queryKey: [KEY, 'projects', range], queryFn: () => fwApi.projects(range), enabled, retry: false, refetchInterval: 60_000, placeholderData: keepPreviousData });
 };
 
 export const useFwEventsHealth = (enabled: boolean) =>

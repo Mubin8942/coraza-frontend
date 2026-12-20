@@ -550,6 +550,119 @@
       "nodes_other": "{{count}} nodes",
       "totalNodes_one": "{{count}} backend node",
       "totalNodes_other": "{{count}} backend nodes"
+    },
+    "sections": {
+      "security": "Security",
+      "gateway": "Gateway configuration"
+    },
+    "security": {
+      "kpi": {
+        "requests": "Requests",
+        "blocked": "Blocked",
+        "blockedSub": "{{pct}} of requests",
+        "allowed": "Let through",
+        "allowedSub": "would have been blocked; the policy only monitors",
+        "allowedNone": "no request was let through",
+        "inspection": "Inspection, p95",
+        "inspectionSub": "added to each inspected request · median {{p50}} ms",
+        "inspectionNone": "no request was inspected in this period",
+        "inspected_one": "{{n}} request inspected",
+        "inspected_other": "{{n}} requests inspected",
+        "gaps": "Inspection gaps",
+        "gapsOk": "every request got a verdict",
+        "gapsBad": "forwarded without a verdict from the engine",
+        "loading": "Loading"
+      },
+      "threat": {
+        "blocked": "Blocked",
+        "allowed": "Let through",
+        "flagged": "Flagged"
+      },
+      "threatHint": {
+        "blocked": "Stopped by the WAF, an access list or a rate limit",
+        "allowed": "Would have been stopped, but the policy or the emergency switch only monitors",
+        "flagged": "Rules matched below the blocking threshold, or only staged rules would have blocked"
+      },
+      "timeline": {
+        "title": "Traffic and threats",
+        "requests": "Requests",
+        "threats": "Threats",
+        "aside": "{{n}} threats · {{pct}} of requests",
+        "empty": "No requests in this period",
+        "label": "Requests and threats in each step of the period"
+      },
+      "posture": {
+        "title": "Protection",
+        "figure": "of {{total}} routes block attacks",
+        "label": "Routes by the mode their requests are inspected in",
+        "unknown": "Not known",
+        "none": "No routes yet.",
+        "switched": "The emergency switch is on: every route is in {{mode}}.",
+        "exposed": "Routes that let threats through",
+        "exposedNone": "No route let a threat through in this period.",
+        "letThrough": "{{n}} let through",
+        "manage": "Protected routes"
+      },
+      "categories": {
+        "title": "Attack types",
+        "empty": "No attacks in this period."
+      },
+      "category": {
+        "sqli": "SQL injection",
+        "xss": "Cross-site scripting",
+        "rce": "Command injection",
+        "lfi": "Path traversal",
+        "rfi": "Remote file inclusion",
+        "ssrf": "Server-side request forgery",
+        "xxe": "XML external entity",
+        "php-injection": "PHP injection",
+        "java-injection": "Java injection",
+        "generic-injection": "Other injection",
+        "ldap-injection": "LDAP injection",
+        "session-fixation": "Session fixation",
+        "multipart": "Malformed multipart",
+        "protocol": "Protocol violation",
+        "scanner": "Scanners and bots",
+        "generic": "Other",
+        "data-leakage": "Data leakage",
+        "rate_limit": "Rate limit",
+        "access": "Access list"
+      },
+      "reasons": {
+        "title": "Why requests were stopped",
+        "empty": "Nothing was stopped in this period."
+      },
+      "reason": {
+        "waf": "Attack signatures (WAF)",
+        "ip_denied": "IP access list",
+        "geo_denied": "Country access list",
+        "rate_limit": "Rate limit",
+        "rate_limit_unavailable": "Rate limit could not be counted",
+        "body_too_large": "Body over the size limit",
+        "body_encoding_unsupported": "Body encoding not supported",
+        "body_undecodable": "Body could not be decoded",
+        "engine_unavailable": "No verdict from the engine"
+      },
+      "countries": {
+        "title": "Where threats come from",
+        "empty": "No country is known for this period's threats.",
+        "hint": "Where the client's address is registered, not where the person is."
+      },
+      "routes": {
+        "title": "Most targeted routes",
+        "empty": "No route saw a threat in this period.",
+        "noProject": "no project"
+      },
+      "rules": {
+        "title": "Rules matched most",
+        "empty": "No rule matched in this period.",
+        "own": "policy rule"
+      },
+      "off": {
+        "title": "Security events are not connected",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). The console needs OPENSEARCH_URL, and the firewall's global rule an events address.",
+        "link": "See what is missing"
+      }
     }
   },
   "dashboard": {
@@ -1286,12 +1399,11 @@
     "singular": "Project",
     "none": "Unassigned",
     "picker": "Project",
-    "lede": "What each project holds. A project is the label project=<name> on its routes, services, upstreams and policies.",
+    "lede": "Each project's traffic, threats and protection. A project is the label project=<name> on its routes, services, upstreams and policies.",
     "searchHint": "Project name",
     "routes": "routes",
     "services": "services",
     "policies": "policies",
-    "events": "events, 24 h",
     "new": "New project",
     "name": "Name",
     "nameHint": "Letters, digits, . _ and -. Label routes, services and upstreams with project:<name> to put them in it.",
@@ -1302,6 +1414,69 @@
     "empty": "No projects yet. Create one, or label a route with project:<name>.",
     "fieldHint": "Groups it with its project's routes, services and policies. Projects are made on the Projects page.",
     "noneChosen": "No project",
-    "noneYet": "No projects yet: make one on the Projects page"
+    "noneYet": "No projects yet: make one on the Projects page",
+    "kpi": {
+      "projects": "Projects",
+      "requests": "Requests",
+      "threats": "Threats",
+      "allowed": "Let through",
+      "routes_one": "{{count}} route in projects",
+      "routes_other": "{{count}} routes in projects",
+      "share": "{{pct}} of their requests",
+      "allowedSub": "would have been blocked"
+    },
+    "heat": {
+      "title": "Threat activity by project",
+      "hint": "Threats through each project's routes in each step: blocked, let through and flagged.",
+      "empty": "No project has routes yet.",
+      "threats_one": "threat",
+      "threats_other": "threats",
+      "requests_one": "request",
+      "requests_other": "requests",
+      "total": "{{n}} req"
+    },
+    "card": {
+      "requests": "requests",
+      "blocked": "blocked",
+      "allowed": "let through",
+      "routes": "routes",
+      "traffic": "Requests",
+      "threats": "Threats",
+      "protection": "{{n}} of {{total}} routes block",
+      "noRoutes": "No routes in this project yet",
+      "quiet": "No threats in this period",
+      "eventsOff": "Events are not connected",
+      "services_one": "{{count}} service",
+      "services_other": "{{count}} services",
+      "policies_one": "{{count}} policy",
+      "policies_other": "{{count}} policies"
+    }
+  },
+  "charts": {
+    "range": {
+      "label": "Period",
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days"
+    },
+    "period": {
+      "1h": "the previous hour",
+      "24h": "the previous 24 h",
+      "7d": "the previous 7 days"
+    },
+    "delta": {
+      "new": "none in {{period}}",
+      "same": "same as {{period}}",
+      "vs": "vs {{period}}"
+    },
+    "soFar": "so far",
+    "time": "Time",
+    "fewer": "Fewer",
+    "more": "More",
+    "last": {
+      "1h": "in the last hour",
+      "24h": "in the last 24 hours",
+      "7d": "in the last 7 days"
+    }
   }
 }

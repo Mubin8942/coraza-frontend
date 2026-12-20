@@ -240,13 +240,48 @@ export const fwApi = {
     call<{ ip: string; country: string | null; refused: string | null; trusted: boolean; enforced: boolean }>(`/access/test?ip=${encodeURIComponent(ip)}`),
   events: (q: URLSearchParams) => call<{ total: number; pageSize: number; events: FwEvent[] }>(`/events?${q}`),
   summary: () => call<{ dispositions: Partial<Record<Disposition, number>> }>('/events/summary'),
+  overview: (range: ChartRange) => call<EventsOverview>(`/events/overview?range=${range}`),
   eventsHealth: () => call<EventsHealth>('/events/health'),
-  projects: () => call<{ projects: ProjectInfo[] }>('/projects'),
+  projects: (range: ChartRange) => call<{ window: EventWindow; projects: ProjectInfo[] }>(`/projects?range=${range}`),
   createProject: (name: string, description: string) => call<object>('/projects', { method: 'POST', body: { name, description } }),
 };
 
-/** A project: what holds its label, and its events of the last 24 hours (null: not known). */
-export type ProjectInfo = { name: string; description: string; routes: number; services: number; policies: number; events: number | null };
+/** The periods the Dashboard and Projects pages chart. */
+export type ChartRange = '1h' | '24h' | '7d';
+export const CHART_RANGES: ChartRange[] = ['1h', '24h', '7d'];
+/** Times in milliseconds: steps of `step` from `start`, the last one still running at `end`. */
+export type EventWindow = { range: ChartRange; step: number; start: number; end: number };
+export type Counts = Partial<Record<Disposition, number>>;
+export type Ranked<K = string> = { key: K; n: number };
+
+/** What the Dashboard charts (server/firewall.mjs, GET events/overview): counts only. */
+export type EventsOverview = {
+  window: EventWindow;
+  dispositions: Counts;
+  /** the period of the same length before the window */
+  previous: Counts;
+  timeline: { t: number; d: Counts }[];
+  /** among threats: rules matched, stopped, or would have been */
+  categories: Ranked[];
+  rules: Ranked<number>[];
+  countries: Ranked[];
+  routes: { id: string; name: string; n: number; d: Counts }[];
+  /** why requests were stopped (apifw.reason) */
+  reasons: Ranked[];
+  /** the round trip to the engine, added to each inspected request; null without inspected requests */
+  inspection: { n: number; p50: number | null; p95: number | null; p99: number | null };
+};
+
+/** A project: what holds its label, and the events of its routes in the window (null: not known). */
+export type ProjectInfo = {
+  name: string;
+  description: string;
+  routes: number;
+  services: number;
+  policies: number;
+  events: number | null;
+  activity: { dispositions: Counts; timeline: { t: number; n: number; threats: number }[]; categories: Ranked[] } | null;
+};
 
 /** Each hop an event takes from the gateway to this console. */
 export type EventsHealth = {

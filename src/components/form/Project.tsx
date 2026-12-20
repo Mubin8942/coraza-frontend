@@ -21,13 +21,16 @@ import { type FieldValues, useController, type UseControllerProps } from 'react-
 import { useTranslation } from 'react-i18next';
 
 import { useFwProjects } from '@/components/firewall/useFirewall';
+import { useChartRange } from '@/stores/chartRange';
 import type { APISIXType } from '@/types/schema/apisix';
 
 import { PROJECT_LABEL, withProject } from './project-label';
 
 export const FormItemProject = <T extends FieldValues>(props: UseControllerProps<T>) => {
   const { t } = useTranslation();
-  const { data } = useFwProjects();
+  // the period the Projects page shows, so both read the same answer
+  const [range] = useChartRange();
+  const { data } = useFwProjects(range);
   const {
     field: { value, onChange, disabled },
   } = useController<T>(props);

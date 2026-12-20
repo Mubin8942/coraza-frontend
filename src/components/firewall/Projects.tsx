@@ -14,21 +14,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Projects: an overview of what each project holds.
+// Projects: each project's traffic, threats and protection over the chosen
+// period, and a heatmap to compare them.
 import { Button, Modal, Textarea, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Heatmap, HeatScale } from '@/components/charts/Heatmap';
+import { Columns, RangePicker, SegmentBar, Sparkline, StatTile } from '@/components/charts/parts';
+import { compact, full, percent } from '@/components/charts/scale';
+import { isCategory, POSTURE_COLOR, POSTURE_KEYS, postureOf, sumOf, threatsOf } from '@/components/dashboard/groups';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { fwApi } from '@/config/firewall';
+import { type ChartRange, type EventWindow, fwApi, type ProjectInfo, type RouteBinding, type SwitchMode } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
+import { useChartRange } from '@/stores/chartRange';
 import { matchesSearch } from '@/utils/search';
 
 import classes from './Firewall.module.css';
 import { FwErrorBox } from './parts';
-import { refreshFirewall, useFwNotify,useFwProjects } from './useFirewall';
+import css from './Projects.module.css';
+import { refreshFirewall, useFwBindings, useFwNotify, useFwProjects, useFwStatus } from './useFirewall';
 
 const NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 
@@ -83,48 +90,210 @@ const NewProject = ({ opened, onClose }: { opened: boolean; onClose: () => void 
   );
 };
 
-const Stat = ({ value, label }: { value: number | null; label: string }) => (
+type Posture = ReturnType<typeof postureOf>;
+
+/** Totals over every project, and the steps of the window summed. */
+const Portfolio = ({ projects, range }: { projects: ProjectInfo[]; range: ChartRange }) => {
+  const { t } = useTranslation();
+  const routes = projects.reduce((n, p) => n + p.routes, 0);
+  const known = projects.filter((p) => p.activity);
+  const requests = known.reduce((n, p) => n + (p.events ?? 0), 0);
+  const threats = known.map((p) => threatsOf(p.activity!.dispositions));
+  const threatTotal = threats.reduce((n, x) => n + sumOf(x), 0);
+  const allowed = threats.reduce((n, x) => n + x.allowed, 0);
+  const steps = known[0]?.activity?.timeline.length ?? 0;
+  const sumAt = (pick: (x: { n: number; threats: number }) => number) =>
+    Array.from({ length: steps }, (_, i) => known.reduce((n, p) => n + pick(p.activity!.timeline[i]), 0));
+  return (
+    <div className={css.kpis}>
+      <StatTile
+        label={t('projects.kpi.projects')}
+        value={projects.length}
+        sub={t(routes === 1 ? 'projects.kpi.routes_one' : 'projects.kpi.routes_other', { count: routes })}
+      />
+      <StatTile label={t('projects.kpi.requests')} value={known.length ? compact(requests) : '–'} sub={t(`charts.last.${range}`)} foot={steps > 0 && <Sparkline values={sumAt((x) => x.n)} />} />
+      <StatTile
+        label={t('projects.kpi.threats')}
+        dot="var(--viz-blocked)"
+        value={known.length ? compact(threatTotal) : '–'}
+        sub={known.length ? t('projects.kpi.share', { pct: percent(threatTotal, requests) }) : undefined}
+        foot={steps > 0 && <Columns values={sumAt((x) => x.threats)} color="var(--viz-blocked)" />}
+      />
+      <StatTile label={t('projects.kpi.allowed')} dot="var(--viz-allowed)" value={known.length ? compact(allowed) : '–'} sub={known.length ? t('projects.kpi.allowedSub') : undefined} />
+    </div>
+  );
+};
+
+const ThreatMap = ({ projects, window, fetching }: { projects: ProjectInfo[]; window: EventWindow; fetching: boolean }) => {
+  const { t } = useTranslation();
+  const rows = projects
+    .filter((p) => p.activity && p.routes > 0)
+    .map((p) => ({ p, threats: sumOf(threatsOf(p.activity!.dispositions)) }))
+    .sort((a, b) => b.threats - a.threats || a.p.name.localeCompare(b.p.name));
+  const times = rows[0]?.p.activity!.timeline.map((x) => x.t) ?? [];
+  return (
+    <section className={css.panel}>
+      <header className={css.panelHead}>
+        <div>
+          <h2>{t('projects.heat.title')}</h2>
+          <p>{t('projects.heat.hint')}</p>
+        </div>
+        <HeatScale />
+      </header>
+      {rows.length === 0 ? (
+        <p className={table.empty}>{t('projects.heat.empty')}</p>
+      ) : (
+        <Heatmap
+          times={times}
+          step={window.step}
+          range={window.range}
+          fetching={fetching}
+          unit={(n) => t(n === 1 ? 'projects.heat.threats_one' : 'projects.heat.threats_other')}
+          contextUnit={(n) => t(n === 1 ? 'projects.heat.requests_one' : 'projects.heat.requests_other')}
+          rows={rows.map(({ p, threats }) => ({
+            key: p.name,
+            label: p.name,
+            cells: p.activity!.timeline.map((x) => x.threats),
+            context: p.activity!.timeline.map((x) => x.n),
+            total: (
+              <>
+                {full(threats)}
+                <small>{t('projects.heat.total', { n: compact(p.events ?? 0) })}</small>
+              </>
+            ),
+          }))}
+        />
+      )}
+    </section>
+  );
+};
+
+const Figure = ({ value, label, dot }: { value: string; label: string; dot?: string }) => (
   <div>
-    <dd>{value === null ? '–' : value.toLocaleString('en-US')}</dd>
-    <dt>{label}</dt>
+    <dd>{value}</dd>
+    <dt>
+      {dot && <span className={css.dot} style={{ background: dot }} />}
+      {label}
+    </dt>
   </div>
 );
+
+const ProjectCard = ({ p, posture, fetching }: { p: ProjectInfo; posture: Posture; fetching: boolean }) => {
+  const { t } = useTranslation();
+  const a = p.activity;
+  const threats = a ? threatsOf(a.dispositions) : null;
+  const total = sumOf(posture);
+  const parts = POSTURE_KEYS.map((k) => ({ key: k, label: k === 'unknown' ? t('overview.security.posture.unknown') : t(`firewall.mode.${k}`), color: POSTURE_COLOR[k], value: posture[k] }));
+  return (
+    <section className={css.card}>
+      <div className={css.cardHead}>
+        <span className={css.name}>{p.name}</span>
+        <span className={classes.tag}>{`label project=${p.name}`}</span>
+      </div>
+      {p.description && <div className={css.desc}>{p.description}</div>}
+
+      {p.routes === 0 ? (
+        <p className={css.quiet}>{t('projects.card.noRoutes')}</p>
+      ) : a ? (
+        <div className={fetching ? css.fetching : undefined}>
+          <div className={css.trendLabels}>
+            <span>
+              <i style={{ background: 'var(--viz-traffic)' }} />
+              {t('projects.card.traffic')}
+            </span>
+            <span>
+              <i style={{ background: 'var(--viz-blocked)' }} />
+              {t('projects.card.threats')}
+            </span>
+          </div>
+          <Sparkline values={a.timeline.map((x) => x.n)} height={36} />
+          <div className={css.strip}>
+            <Columns values={a.timeline.map((x) => x.threats)} color="var(--viz-blocked)" height={16} />
+          </div>
+        </div>
+      ) : (
+        <p className={css.quiet}>{t('projects.card.eventsOff')}</p>
+      )}
+
+      {p.routes > 0 && (
+      <dl className={css.figures}>
+        <Figure value={p.events === null ? '–' : compact(p.events)} label={t('projects.card.requests')} />
+        <Figure value={threats ? compact(threats.blocked) : '–'} label={t('projects.card.blocked')} dot="var(--viz-blocked)" />
+        <Figure value={threats ? compact(threats.allowed) : '–'} label={t('projects.card.allowed')} dot="var(--viz-allowed)" />
+        <Figure value={String(p.routes)} label={t('projects.card.routes')} />
+      </dl>
+      )}
+
+      {total > 0 && (
+        <div className={css.protect}>
+          <SegmentBar parts={parts} height={8} label={t('overview.security.posture.label')} />
+          <span>{t('projects.card.protection', { n: posture.blocking, total })}</span>
+        </div>
+      )}
+
+      {a && p.routes > 0 && (
+        <div className={css.chips}>
+          {a.categories.length === 0 ? (
+            <span className={css.quiet}>{t('projects.card.quiet')}</span>
+          ) : (
+            a.categories.map((c) => (
+              <span key={c.key} className={css.chip}>
+                {isCategory(c.key) ? t(`overview.security.category.${c.key}`) : c.key}
+                <b>{full(c.n)}</b>
+              </span>
+            ))
+          )}
+        </div>
+      )}
+
+      <div className={css.foot}>
+        {t(p.services === 1 ? 'projects.card.services_one' : 'projects.card.services_other', { count: p.services })} ·{' '}
+        {t(p.policies === 1 ? 'projects.card.policies_one' : 'projects.card.policies_other', { count: p.policies })}
+      </div>
+    </section>
+  );
+};
+
+const byProject = (routes: RouteBinding[], installed: boolean, sw?: SwitchMode) => {
+  const groups = new Map<string, RouteBinding[]>();
+  for (const r of routes) if (r.project) groups.set(r.project, [...(groups.get(r.project) ?? []), r]);
+  return (name: string) => postureOf(groups.get(name) ?? [], installed, sw);
+};
 
 export const ProjectsPage = () => {
   const { t } = useTranslation();
   const access = useAccess();
-  const { data, error } = useFwProjects();
+  const [range, setRange] = useChartRange();
+  const { data, error, isFetching, isPlaceholderData } = useFwProjects(range);
+  const { data: bindings } = useFwBindings();
+  const { data: status } = useFwStatus();
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
-  const projects = (data?.projects ?? []).filter((p) => matchesSearch(q, p.name, p.description));
+  const fetching = isFetching && isPlaceholderData;
+  const all = data?.projects ?? [];
+  const projects = all.filter((p) => matchesSearch(q, p.name, p.description));
+  const postureFor = useMemo(() => byProject(bindings?.routes ?? [], !!bindings?.installed, status?.switch.mode), [bindings, status?.switch.mode]);
   return (
     <>
       <PageHeader title={t('sources.projects')} desc={t('projects.lede')} />
       {error && <FwErrorBox error={error} fallback={t('firewall.errors.load')} />}
       <div className={classes.stack}>
-        <div className={classes.filterBar}>
+        <div className={css.toolbar}>
           <TextInput label={t('search.label')} placeholder={t('projects.searchHint')} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={320} />
-          {access.firewall && (
-            <Button variant="gradient" onClick={() => setAdding(true)}>
-              {t('projects.new')}
-            </Button>
-          )}
+          <div className={css.toolbarEnd}>
+            <RangePicker value={range} onChange={setRange} />
+            {access.firewall && (
+              <Button variant="gradient" onClick={() => setAdding(true)}>
+                {t('projects.new')}
+              </Button>
+            )}
+          </div>
         </div>
-        <div className={classes.cards}>
+        {data && all.length > 0 && <Portfolio projects={projects} range={range} />}
+        {data && all.some((p) => p.activity) && <ThreatMap projects={projects} window={data.window} fetching={fetching} />}
+        <div className={css.cards}>
           {projects.map((p) => (
-            <section key={p.name} className={classes.item}>
-              <div className={classes.itemHead} style={{ marginBottom: 0 }}>
-                <span>{p.name}</span>
-                <span className={classes.tag}>{`label project=${p.name}`}</span>
-              </div>
-              <div className={table.desc}>{p.description}</div>
-              <dl className={classes.stats}>
-                <Stat value={p.routes} label={t('projects.routes')} />
-                <Stat value={p.services} label={t('projects.services')} />
-                <Stat value={p.policies} label={t('projects.policies')} />
-                <Stat value={p.events} label={t('projects.events')} />
-              </dl>
-            </section>
+            <ProjectCard key={p.name} p={p} posture={postureFor(p.name)} fetching={fetching} />
           ))}
         </div>
         {data && !projects.length && <p className={table.empty}>{data.projects.length ? t('search.noMatch') : t('projects.empty')}</p>}

@@ -19,15 +19,18 @@ import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { RangePicker } from '@/components/charts/parts';
 import { DispositionBadge } from '@/components/firewall/parts';
-import { useFwBindings, useFwStatus, useFwSummary } from '@/components/firewall/useFirewall';
+import { refreshFirewall, useFwBindings, useFwStatus, useFwSummary, useHasFirewall } from '@/components/firewall/useFirewall';
 import type { NavRoute } from '@/config/navRoutes';
+import { useChartRange } from '@/stores/chartRange';
 import { timeAgo } from '@/utils/relativeTime';
 import IconArrow from '~icons/tabler/arrow-up-right';
 import IconRefresh from '~icons/tabler/refresh';
 import IconShield from '~icons/tabler/shield-check';
 
 import classes from './Overview.module.css';
+import { SecuritySection } from './Security';
 import {
   FIREWALL_PLUGIN,
   type Item,
@@ -117,6 +120,9 @@ const FirewallNote = () => {
 export const Overview = () => {
   const { t } = useTranslation();
   const { data, isLoading, isFetching, updatedAt, refetch } = useOverview();
+  // with the console server: the firewall's events and protection come first
+  const firewall = useHasFirewall();
+  const [range, setRange] = useChartRange();
   const waf = wafCoverage(data);
   const pct = waf.total ? Math.round((waf.protected / waf.total) * 100) : 0;
   const plugins = pluginUsage(data).slice(0, 8);
@@ -143,11 +149,22 @@ export const Overview = () => {
             <span className={classes.dot}>.</span>
           </h1>
         </div>
-        <button type="button" className={classes.refresh} onClick={() => refetch()} disabled={isFetching}>
-          <IconRefresh className={clsx(isFetching && classes.spin)} aria-hidden />
-          {updatedAt ? t('overview.updated', { time: new Date(updatedAt).toLocaleTimeString('en-GB') }) : t('overview.refresh')}
-        </button>
+        <div className={classes.controls}>
+          {firewall && <RangePicker value={range} onChange={setRange} />}
+          <button type="button" className={classes.refresh} onClick={() => Promise.all([refetch(), firewall && refreshFirewall()])} disabled={isFetching}>
+            <IconRefresh className={clsx(isFetching && classes.spin)} aria-hidden />
+            {updatedAt ? t('overview.updated', { time: new Date(updatedAt).toLocaleTimeString('en-GB') }) : t('overview.refresh')}
+          </button>
+        </div>
       </div>
+
+      {firewall && (
+        <>
+          <h2 className={classes.section}>{t('overview.sections.security')}</h2>
+          <SecuritySection range={range} />
+          <h2 className={classes.section}>{t('overview.sections.gateway')}</h2>
+        </>
+      )}
 
       <div className={classes.tiles}>
         {TILES.map((k) => (
@@ -156,44 +173,47 @@ export const Overview = () => {
       </div>
 
       <div className={classes.grid}>
-        <Card
-          className={classes.waf}
-          title={t('overview.waf.title')}
-          aside={<IconShield className={classes.cardIcon} aria-hidden />}
-        >
-          {waf.total === 0 ? (
-            <Empty>{t('overview.waf.none')}</Empty>
-          ) : (
-            <>
-              <div className={classes.wafStat}>
-                <span className={classes.wafPct}>{pct}%</span>
-                <span className={classes.wafText}>{t('overview.waf.protected', { n: waf.protected, total: waf.total })}</span>
-              </div>
-              <div className={classes.bar} role="img" aria-label={`${pct}%`}>
-                <span style={{ width: `${pct}%` }} />
-              </div>
-              {waf.firewall && <FirewallNote />}
-              {waf.unprotected.length === 0 ? (
-                <p className={classes.good}>{t('overview.waf.allGood')}</p>
-              ) : (
-                <>
-                  <div className={classes.subhead}>{t('overview.waf.missingTitle')}</div>
-                  <ul className={classes.list}>
-                    {waf.unprotected.slice(0, 6).map((r) => (
-                      <li key={idOf('routes', r)}>
-                        <DetailLink k="routes" item={r} className={classes.rowLink}>
-                          <span className={classes.rowName}>{nameOf('routes', r)}</span>
-                          <span className={classes.mono}>{String(r.value.uri ?? (r.value.uris as string[] | undefined)?.[0] ?? '')}</span>
-                        </DetailLink>
-                      </li>
-                    ))}
-                  </ul>
-                  {waf.unprotected.length > 6 && <p className={classes.more}>{t('overview.waf.more', { n: waf.unprotected.length - 6 })}</p>}
-                </>
-              )}
-            </>
-          )}
-        </Card>
+        {/* the Protection card replaces it when the console knows each route's mode */}
+        {!firewall && (
+          <Card
+            className={classes.waf}
+            title={t('overview.waf.title')}
+            aside={<IconShield className={classes.cardIcon} aria-hidden />}
+          >
+            {waf.total === 0 ? (
+              <Empty>{t('overview.waf.none')}</Empty>
+            ) : (
+              <>
+                <div className={classes.wafStat}>
+                  <span className={classes.wafPct}>{pct}%</span>
+                  <span className={classes.wafText}>{t('overview.waf.protected', { n: waf.protected, total: waf.total })}</span>
+                </div>
+                <div className={classes.bar} role="img" aria-label={`${pct}%`}>
+                  <span style={{ width: `${pct}%` }} />
+                </div>
+                {waf.firewall && <FirewallNote />}
+                {waf.unprotected.length === 0 ? (
+                  <p className={classes.good}>{t('overview.waf.allGood')}</p>
+                ) : (
+                  <>
+                    <div className={classes.subhead}>{t('overview.waf.missingTitle')}</div>
+                    <ul className={classes.list}>
+                      {waf.unprotected.slice(0, 6).map((r) => (
+                        <li key={idOf('routes', r)}>
+                          <DetailLink k="routes" item={r} className={classes.rowLink}>
+                            <span className={classes.rowName}>{nameOf('routes', r)}</span>
+                            <span className={classes.mono}>{String(r.value.uri ?? (r.value.uris as string[] | undefined)?.[0] ?? '')}</span>
+                          </DetailLink>
+                        </li>
+                      ))}
+                    </ul>
+                    {waf.unprotected.length > 6 && <p className={classes.more}>{t('overview.waf.more', { n: waf.unprotected.length - 6 })}</p>}
+                  </>
+                )}
+              </>
+            )}
+          </Card>
+        )}
 
         <Card title={t('overview.ssl.title')}>
           {data.ssls === null ? (
@@ -220,7 +240,7 @@ export const Overview = () => {
           )}
         </Card>
 
-        <Card title={t('overview.recent.title')} className={classes.recent}>
+        <Card title={t('overview.recent.title')} className={firewall ? classes.wide : classes.recent}>
           {recent.length === 0 ? (
             <Empty>{t('overview.recent.empty')}</Empty>
           ) : (
@@ -238,7 +258,7 @@ export const Overview = () => {
           )}
         </Card>
 
-        <Card title={t('overview.plugins.title')}>
+        <Card title={t('overview.plugins.title')} className={clsx(firewall && classes.half)}>
           {plugins.length === 0 ? (
             <Empty>{t('overview.plugins.empty')}</Empty>
           ) : (
@@ -256,7 +276,7 @@ export const Overview = () => {
           )}
         </Card>
 
-        <Card title={t('overview.upstreams.title')} aside={<span className={classes.asideText}>{t(totalNodes === 1 ? 'overview.upstreams.totalNodes_one' : 'overview.upstreams.totalNodes_other', { count: totalNodes })}</span>}>
+        <Card title={t('overview.upstreams.title')} className={clsx(firewall && classes.half)} aside={<span className={classes.asideText}>{t(totalNodes === 1 ? 'overview.upstreams.totalNodes_one' : 'overview.upstreams.totalNodes_other', { count: totalNodes })}</span>}>
           {upstreams.length === 0 ? (
             <Empty>{t('overview.upstreams.empty')}</Empty>
           ) : (
