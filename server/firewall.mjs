@@ -233,6 +233,85 @@ export const eventWindow = (range, nowMs) => {
   return { range: name, step: w.step, interval: w.interval, start: end - w.span, end, previous: end - 2 * w.span };
 };
 
+// ---------- engine monitoring ----------
+// finer steps than the Dashboard's: the Overview watches the engines closely
+const MONITOR_WINDOWS = {
+  '30m': { span: 1_800_000, step: 60_000, interval: '1m' },
+  '1h': { span: 3_600_000, step: 60_000, interval: '1m' },
+  '6h': { span: 21_600_000, step: 300_000, interval: '5m' },
+  '24h': { span: 86_400_000, step: 900_000, interval: '15m' },
+  '7d': { span: 7 * 86_400_000, step: 7_200_000, interval: '2h' },
+  '30d': { span: 30 * 86_400_000, step: 43_200_000, interval: '12h' },
+  '60d': { span: 60 * 86_400_000, step: 86_400_000, interval: '1d' },
+};
+export const monitorWindow = (range, nowMs) => {
+  const name = range || '24h';
+  const w = Object.hasOwn(MONITOR_WINDOWS, name) ? MONITOR_WINDOWS[name] : null;
+  if (!w) return null;
+  const end = Math.ceil((nowMs + 1) / w.step) * w.step;
+  return { range: name, step: w.step, interval: w.interval, start: end - w.span, end, previous: end - 2 * w.span };
+};
+
+const PROM_LINE = /^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{([^}]*)\})?\s+(\S+)/;
+const PROM_LABEL = /([a-zA-Z_][a-zA-Z0-9_]*)="((?:[^"\\]|\\.)*)"/g;
+/** The samples of a Prometheus text exposition: [{ name, labels, value }]. */
+export const parseMetrics = (text) => {
+  const out = [];
+  for (const line of String(text).split('\n', 5000)) {
+    if (!line || line[0] === '#') continue;
+    const m = PROM_LINE.exec(line);
+    if (!m) continue;
+    const value = Number(m[3]);
+    if (!Number.isFinite(value)) continue;
+    const labels = {};
+    for (const [, k, v] of (m[2] || '').matchAll(PROM_LABEL)) labels[k] = v;
+    out.push({ name: m[1], labels, value });
+  }
+  return out;
+};
+
+/** What the Overview shows of one engine's metrics, with rates against the previous reading. */
+export const engineFigures = (samples, prev, at) => {
+  const one = (name) => samples.find((x) => x.name === name)?.value ?? null;
+  const sum = (name, ok = () => true) => samples.filter((x) => x.name === name && ok(x.labels)).reduce((a, x) => a + x.value, 0);
+  const isInspect = (l) => String(l.op || '').startsWith('inspect');
+  const counters = {
+    cpu: one('process_cpu_seconds_total'),
+    inspections: sum('apifw_engine_requests_total', isInspect),
+    failed: sum('apifw_engine_requests_total', (l) => isInspect(l) && l.status !== 'ok'),
+    queueSum: one('apifw_engine_queue_wait_seconds_sum'),
+    queueCount: one('apifw_engine_queue_wait_seconds_count'),
+  };
+  const dt = prev ? (at - prev.at) / 1000 : 0;
+  const rate = (k) => (dt >= 1 && counters[k] !== null && prev[k] !== null && counters[k] >= prev[k] ? (counters[k] - prev[k]) / dt : null);
+  const dq = prev && counters.queueCount !== null && prev.queueCount !== null ? counters.queueCount - prev.queueCount : 0;
+  const started = one('process_start_time_seconds');
+  const synced = one('apifw_engine_policy_sync_last_success_timestamp_seconds');
+  return {
+    counters: { at, ...counters },
+    figures: {
+      uptimeSec: started ? Math.max(0, Math.round(at / 1000 - started)) : null,
+      cpuCores: rate('cpu'),
+      rssBytes: one('process_resident_memory_bytes'),
+      heapBytes: one('go_memstats_heap_inuse_bytes'),
+      goroutines: one('go_goroutines'),
+      openFds: one('process_open_fds'),
+      inflight: one('apifw_engine_inflight_inspections'),
+      inflightLarge: one('apifw_engine_inflight_large_inspections'),
+      connections: one('apifw_engine_connections'),
+      inspections: counters.inspections,
+      failed: counters.failed,
+      perSec: rate('inspections'),
+      failedPerSec: rate('failed'),
+      queueWaitMs: dq > 0 ? ((counters.queueSum - prev.queueSum) / dq) * 1000 : null,
+      policies: one('apifw_engine_policies'),
+      rejected: one('apifw_engine_policies_rejected'),
+      syncAgeSec: synced ? Math.max(0, Math.round(at / 1000 - synced)) : null,
+      bodyOverLimit: one('apifw_engine_body_over_policy_limit_total'),
+    },
+  };
+};
+
 const iso = (t) => new Date(t).toISOString();
 const byDisposition = { terms: { field: 'apifw.disposition', size: 10 } };
 const counts = (agg) => Object.fromEntries((agg?.buckets || []).map((b) => [b.key, b.doc_count]));
@@ -266,7 +345,8 @@ const request =(url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, t
         } catch {
           // not JSON; the status still says enough
         }
-        resolve({ status: res.statusCode || 0, data });
+        // the text as well when it is not JSON (an engine's metrics)
+        resolve({ status: res.statusCode || 0, data, ...(data === null ? { text } : {}) });
       });
     });
     r.on('timeout', () => r.destroy(new Error('timeout')));
@@ -369,6 +449,8 @@ export const createFirewall = (cfg, deps = {}) => {
   const now = deps.now || (() => Date.now());
   const check = deps.checkPolicy || (fw.apifwctl ? apifwctlChecker({ path: fw.apifwctl, crsDir: fw.crsDir }) : null);
   const compose = deps.checkCompose || check?.compose || null;
+  // the last reading of each engine's counters, for rates
+  const lastReading = new Map();
   const resolveHosts = deps.resolveHosts || (async (host) => (await lookup(host, { all: true })).map((a) => a.address));
 
   // ---------- Admin API ----------
@@ -904,6 +986,107 @@ export const createFirewall = (cfg, deps = {}) => {
       await deps.store.put('meta', { username: PROJECTS_KEY, list: latest.filter((p) => p.name !== name) });
       audit({ event: 'project_deleted', project: name });
       return {};
+    },
+    // The engines, watched: live figures from each engine's metrics, and
+    // inspections and their time from the event store. Counts and times
+    // only, so every role may see them.
+    'GET engines/monitor': async ({ query }) => {
+      const w = monitorWindow(query.get('range'), now());
+      if (!w) throw new FwError(400, 'invalid_request', 'range');
+      const live = async () => {
+        if (!fw.engineUrl) return { configured: false, list: [] };
+        let hosts;
+        try {
+          hosts = (await resolveHosts(new URL(fw.engineUrl).hostname)).slice(0, 50);
+        } catch (e) {
+          return { configured: true, error: e.code || e.message, list: [] };
+        }
+        const one = async (address) => {
+          try {
+            const [st, mx] = await Promise.all([
+              request(`${engineBase(address)}/status`, { timeoutMs: 3000 }),
+              request(`${engineBase(address)}/metrics`, { timeoutMs: 3000 }),
+            ]);
+            if (st.status !== 200 || !isObject(st.data)) throw new Error(`HTTP ${st.status}`);
+            const at = now();
+            const text = mx.text || '';
+            const { counters, figures } = engineFigures(mx.status === 200 ? parseMetrics(text.slice(0, 2_000_000)) : [], lastReading.get(address), at);
+            lastReading.set(address, counters);
+            const d = st.data;
+            const cap = isObject(d.capacity) ? d.capacity : {};
+            return {
+              address,
+              reachable: true,
+              ready: !!d.ready,
+              version: String(d.version || '').slice(0, 40),
+              coraza: String(d.coraza || '').slice(0, 40),
+              crs: Array.isArray(d.crs) ? d.crs.filter((x) => typeof x === 'string').slice(0, 20) : [],
+              geoip: !!d.geoip?.loaded,
+              firewallApplied: d.sync?.firewall_applied ?? null,
+              capacity: { concurrent: Number(cap.max_concurrent) || null, large: Number(cap.max_concurrent_large) || null, queueWaitMs: Number(cap.queue_wait_ms) || null },
+              metrics: mx.status === 200,
+              ...figures,
+            };
+          } catch (e) {
+            return { address, reachable: false, ready: false, error: e.code || e.message };
+          }
+        };
+        const list = await Promise.all(hosts.map(one));
+        // forget engines that are gone, so the map stays as small as the cluster
+        for (const a of lastReading.keys()) if (!hosts.includes(a)) lastReading.delete(a);
+        return { configured: true, list };
+      };
+      const history = async () => {
+        if (!fw.opensearch?.url) return null;
+        const engineAggs = {
+          status: { terms: { field: 'apifw.engine.status', size: 10 } },
+          ms: { percentiles: { field: 'apifw.engine.latency_ms', percents: [50, 95, 99] } },
+          firewall: { avg: { field: 'apifw.timing.firewall_ms' } },
+        };
+        const inspected = { filter: { exists: { field: 'apifw.engine.status' } }, aggs: engineAggs };
+        try {
+          const d = await search({
+            size: 0,
+            track_total_hits: false,
+            query: { bool: { filter: [{ range: { '@timestamp': { gte: iso(w.previous), lt: iso(w.end) } } }] } },
+            aggs: {
+              previous: { filter: { range: { '@timestamp': { lt: iso(w.start) } } }, aggs: { dispositions: byDisposition } },
+              current: {
+                filter: { range: { '@timestamp': { gte: iso(w.start) } } },
+                aggs: { dispositions: byDisposition, engine: inspected, timeline: histogram(w, { dispositions: byDisposition, engine: inspected }) },
+              },
+            },
+          });
+          const cur = d.aggregations?.current || {};
+          const p = cur.engine?.ms?.values || {};
+          return {
+            dispositions: counts(cur.dispositions),
+            previous: counts(d.aggregations?.previous?.dispositions),
+            status: counts(cur.engine?.status),
+            p50: ms(p['50.0']),
+            p95: ms(p['95.0']),
+            p99: ms(p['99.0']),
+            firewallMs: ms(cur.engine?.firewall?.value),
+            timeline: timelineOf(cur.timeline, w, (b) => {
+              const st = counts(b?.engine?.status);
+              const v = b?.engine?.ms?.values || {};
+              return {
+                d: counts(b?.dispositions),
+                ok: st.ok || 0,
+                failed: Object.entries(st).reduce((n, [k, c]) => n + (k === 'ok' ? 0 : c), 0),
+                p50: ms(v['50.0']),
+                p95: ms(v['95.0']),
+                p99: ms(v['99.0']),
+                firewall: ms(b?.engine?.firewall?.value),
+              };
+            }),
+          };
+        } catch (e) {
+          return { error: e.code || e.message };
+        }
+      };
+      const [engines, events] = await Promise.all([live(), history()]);
+      return { window: { range: w.range, step: w.step, start: w.start, end: w.end }, engines, events };
     },
     // counts only, no client addresses, so every role may see them
     'GET events/summary': async () => {

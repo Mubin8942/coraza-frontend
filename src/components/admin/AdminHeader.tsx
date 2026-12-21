@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Header of the Admin Area: one title, three tabs, like Plugin Management.
+// Header of the Admin Area: one title, four tabs, like Plugin Management.
 // Each tab is its own route, so links and browser history work.
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -24,12 +24,13 @@ import tabs from '@/components/plugins/PluginManagement.module.css';
 
 import { useConsoleUsers } from './useConsoleUsers';
 
-export type AdminTab = 'general' | 'security' | 'users';
+export type AdminTab = 'general' | 'security' | 'users' | 'engine';
 
-const TABS: { key: AdminTab; to: '/admin/general' | '/admin/security' | '/admin/user-management' }[] = [
+const TABS: { key: AdminTab; to: '/admin/general' | '/admin/security' | '/admin/user-management' | '/admin/engine' }[] = [
   { key: 'general', to: '/admin/general' },
   { key: 'security', to: '/admin/security' },
   { key: 'users', to: '/admin/user-management' },
+  { key: 'engine', to: '/admin/engine' },
 ];
 
 export const AdminHeader = ({ active }: { active: AdminTab }) => {

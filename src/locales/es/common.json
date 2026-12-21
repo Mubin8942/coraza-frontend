@@ -808,12 +808,14 @@
     "tabs": {
       "general": "General",
       "security": "Security",
-      "users": "User Management"
+      "users": "User Management",
+      "engine": "Motor Coraza"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
-      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "Estado y configuración del firewall: cada motor, sus conjuntos de reglas y sus actualizaciones programadas, y cómo se tratan las solicitudes cuando un motor no responde."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1284,8 +1286,6 @@
         "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
         "check": "Check again"
       },
-      "prev": "Newer",
-      "next": "Older",
       "detail": {
         "title": "Event",
         "incident": "Incident",
@@ -1313,7 +1313,16 @@
         "note": "El gateway mide los tiempos de los plugins al microsegundo; el total y el upstream vienen de nginx, al milisegundo.",
         "dropped": "{{count}} manejadores más no listados.",
         "short": "firewall {{ms}}"
-      }
+      },
+      "live": {
+        "auto": "Actualizar cada 5 s",
+        "refresh": "Actualizar",
+        "updated": "Actualizado {{time}}",
+        "paused": "En pausa mientras hay un evento abierto · actualizado {{time}}"
+      },
+      "showing": "{{from}}–{{to}} de",
+      "capped": "Solo se pueden paginar los {{n}} más recientes; acote los filtros para ver los anteriores.",
+      "pages": "Páginas"
     },
     "form": {
       "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
@@ -1495,6 +1504,88 @@
         "plugin": "Después, el plugin {{plugin}} la rechazó con {{status}}, antes de llegar al backend.",
         "gateway": "Después, el gateway respondió {{status}} sin llegar al backend: ninguna ruta coincidió o un plugin la rechazó.",
         "upstream": "El backend respondió {{status}}."
+      }
+    },
+    "monitor": {
+      "title": "Resumen del firewall",
+      "lede": "Qué hizo el firewall con su tráfico y cómo están los motores Coraza que lo respaldan.",
+      "updated": "En directo · actualizado {{time}}",
+      "engines": "Motores ({{n}})",
+      "kpi": {
+        "engines": "Motores listos",
+        "allReady": "Todos responden y están listos",
+        "someDown": "{{n}} no listos",
+        "rate": "Inspecciones",
+        "now": "por segundo, ahora",
+        "p95": "Tiempo del motor p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "Tiempo del firewall por solicitud",
+        "addedSub": "media, política y motor juntos",
+        "failed": "Inspecciones fallidas",
+        "failedSub": "{{pct}} % de {{total}} en el periodo",
+        "inflight": "En curso / capacidad",
+        "inflightSub": "CPU {{cpu}} núcleos · memoria {{mem}}"
+      },
+      "chart": {
+        "title": "Inspecciones y su duración",
+        "inspections": "Inspecciones",
+        "ok": "Inspeccionadas",
+        "failed": "Fallidas o agotadas",
+        "p95": "Tiempo del motor p95 (ms)",
+        "p50": "Tiempo del motor p50 (ms)",
+        "firewall": "Tiempo del firewall por solicitud (ms)",
+        "empty": "No hay inspecciones en este periodo.",
+        "noEvents": "No hay almacén de eventos configurado o no responde: las cifras en directo siguen llegando de los motores."
+      },
+      "engine": {
+        "noAnswer": "Sin respuesta: {{why}}",
+        "inflight": "En curso",
+        "cpu": "CPU",
+        "cores": "{{n}} núcleos",
+        "memory": "Memoria",
+        "rate": "Inspecciones",
+        "failedRate": "Fallidas",
+        "queue": "Espera en cola (media)",
+        "total": "Desde el inicio",
+        "failedTotal": "{{n}} fallidas",
+        "policies": "Políticas",
+        "policiesValue": "{{n}} cargadas · {{rejected}} rechazadas",
+        "sync": "Última sincronización de políticas",
+        "ago": "hace {{time}}",
+        "firewall": "Regla global del gateway",
+        "applied": "Aplicada",
+        "notApplied": "No aplicada",
+        "crs": "Conjuntos de reglas",
+        "geo": "Base de datos de países",
+        "runtime": "Ejecución",
+        "runtimeValue": "{{goroutines}} goroutines · heap {{heap}} · {{conns}} conexiones",
+        "noMetrics": "Las métricas del motor no responden; solo se muestra su estado.",
+        "sub": "Activo desde hace {{time}} · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 min",
+        "1h": "1 hora",
+        "6h": "6 horas",
+        "24h": "24 horas",
+        "7d": "7 días",
+        "30d": "30 días",
+        "60d": "60 días",
+        "label": "Periodo",
+        "prev": {
+          "30m": "los 30 min anteriores",
+          "1h": "la hora anterior",
+          "6h": "las 6 horas anteriores",
+          "24h": "el día anterior",
+          "7d": "la semana anterior",
+          "30d": "los 30 días anteriores",
+          "60d": "los 60 días anteriores"
+        }
+      },
+      "results": {
+        "title": "Resultados · últimas {{range}}",
+        "summary": "{{total}} solicitudes · {{stopped}} detenidas ({{pct}})",
+        "share": "{{pct}} de las solicitudes",
+        "chart": "Solicitudes por resultado"
       }
     }
   },

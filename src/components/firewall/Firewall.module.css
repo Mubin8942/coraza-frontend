@@ -385,3 +385,36 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.liveBar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: var(--c-ink-3);
+}
+
+.liveAt {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  background: rgb(47 179 107);
+  border-radius: 50%;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.pagerNote {
+  color: var(--c-ink-3);
+}

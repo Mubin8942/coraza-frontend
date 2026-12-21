@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Drawer, MultiSelect, Select, TextInput } from '@mantine/core';
-import { type FormEvent, useState } from 'react';
+import { Button, Drawer, MultiSelect, Pagination, Select, Switch, TextInput } from '@mantine/core';
+import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RouteLinkBtn } from '@/components/Btn';
@@ -107,18 +107,33 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
   );
 };
 
+const REFRESH_MS = 5000;
+// OpenSearch pages through the first 10,000 hits only
+const MAX_PAGED = 10_000;
+
 export const EventsPage = () => {
   const { t } = useTranslation();
   const [f, setF] = useState<Filters>(EMPTY);
   const [asked, setAsked] = useState(() => ({ filters: EMPTY, page: 1, now: Date.now() }));
   const [open, setOpen] = useState<FwEvent | null>(null);
-  const { data, error, isFetching } = useFwEvents(toQuery(asked.filters, asked.page, asked.now));
+  const [live, setLive] = useState(true);
+  const { data, error, isFetching, dataUpdatedAt } = useFwEvents(toQuery(asked.filters, asked.page, asked.now));
   const search = (e: FormEvent) => {
     e.preventDefault();
     setAsked({ filters: f, page: 1, now: Date.now() });
   };
-  const pages = data ? Math.ceil(Math.min(data.total, 10_000) / data.pageSize) : 0;
-  const go = (d: number) => setAsked({ ...asked, page: asked.page + d });
+  // the window ends at `now`: moving it forward is what brings new events in
+  const refresh = () => setAsked((a) => ({ ...a, now: Date.now() }));
+  useEffect(() => {
+    // not while an event is open or the tab is in the background
+    if (!live || open) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') refresh();
+    }, REFRESH_MS);
+    return () => clearInterval(id);
+  }, [live, open]);
+  const pages = data ? Math.ceil(Math.min(data.total, MAX_PAGED) / data.pageSize) : 0;
+  const first = data ? (asked.page - 1) * data.pageSize + 1 : 0;
 
   return (
     <>
@@ -133,6 +148,18 @@ export const EventsPage = () => {
           {t('firewall.events.filter.search')}
         </Button>
       </form>
+      <div className={classes.liveBar}>
+        <Switch size="sm" checked={live} onChange={(e) => setLive(e.currentTarget.checked)} label={t('firewall.events.live.auto')} />
+        <Button size="compact-sm" variant="default" onClick={refresh} loading={isFetching && !live}>
+          {t('firewall.events.live.refresh')}
+        </Button>
+        {dataUpdatedAt > 0 && (
+          <span className={classes.liveAt} aria-live="polite">
+            {live && !open && <span className={classes.liveDot} />}
+            {t(live && open ? 'firewall.events.live.paused' : 'firewall.events.live.updated', { time: new Date(dataUpdatedAt).toLocaleTimeString() })}
+          </span>
+        )}
+      </div>
       {error && <FwErrorBox error={error} />}
       {(error || data?.total === 0) && <EventDelivery />}
       {data && (
@@ -182,15 +209,12 @@ export const EventsPage = () => {
             {data.events.length === 0 && <p className={table.empty}>{t('firewall.events.empty')}</p>}
           </div>
           <div className={classes.pager}>
-            <span>{t(data.total === 1 ? 'firewall.events.total_one' : 'firewall.events.total_other', { count: data.total })}</span>
-            <span style={{ display: 'flex', gap: 8 }}>
-              <Button size="compact-sm" variant="outline" disabled={asked.page <= 1} onClick={() => go(-1)}>
-                {t('firewall.events.prev')}
-              </Button>
-              <Button size="compact-sm" variant="outline" disabled={asked.page >= pages} onClick={() => go(1)}>
-                {t('firewall.events.next')}
-              </Button>
+            <span>
+              {data.total > 0 && t('firewall.events.showing', { from: first.toLocaleString(), to: (first + data.events.length - 1).toLocaleString() })}{' '}
+              {t(data.total === 1 ? 'firewall.events.total_one' : 'firewall.events.total_other', { count: data.total })}
+              {data.total > MAX_PAGED && <span className={classes.pagerNote}> {t('firewall.events.capped', { n: MAX_PAGED.toLocaleString() })}</span>}
             </span>
+            {pages > 1 && <Pagination size="sm" total={pages} value={Math.min(asked.page, pages)} siblings={1} boundaries={1} onChange={(page) => setAsked({ ...asked, page })} aria-label={t('firewall.events.pages')} />}
           </div>
         </>
       )}

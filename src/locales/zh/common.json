@@ -808,12 +808,14 @@
     "tabs": {
       "general": "General",
       "security": "Security",
-      "users": "User Management"
+      "users": "User Management",
+      "engine": "Coraza 引擎"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
-      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "防火墙的状态与配置：每个引擎、其规则集及定时更新，以及引擎无法响应时如何处理请求。"
     },
     "general": {
       "consoleTitle": "Console",
@@ -1284,8 +1286,6 @@
         "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
         "check": "Check again"
       },
-      "prev": "Newer",
-      "next": "Older",
       "detail": {
         "title": "Event",
         "incident": "Incident",
@@ -1313,7 +1313,16 @@
         "note": "插件耗时由网关以微秒精度测量；总计和上游来自 nginx，精度为毫秒。",
         "dropped": "另有 {{count}} 个处理器未列出。",
         "short": "防火墙 {{ms}}"
-      }
+      },
+      "live": {
+        "auto": "每 5 秒自动刷新",
+        "refresh": "刷新",
+        "updated": "更新于 {{time}}",
+        "paused": "查看事件时已暂停 · 更新于 {{time}}"
+      },
+      "showing": "第 {{from}}–{{to}} 条，共",
+      "capped": "仅可翻阅最新的 {{n}} 条；请缩小筛选范围以查看更早的事件。",
+      "pages": "页"
     },
     "form": {
       "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
@@ -1495,6 +1504,88 @@
         "plugin": "随后插件 {{plugin}} 在请求到达后端之前以 {{status}} 拒绝了它。",
         "gateway": "随后网关在未到达后端的情况下返回 {{status}}：没有匹配的路由，或某个插件拒绝了它。",
         "upstream": "后端返回了 {{status}}。"
+      }
+    },
+    "monitor": {
+      "title": "防火墙概览",
+      "lede": "防火墙如何处理您的流量，以及其背后的 Coraza 引擎运行情况。",
+      "updated": "实时 · 更新于 {{time}}",
+      "engines": "引擎（{{n}}）",
+      "kpi": {
+        "engines": "就绪引擎",
+        "allReady": "全部响应且就绪",
+        "someDown": "{{n}} 个未就绪",
+        "rate": "检测",
+        "now": "每秒，当前",
+        "p95": "引擎耗时 p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "每个请求的防火墙耗时",
+        "addedSub": "平均值，策略与引擎合计",
+        "failed": "失败的检测",
+        "failedSub": "占时间窗口内 {{total}} 次的 {{pct}}%",
+        "inflight": "处理中 / 容量",
+        "inflightSub": "CPU {{cpu}} 核 · 内存 {{mem}}"
+      },
+      "chart": {
+        "title": "检测次数与耗时",
+        "inspections": "检测",
+        "ok": "已检测",
+        "failed": "失败或超时",
+        "p95": "引擎耗时 p95（毫秒）",
+        "p50": "引擎耗时 p50（毫秒）",
+        "firewall": "每个请求的防火墙耗时（毫秒）",
+        "empty": "此时间窗口内没有检测。",
+        "noEvents": "未配置事件存储或其无响应：下方的实时数据仍来自引擎。"
+      },
+      "engine": {
+        "noAnswer": "无响应：{{why}}",
+        "inflight": "处理中",
+        "cpu": "CPU",
+        "cores": "{{n}} 核",
+        "memory": "内存",
+        "rate": "检测",
+        "failedRate": "失败",
+        "queue": "排队等待（平均）",
+        "total": "自启动以来",
+        "failedTotal": "{{n}} 次失败",
+        "policies": "策略",
+        "policiesValue": "已加载 {{n}} · 拒绝 {{rejected}}",
+        "sync": "上次策略同步",
+        "ago": "{{time}} 前",
+        "firewall": "网关全局规则",
+        "applied": "已应用",
+        "notApplied": "未应用",
+        "crs": "规则集",
+        "geo": "国家数据库",
+        "runtime": "运行时",
+        "runtimeValue": "{{goroutines}} 个 goroutine · 堆 {{heap}} · {{conns}} 个连接",
+        "noMetrics": "引擎的指标无响应；仅显示其状态。",
+        "sub": "已运行 {{time}} · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 分钟",
+        "1h": "1 小时",
+        "6h": "6 小时",
+        "24h": "24 小时",
+        "7d": "7 天",
+        "30d": "30 天",
+        "60d": "60 天",
+        "label": "时间范围",
+        "prev": {
+          "30m": "前 30 分钟",
+          "1h": "前一小时",
+          "6h": "前 6 小时",
+          "24h": "前一天",
+          "7d": "前一周",
+          "30d": "前 30 天",
+          "60d": "前 60 天"
+        }
+      },
+      "results": {
+        "title": "结果 · 最近 {{range}}",
+        "summary": "{{total}} 个请求 · 拦截 {{stopped}} 个（{{pct}}）",
+        "share": "占请求的 {{pct}}",
+        "chart": "按结果统计的请求"
       }
     }
   },

@@ -67,8 +67,14 @@ const isTick = (t: number, range: ChartRange) => {
  * The steps the time axis names, in the browser's time zone. A zone whose
  * offset is not whole hours has none of those times; every k-th step then.
  */
+const MAX_TICKS = 8;
 export const tickIndexes = (times: number[], range: ChartRange) => {
   const at = times.flatMap((t, i) => (isTick(t, range) ? [i] : []));
+  // a long window (30 or 60 days) has too many midnights to name: every k-th
+  if (at.length > MAX_TICKS) {
+    const k = Math.ceil(at.length / MAX_TICKS);
+    return at.filter((_, i) => i % k === 0);
+  }
   if (at.length >= 2) return at;
   const k = Math.max(1, Math.ceil(times.length / 6));
   return times.flatMap((_, i) => (i % k === 0 ? [i] : []));

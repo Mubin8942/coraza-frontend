@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { adminSegments, editorRefusal } from '../admin-guard.mjs';
-import { createFirewall, decideAccess, enforcement, eventQuery, eventWindow, prune, validateAccess } from '../firewall.mjs';
+import { createFirewall, decideAccess, engineFigures, enforcement, eventQuery, eventWindow, monitorWindow, parseMetrics, prune, validateAccess } from '../firewall.mjs';
 import { H, listen, login, post, startApp } from './helpers.mjs';
 
 const NEW_PW = 'Gateway-Secure-2026';
@@ -213,9 +213,23 @@ describe('/ui/fw', () => {
       });
     });
     engine = await listen((req, res) => {
+      if (req.url === '/metrics') {
+        return res.writeHead(200, { 'content-type': 'text/plain' }).end(
+          [
+            '# HELP apifw_engine_requests_total Frames.',
+            'apifw_engine_requests_total{op="inspect_request",status="ok"} 90',
+            'apifw_engine_requests_total{op="inspect_request",status="timeout"} 10',
+            'apifw_engine_requests_total{op="ping",status="ok"} 500',
+            'apifw_engine_inflight_inspections 3',
+            'process_resident_memory_bytes 1.5e+08',
+            'go_goroutines 21',
+            'apifw_engine_policies 4',
+          ].join('\n')
+        );
+      }
       const ip = new URL(req.url, 'http://x').searchParams.get('ip');
       res.writeHead(200, { 'content-type': 'application/json' }).end(
-        JSON.stringify(ip ? { country: 'KP' } : { ready: true, version: 'dev', coraza: 'v3.8.1', crs: ['4.31.0'], policies: [], sync: { firewall_applied: true, rejected: { p: 'bad rule' } }, crs_sync: { enabled: true, at: '03:30', next: '2026-12-21T03:30:00Z', last: { finished: '2026-12-20T03:30:05Z', latest: '4.31.0', added: ['4.31.0', 7], errors: ['x'.repeat(5000)] }, extra: 'dropped' } })
+        JSON.stringify(ip ? { country: 'KP' } : { ready: true, version: 'dev', coraza: 'v3.8.1', crs: ['4.31.0'], capacity: { max_concurrent: 4 }, policies: [], sync: { firewall_applied: true, rejected: { p: 'bad rule' } }, crs_sync: { enabled: true, at: '03:30', next: '2026-12-21T03:30:00Z', last: { finished: '2026-12-20T03:30:05Z', latest: '4.31.0', added: ['4.31.0', 7], errors: ['x'.repeat(5000)] }, extra: 'dropped' } })
       );
     });
     const port = new URL(engine.url).port;
@@ -644,6 +658,42 @@ describe('/ui/fw', () => {
     assert.deepEqual([s.checkerSync.enabled, s.checkerSync.at], [true, '04:00']);
   });
 
+  it('watches the engines: their metrics, and inspections from the event store', async () => {
+    osAnswer = (q) => {
+      // the window and the one before it, for the change
+      assert.ok(q.aggs.previous && q.aggs.current.aggs.timeline.date_histogram.fixed_interval === '15m');
+      return {
+        aggregations: {
+          previous: { dispositions: { buckets: [{ key: 'clean', doc_count: 50 }] } },
+          current: {
+            dispositions: { buckets: [{ key: 'clean', doc_count: 80 }, { key: 'blocked', doc_count: 5 }] },
+            engine: { status: { buckets: [{ key: 'ok', doc_count: 84 }, { key: 'timeout', doc_count: 1 }] }, ms: { values: { '50.0': 1.234, '95.0': 3.456, '99.0': 7 } }, firewall: { value: 2.5 } },
+            timeline: { buckets: [] },
+          },
+        },
+      };
+    };
+    const r = await call('/ui/fw/engines/monitor');
+    osAnswer = undefined;
+    assert.equal(r.status, 200);
+    const m = await r.json();
+    assert.equal(m.window.range, '24h');
+    assert.equal(m.engines.list.length, 2);
+    const e = m.engines.list[0];
+    // only inspections count, not pings; no rate before a second reading
+    assert.deepEqual([e.inspections, e.failed, e.inflight, e.goroutines, e.capacity.concurrent, e.perSec], [100, 10, 3, 21, 4, null]);
+    assert.deepEqual([m.events.dispositions, m.events.previous, m.events.status.timeout, m.events.p95, m.events.firewallMs], [{ clean: 80, blocked: 5 }, { clean: 50 }, 1, 3.46, 2.5]);
+    assert.equal(m.events.timeline.length, 96);
+    for (const role of ['editor', 'viewer']) assert.equal((await call('/ui/fw/engines/monitor', { role })).status, 200, role);
+    assert.equal((await call('/ui/fw/engines/monitor?range=90d')).status, 400);
+    // an event store that does not answer leaves the engines' figures
+    osSearch = 503;
+    const down = await (await call('/ui/fw/engines/monitor?range=30m')).json();
+    osSearch = 200;
+    assert.ok(down.events.error);
+    assert.equal(down.engines.list[0].reachable, true);
+  });
+
   it('works out each route\'s policy in the gateway\'s order', async () => {
     const { routes } = await (await call('/ui/fw/bindings')).json();
     const by = Object.fromEntries(routes.map((r) => [r.id, [r.via, r.policy, r.mode, r.missing]]));
@@ -777,5 +827,53 @@ describe('/ui/fw', () => {
     assert.equal((await call('/apisix/admin/plugin_configs/strict', { method: 'DELETE' })).status, 409);
     assert.equal((await call('/apisix/admin/plugin_configs/bundle', { method: 'DELETE' })).status, 200);
     assert.ok(gw.db.has('/global_rules/apifw') && gw.db.has('/plugin_configs/strict'));
+  });
+});
+
+describe('engine metrics', () => {
+  const text = [
+    '# TYPE x counter',
+    'apifw_engine_requests_total{op="inspect_request",status="ok"} 100',
+    'apifw_engine_requests_total{op="inspect_response",status="error"} 4',
+    'apifw_engine_requests_total{op="client_info",status="ok"} 9',
+    'apifw_engine_queue_wait_seconds_sum 0.5',
+    'apifw_engine_queue_wait_seconds_count 100',
+    'process_cpu_seconds_total 10',
+    'process_start_time_seconds 1000',
+    'apifw_engine_policy_sync_last_success_timestamp_seconds 1990',
+    'weird{a="x\\"y"} 1',
+    'broken line',
+    'nan_value NaN',
+  ].join('\n');
+
+  it('reads the text format, labels with escaped quotes included, and skips what is not a sample', () => {
+    const s = parseMetrics(text);
+    assert.equal(s.length, 9);
+    assert.deepEqual(s.find((x) => x.name === 'weird').labels, { a: 'x\\"y' });
+    assert.ok(!s.some((x) => x.name === 'nan_value' || x.name === 'broken'));
+    assert.deepEqual(parseMetrics(''), []);
+  });
+
+  it('turns counters into rates against the previous reading, and never a negative one', () => {
+    const first = engineFigures(parseMetrics(text), undefined, 2_000_000);
+    assert.deepEqual([first.figures.inspections, first.figures.failed, first.figures.perSec, first.figures.uptimeSec, first.figures.syncAgeSec], [104, 4, null, 1000, 10]);
+    const later = text.replace(' 100\n', ' 150\n').replace('seconds_total 10', 'seconds_total 12').replace('sum 0.5', 'sum 1.5').replace('count 100', 'count 150');
+    const second = engineFigures(parseMetrics(later), first.counters, 2_010_000);
+    assert.deepEqual([second.figures.perSec, second.figures.cpuCores, second.figures.queueWaitMs], [5, 0.2, 20]);
+    // a restarted engine starts its counters again: no rate, not a negative one
+    const restarted = engineFigures(parseMetrics(text.replace(' 100\n', ' 1\n')), second.counters, 2_020_000);
+    assert.equal(restarted.figures.perSec, null);
+    // too soon after the last reading to say
+    assert.equal(engineFigures(parseMetrics(later), first.counters, 2_000_500).figures.perSec, null);
+  });
+
+  it('has windows from 30 minutes to 60 days, 24 hours unless asked', () => {
+    assert.equal(monitorWindow(undefined, 0).range, '24h');
+    for (const [r, n] of [['30m', 30], ['1h', 60], ['6h', 72], ['24h', 96], ['7d', 84], ['30d', 60], ['60d', 60]]) {
+      const w = monitorWindow(r, 1_797_000_000_000);
+      assert.equal((w.end - w.start) / w.step, n, r);
+      assert.equal(w.end - w.start, w.start - w.previous, r);
+    }
+    for (const bad of ['90d', 'toString', '__proto__', '']) assert.equal(bad === '' ? monitorWindow(bad, 0).range : monitorWindow(bad, 0), bad === '' ? '24h' : null);
   });
 });

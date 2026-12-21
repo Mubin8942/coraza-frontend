@@ -117,6 +117,61 @@ export type Engine = {
   geoip?: boolean;
   crsSync?: CrsSync;
 };
+/** One engine as the Overview watches it: GET /engines/monitor. Rates are per second since the last reading. */
+export type EngineLive = {
+  address: string;
+  reachable: boolean;
+  ready: boolean;
+  error?: string;
+  version?: string;
+  coraza?: string;
+  crs?: string[];
+  geoip?: boolean;
+  firewallApplied?: boolean | null;
+  capacity?: { concurrent: number | null; large: number | null; queueWaitMs: number | null };
+  metrics?: boolean;
+  uptimeSec?: number | null;
+  cpuCores?: number | null;
+  rssBytes?: number | null;
+  heapBytes?: number | null;
+  goroutines?: number | null;
+  openFds?: number | null;
+  inflight?: number | null;
+  inflightLarge?: number | null;
+  connections?: number | null;
+  inspections?: number;
+  failed?: number;
+  perSec?: number | null;
+  failedPerSec?: number | null;
+  queueWaitMs?: number | null;
+  policies?: number | null;
+  rejected?: number | null;
+  syncAgeSec?: number | null;
+  bodyOverLimit?: number | null;
+};
+/** The Overview's own windows, from half an hour to sixty days. */
+export const MONITOR_RANGES = ['30m', '1h', '6h', '24h', '7d', '30d', '60d'] as const;
+export type MonitorRange = (typeof MONITOR_RANGES)[number];
+/** How the time axis names a monitor window: by the time of day, or by the day. */
+export const axisRange = (r: MonitorRange): ChartRange => (r === '24h' ? '24h' : r === '7d' || r === '30d' || r === '60d' ? '7d' : '1h');
+export type EngineMonitor = {
+  window: { range: MonitorRange; step: number; start: number; end: number };
+  engines: { configured: boolean; error?: string; list: EngineLive[] };
+  events:
+    | null
+    | { error: string }
+    | {
+        dispositions: Counts;
+        previous: Counts;
+        status: Record<string, number>;
+        p50: number | null;
+        p95: number | null;
+        p99: number | null;
+        firewallMs: number | null;
+        timeline: { t: number; d: Counts; ok: number; failed: number; p50: number | null; p95: number | null; p99: number | null; firewall: number | null }[];
+      };
+};
+
 /** The scheduled Core Rule Set sync, of one engine or of the console's checker. */
 export type CrsSync = {
   enabled: boolean;
@@ -291,6 +346,7 @@ export const fwApi = {
   summary: () => call<{ dispositions: Partial<Record<Disposition, number>> }>('/events/summary'),
   overview: (range: ChartRange) => call<EventsOverview>(`/events/overview?range=${range}`),
   eventsHealth: () => call<EventsHealth>('/events/health'),
+  monitor: (range: MonitorRange) => call<EngineMonitor>(`/engines/monitor?range=${range}`),
   projects: (range: ChartRange) => call<{ window: EventWindow; projects: ProjectInfo[] }>(`/projects?range=${range}`),
   createProject: (name: string, description: string) => call<object>('/projects', { method: 'POST', body: { name, description } }),
   deleteProject: (name: string) => call<object>(`/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),

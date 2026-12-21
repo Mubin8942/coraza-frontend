@@ -808,12 +808,14 @@
     "tabs": {
       "general": "General",
       "security": "Security",
-      "users": "User Management"
+      "users": "User Management",
+      "engine": "Coraza Engine"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
-      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "The firewall's state and configuration: each engine, its rule sets and their scheduled updates, and how requests are handled when an engine cannot answer."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1284,8 +1286,6 @@
         "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
         "check": "Check again"
       },
-      "prev": "Newer",
-      "next": "Older",
       "detail": {
         "title": "Event",
         "incident": "Incident",
@@ -1313,7 +1313,16 @@
         "note": "Plugin times are measured in the gateway to the microsecond; total and upstream come from nginx, to the millisecond.",
         "dropped": "{{count}} more handlers not listed.",
         "short": "firewall {{ms}}"
-      }
+      },
+      "live": {
+        "auto": "Auto-refresh every 5 s",
+        "refresh": "Refresh",
+        "updated": "Updated {{time}}",
+        "paused": "Paused while an event is open · updated {{time}}"
+      },
+      "showing": "{{from}}–{{to}} of",
+      "capped": "Only the newest {{n}} can be paged; narrow the filters to see older ones.",
+      "pages": "Pages"
     },
     "form": {
       "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
@@ -1495,6 +1504,88 @@
         "plugin": "Then the plugin {{plugin}} refused it with {{status}}, before it reached the backend.",
         "gateway": "Then the gateway answered {{status}} without reaching the backend: no route matched, or a plugin refused it.",
         "upstream": "The backend answered {{status}}."
+      }
+    },
+    "monitor": {
+      "title": "Firewall Overview",
+      "lede": "What the firewall did with your traffic, and how the Coraza engines behind it are doing.",
+      "updated": "Live · updated {{time}}",
+      "engines": "Engines ({{n}})",
+      "kpi": {
+        "engines": "Engines ready",
+        "allReady": "All answering and ready",
+        "someDown": "{{n}} not ready",
+        "rate": "Inspections",
+        "now": "per second, now",
+        "p95": "Engine time p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "Firewall time per request",
+        "addedSub": "average, policy and engine together",
+        "failed": "Failed inspections",
+        "failedSub": "{{pct}}% of {{total}} in the window",
+        "inflight": "In flight / capacity",
+        "inflightSub": "CPU {{cpu}} cores · memory {{mem}}"
+      },
+      "chart": {
+        "title": "Inspections and their time",
+        "inspections": "Inspections",
+        "ok": "Inspected",
+        "failed": "Failed or timed out",
+        "p95": "Engine time p95 (ms)",
+        "p50": "Engine time p50 (ms)",
+        "firewall": "Firewall time per request (ms)",
+        "empty": "No inspections in this window.",
+        "noEvents": "No event store is configured, or it does not answer: the live figures below still come from the engines."
+      },
+      "engine": {
+        "noAnswer": "No answer: {{why}}",
+        "inflight": "In flight",
+        "cpu": "CPU",
+        "cores": "{{n}} cores",
+        "memory": "Memory",
+        "rate": "Inspections",
+        "failedRate": "Failed",
+        "queue": "Queue wait (avg)",
+        "total": "Since start",
+        "failedTotal": "{{n}} failed",
+        "policies": "Policies",
+        "policiesValue": "{{n}} loaded · {{rejected}} refused",
+        "sync": "Last policy sync",
+        "ago": "{{time}} ago",
+        "firewall": "Gateway global rule",
+        "applied": "Applied",
+        "notApplied": "Not applied",
+        "crs": "Rule sets",
+        "geo": "Country database",
+        "runtime": "Runtime",
+        "runtimeValue": "{{goroutines}} goroutines · heap {{heap}} · {{conns}} connections",
+        "noMetrics": "The engine's metrics did not answer; only its status is shown.",
+        "sub": "Up {{time}} · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 min",
+        "1h": "1 hour",
+        "6h": "6 hours",
+        "24h": "24 hours",
+        "7d": "7 days",
+        "30d": "30 days",
+        "60d": "60 days",
+        "label": "Time window",
+        "prev": {
+          "30m": "the 30 min before",
+          "1h": "the hour before",
+          "6h": "the 6 hours before",
+          "24h": "the day before",
+          "7d": "the week before",
+          "30d": "the 30 days before",
+          "60d": "the 60 days before"
+        }
+      },
+      "results": {
+        "title": "Results · last {{range}}",
+        "summary": "{{total}} requests · {{stopped}} stopped ({{pct}})",
+        "share": "{{pct}} of requests",
+        "chart": "Requests by result"
       }
     }
   },

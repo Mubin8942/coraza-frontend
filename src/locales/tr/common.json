@@ -808,12 +808,14 @@
     "tabs": {
       "general": "General",
       "security": "Security",
-      "users": "User Management"
+      "users": "User Management",
+      "engine": "Coraza Motoru"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
-      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role."
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "Güvenlik duvarının durumu ve yapılandırması: her motor, kural setleri ve zamanlanmış güncellemeleri, ve bir motor yanıt veremediğinde isteklerin nasıl ele alındığı."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1284,8 +1286,6 @@
         "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
         "check": "Check again"
       },
-      "prev": "Newer",
-      "next": "Older",
       "detail": {
         "title": "Event",
         "incident": "Incident",
@@ -1313,7 +1313,16 @@
         "note": "Eklenti süreleri ağ geçidinde mikrosaniye hassasiyetle ölçülür; toplam ve upstream nginx'ten milisaniye hassasiyetle gelir.",
         "dropped": "Listelenmeyen {{count}} işleyici daha.",
         "short": "güvenlik duvarı {{ms}}"
-      }
+      },
+      "live": {
+        "auto": "5 sn'de bir yenile",
+        "refresh": "Yenile",
+        "updated": "Güncellendi {{time}}",
+        "paused": "Bir olay açıkken duraklatıldı · güncellendi {{time}}"
+      },
+      "showing": "{{from}}–{{to}} /",
+      "capped": "Yalnızca en yeni {{n}} olay sayfalanabilir; eskileri görmek için filtreleri daraltın.",
+      "pages": "Sayfalar"
     },
     "form": {
       "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
@@ -1495,6 +1504,88 @@
         "plugin": "Ardından {{plugin}} eklentisi, isteği arka uca ulaşmadan {{status}} ile reddetti.",
         "gateway": "Ardından ağ geçidi arka uca ulaşmadan {{status}} yanıtı verdi: hiçbir rota eşleşmedi ya da bir eklenti reddetti.",
         "upstream": "Arka uç {{status}} yanıtı verdi."
+      }
+    },
+    "monitor": {
+      "title": "Güvenlik Duvarı Özeti",
+      "lede": "Güvenlik duvarının trafiğinizle ne yaptığı ve arkasındaki Coraza motorlarının durumu.",
+      "updated": "Canlı · güncellendi {{time}}",
+      "engines": "Motorlar ({{n}})",
+      "kpi": {
+        "engines": "Hazır motorlar",
+        "allReady": "Hepsi yanıt veriyor ve hazır",
+        "someDown": "{{n}} hazır değil",
+        "rate": "Denetimler",
+        "now": "saniyede, şimdi",
+        "p95": "Motor süresi p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "İstek başına güvenlik duvarı süresi",
+        "addedSub": "ortalama, politika ve motor birlikte",
+        "failed": "Başarısız denetimler",
+        "failedSub": "dönemdeki {{total}} denetimin %{{pct}}'i",
+        "inflight": "İşlenen / kapasite",
+        "inflightSub": "CPU {{cpu}} çekirdek · bellek {{mem}}"
+      },
+      "chart": {
+        "title": "Denetimler ve süreleri",
+        "inspections": "Denetimler",
+        "ok": "Denetlendi",
+        "failed": "Başarısız veya zaman aşımı",
+        "p95": "Motor süresi p95 (ms)",
+        "p50": "Motor süresi p50 (ms)",
+        "firewall": "İstek başına güvenlik duvarı süresi (ms)",
+        "empty": "Bu dönemde denetim yok.",
+        "noEvents": "Olay deposu yapılandırılmamış veya yanıt vermiyor: aşağıdaki canlı değerler motorlardan gelmeye devam eder."
+      },
+      "engine": {
+        "noAnswer": "Yanıt yok: {{why}}",
+        "inflight": "İşlenen",
+        "cpu": "CPU",
+        "cores": "{{n}} çekirdek",
+        "memory": "Bellek",
+        "rate": "Denetimler",
+        "failedRate": "Başarısız",
+        "queue": "Kuyruk bekleme (ort.)",
+        "total": "Başlangıçtan beri",
+        "failedTotal": "{{n}} başarısız",
+        "policies": "Politikalar",
+        "policiesValue": "{{n}} yüklü · {{rejected}} reddedildi",
+        "sync": "Son politika eşitlemesi",
+        "ago": "{{time}} önce",
+        "firewall": "Ağ geçidi genel kuralı",
+        "applied": "Uygulandı",
+        "notApplied": "Uygulanmadı",
+        "crs": "Kural setleri",
+        "geo": "Ülke veritabanı",
+        "runtime": "Çalışma zamanı",
+        "runtimeValue": "{{goroutines}} goroutine · heap {{heap}} · {{conns}} bağlantı",
+        "noMetrics": "Motorun metrikleri yanıt vermedi; yalnızca durumu gösteriliyor.",
+        "sub": "{{time}} süredir çalışıyor · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 dk",
+        "1h": "1 saat",
+        "6h": "6 saat",
+        "24h": "24 saat",
+        "7d": "7 gün",
+        "30d": "30 gün",
+        "60d": "60 gün",
+        "label": "Zaman aralığı",
+        "prev": {
+          "30m": "önceki 30 dk",
+          "1h": "önceki saat",
+          "6h": "önceki 6 saat",
+          "24h": "önceki gün",
+          "7d": "önceki hafta",
+          "30d": "önceki 30 gün",
+          "60d": "önceki 60 gün"
+        }
+      },
+      "results": {
+        "title": "Sonuçlar · son {{range}}",
+        "summary": "{{total}} istek · {{stopped}} durduruldu ({{pct}})",
+        "share": "isteklerin {{pct}}",
+        "chart": "Sonuca göre istekler"
       }
     }
   },

@@ -16,8 +16,8 @@
  */
 import { createFileRoute } from '@tanstack/react-router';
 
-import { FirewallOverview } from '@/components/firewall/FirewallOverview';
+import { EngineMonitor } from '@/components/firewall/EngineMonitor';
 
 export const Route = createFileRoute('/firewall/')({
-  component: FirewallOverview,
+  component: EngineMonitor,
 });

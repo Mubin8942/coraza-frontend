@@ -16,13 +16,12 @@
  */
 import { useTranslation } from 'react-i18next';
 
-import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { type CrsSync, DISPOSITIONS, type Engine, type FwStatus } from '@/config/firewall';
+import { type CrsSync, type Engine, type FwStatus } from '@/config/firewall';
 
 import classes from './Firewall.module.css';
-import { DispositionBadge, Fact, FwErrorBox, ModeBadge } from './parts';
-import { useFwStatus, useFwSummary } from './useFirewall';
+import { Fact, FwErrorBox, ModeBadge } from './parts';
+import { useFwStatus } from './useFirewall';
 
 const EngineRow = ({ e }: { e: Engine }) => {
   const { t } = useTranslation();
@@ -127,35 +126,13 @@ const CrsUpdates = ({ data }: { data: FwStatus }) => {
   );
 };
 
-const Today = ({ configured }: { configured: boolean }) => {
-  const { t } = useTranslation();
-  const { data, error } = useFwSummary(configured);
-  return (
-    <section className={table.card}>
-      <h2 className={table.cardHead}>{t('firewall.overview.today')}</h2>
-      {!configured && <p className={classes.text}>{t('firewall.overview.eventsOff')}</p>}
-      {error && <FwErrorBox error={error} />}
-      {data && (
-        <div className={classes.counts}>
-          {DISPOSITIONS.map((d) => (
-            <div key={d} className={classes.countItem}>
-              <span className={classes.countValue}>{(data.dispositions[d] ?? 0).toLocaleString('en')}</span>
-              <DispositionBadge value={d} />
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-};
-
-export const FirewallOverview = () => {
+/** The firewall's state and configuration, engine by engine: Admin Area > Coraza Engine. */
+export const EngineDetails = () => {
   const { t } = useTranslation();
   const { data, error } = useFwStatus();
   const s = data?.settings;
   return (
     <>
-      <PageHeader eyebrow={t('firewall.navGroup')} title={t('firewall.overview.title')} desc={t('firewall.overview.lede')} />
       {error && <FwErrorBox error={error} fallback={t('firewall.errors.load')} />}
       {data && (
         <div className={classes.stack}>
@@ -176,8 +153,6 @@ export const FirewallOverview = () => {
             {!data.installed && <div className={table.warn}>{t('firewall.overview.notInstalledHint')}</div>}
             {!data.checker && <div className={table.note}>{t('firewall.overview.noChecker')}</div>}
           </section>
-
-          <Today configured={data.events} />
 
           <section className={table.card}>
             <h2 className={table.cardHead}>{t('firewall.overview.engines')}</h2>

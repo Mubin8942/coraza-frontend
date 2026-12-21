@@ -20,7 +20,7 @@ import { useAtomValue } from 'jotai';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { type ChartRange, fwApi, FwRequestError } from '@/config/firewall';
+import { type ChartRange, fwApi, FwRequestError, type MonitorRange } from '@/config/firewall';
 import { queryClient } from '@/config/global';
 import type { Resources } from '@/config/i18n';
 import { authAtom } from '@/stores/global';
@@ -45,8 +45,13 @@ export const useFwSummary = (enabled: boolean) =>
   useQuery({ queryKey: [KEY, 'summary'], queryFn: fwApi.summary, enabled, refetchInterval: 60_000, retry: false });
 export const useFwOverview = (range: ChartRange, enabled: boolean) =>
   useQuery({ queryKey: [KEY, 'overview', range], queryFn: () => fwApi.overview(range), enabled, refetchInterval: 60_000, retry: false, placeholderData: keepPreviousData });
+/** The Overview's engine figures: every 10 s, so rates stay close to now. */
+export const useEngineMonitor = (range: MonitorRange) => {
+  const enabled = useHasFirewall();
+  return useQuery({ queryKey: [KEY, 'monitor', range], queryFn: () => fwApi.monitor(range), enabled, refetchInterval: 10_000, retry: false, placeholderData: keepPreviousData });
+};
 export const useFwEvents = (search: string) =>
-  useQuery({ queryKey: [KEY, 'events', search], queryFn: () => fwApi.events(new URLSearchParams(search)), retry: false });
+  useQuery({ queryKey: [KEY, 'events', search], queryFn: () => fwApi.events(new URLSearchParams(search)), retry: false, placeholderData: keepPreviousData });
 
 export const useFwProjects = (range: ChartRange) => {
   const enabled = useHasFirewall();
