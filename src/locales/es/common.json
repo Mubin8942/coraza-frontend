@@ -351,7 +351,21 @@
     "singular": "Proto"
   },
   "routes": {
-    "singular": "Ruta"
+    "singular": "Ruta",
+    "status": {
+      "column": "Estado",
+      "toggle": "Activar o desactivar la ruta {{name}}",
+      "disable": "Desactivar ruta",
+      "confirmTitle": "¿Desactivar la ruta {{name}}?",
+      "confirmBody": "<0>{{name}}</0> deja de atender solicitudes. Su URI, upstream, plugins y política de firewall se conservan, y puede volver a activarla en cualquier momento.",
+      "fallback": "Estas rutas activas también coinciden con sus rutas, así que recibirán sus solicitudes en lugar de un 404:",
+      "orphaned": "Hoy solo esta ruta responde a estas rutas, porque sus rutas no incluyen la ruta sin barra final. Recibirán 404 Route Not Found. Para conservar una, añádala (por ejemplo /WebGoat junto a /WebGoat/*) a las URI de su ruta:",
+      "enabled": "La ruta {{name}} está activada",
+      "disabled": "La ruta {{name}} está desactivada",
+      "banner": "Esta ruta está desactivada. El gateway no la atiende; su configuración se conserva. Actívela en la lista de rutas o en Editar › Estado.",
+      "bannerTitle": "Ruta desactivada",
+      "more": "y {{count}} más"
+    }
   },
   "seconds": "Segundos",
   "secrets": {

@@ -351,7 +351,21 @@
     "singular": "Proto"
   },
   "routes": {
-    "singular": "路由"
+    "singular": "路由",
+    "status": {
+      "column": "状态",
+      "toggle": "开启或关闭路由 {{name}}",
+      "disable": "禁用路由",
+      "confirmTitle": "禁用路由 {{name}}？",
+      "confirmBody": "<0>{{name}}</0> 将不再处理请求。其 URI、上游、插件和防火墙策略都会保留，可随时重新启用。",
+      "fallback": "以下已启用的路由也匹配其路径，将接收这些请求，而不是返回 404：",
+      "orphaned": "这些路径目前只由此路由响应，因为对应的路由未包含不带结尾斜杠的路径。禁用后将返回 404 Route Not Found。如需保留，请把该路径（例如在 /WebGoat/* 旁加上 /WebGoat）添加到其路由的 URI 中：",
+      "enabled": "路由 {{name}} 已启用",
+      "disabled": "路由 {{name}} 已禁用",
+      "banner": "此路由已禁用。网关不会处理它，其配置保持不变。可在路由列表或 编辑 › 状态 中重新启用。",
+      "bannerTitle": "路由已禁用",
+      "more": "还有 {{count}} 个"
+    }
   },
   "seconds": "秒",
   "secrets": {

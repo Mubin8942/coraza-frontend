@@ -27,6 +27,7 @@ import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import { listSearch } from '@/components/page/listSearch';
 import PageHeader from '@/components/page/PageHeader';
+import { RouteStatusSwitch } from '@/components/page/RouteStatusSwitch';
 import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
 import { AntdConfigProvider } from '@/config/antdConfigProvider';
 import { API_ROUTES } from '@/config/constant';
@@ -66,6 +67,13 @@ export const RouteList = (props: RouteListProps) => {
         title: t('form.basic.name'),
         key: 'name',
         valueType: 'text',
+      },
+      {
+        dataIndex: ['value', 'status'],
+        title: t('routes.status.column'),
+        key: 'status',
+        width: 90,
+        render: (_, record) => <RouteStatusSwitch route={record.value} onChanged={refetch} />,
       },
       {
         dataIndex: ['value', 'labels', 'project'],
@@ -113,6 +121,8 @@ export const RouteList = (props: RouteListProps) => {
         columns={columns}
         dataSource={data.list}
         rowKey="id"
+        // a disabled route is greyed out; its row stays so it can be turned on again
+        rowClassName={(r) => (r.value.status === 0 ? 'route-row-disabled' : '')}
         loading={isLoading}
         search={false}
         options={false}

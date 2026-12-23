@@ -351,7 +351,21 @@
     "singular": "Proto"
   },
   "routes": {
-    "singular": "Route"
+    "singular": "Route",
+    "status": {
+      "column": "Status",
+      "toggle": "Route {{name}} ein- oder ausschalten",
+      "disable": "Route deaktivieren",
+      "confirmTitle": "Route {{name}} deaktivieren?",
+      "confirmBody": "<0>{{name}}</0> bedient keine Anfragen mehr. URI, Upstream, Plugins und Firewall-Richtlinie bleiben erhalten; Sie können die Route jederzeit wieder einschalten.",
+      "fallback": "Diese aktiven Routen passen ebenfalls auf ihre Pfade und übernehmen ihre Anfragen statt eines 404:",
+      "orphaned": "Diese Pfade werden heute nur von dieser Route beantwortet, weil ihre Routen den Pfad ohne abschließenden Schrägstrich nicht enthalten. Sie erhalten dann 404 Route Not Found. Um einen zu behalten, fügen Sie ihn (z. B. /WebGoat neben /WebGoat/*) den URIs seiner Route hinzu:",
+      "enabled": "Route {{name}} ist aktiviert",
+      "disabled": "Route {{name}} ist deaktiviert",
+      "banner": "Diese Route ist deaktiviert. Das Gateway bedient sie nicht; ihre Einrichtung bleibt erhalten. Schalten Sie sie in der Routenliste oder unter Bearbeiten › Status wieder ein.",
+      "bannerTitle": "Route deaktiviert",
+      "more": "und {{count}} weitere"
+    }
   },
   "seconds": "Sekunden",
   "secrets": {

@@ -84,6 +84,29 @@ describe('roles on the Admin API', () => {
     });
   }
 
+  it('turning a route off and on: editors and admins may, viewers may not, and only the status is sent', async () => {
+    for (const [role, want] of [['admin', 200], ['editor', 200], ['viewer', 403], ['norole', 403]]) {
+      for (const status of [0, 1]) {
+        const before = a.admin.seen.length;
+        const r = await call(a, '/apisix/admin/routes/webgoat-all-routes', { method: 'PATCH', cookie: cookies[role], body: { status } });
+        assert.equal(r.status, want, `${role} status ${status}`);
+        assert.equal(a.admin.seen.length - before, want === 200 ? 1 : 0, `${role} forwarded`);
+        if (want === 200) {
+          const sent = a.admin.seen.at(-1);
+          assert.equal(sent.method, 'PATCH');
+          assert.match(sent.url, /\/apisix\/admin\/routes\/webgoat-all-routes$/);
+          assert.deepEqual(JSON.parse(sent.body || '{}'), { status });
+        }
+      }
+    }
+    // the switch cannot be used to slip code in beside the status
+    const r = await call(a, '/apisix/admin/routes/r1', { method: 'PATCH', cookie: cookies.editor, body: { status: 0, plugins: { 'serverless-pre-function': { functions: ['return'] } } } });
+    assert.equal(r.status, 403);
+    // nor without the same-origin header
+    const x = await fetch(`${a.url}/apisix/admin/routes/r1`, { method: 'PATCH', headers: { cookie: cookies.editor, 'content-type': 'application/json' }, body: '{"status":0}' });
+    assert.equal(x.status, 403);
+  });
+
   it('an editor cannot delete through any resource or encoding', async () => {
     for (const path of ['/apisix/admin/routes/1', '/apisix/admin/plugin_sources/x?force=true', '/apisix/admin/consumers/a/credentials/c', '/apisix/admin/ssls/1']) {
       assert.equal((await call(a, path, { method: 'DELETE', cookie: cookies.editor })).status, 403, path);

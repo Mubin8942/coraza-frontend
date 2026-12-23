@@ -45,6 +45,10 @@ export const putRouteReq = (req: AxiosInstance, data: APISIXType['Route']) => {
   );
 };
 
+/** Only the status changes: the route keeps its plugins, upstream and bindings. */
+export const patchRouteStatusReq = (req: AxiosInstance, id: string, status: 0 | 1) =>
+  req.patch<unknown, APISIXType['RespRouteDetail']>(`${API_ROUTES}/${encodeURIComponent(id)}`, { status });
+
 /** `data.id` is optional: when set, the route is created with that ID. */
 export const postRouteReq = (req: AxiosInstance, data: APISIXType['Route']) =>
   createWithOptionalId<APISIXType['RespRouteDetail']>(req, API_ROUTES, data);

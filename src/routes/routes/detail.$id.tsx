@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group, Skeleton } from '@mantine/core';
+import { Alert, Button, Group, Skeleton, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
@@ -52,6 +52,7 @@ import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import { EditBtn } from '@/components/page/EditBtn';
 import PageHeader from '@/components/page/PageHeader';
+import { RouteStatusSwitch } from '@/components/page/RouteStatusSwitch';
 import { RouteTestDrawer } from '@/components/page/RouteTestDrawer';
 import { API_ROUTES } from '@/config/constant';
 import { queryClient } from '@/config/global';
@@ -125,6 +126,14 @@ const RouteDetailForm = (props: Props) => {
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit((d) => putRoute.mutateAsync(d))}>
+        {readOnly && routeData.value.status === 0 && (
+          <Alert color="orange" mb="md" title={t('routes.status.bannerTitle')} data-testid="route-disabled-banner">
+            <Group justify="space-between" wrap="nowrap">
+              <Text size="sm">{t('routes.status.banner')}</Text>
+              <RouteStatusSwitch route={routeData.value} onChanged={() => refetch()} />
+            </Group>
+          </Alert>
+        )}
         <FormSectionGeneral readOnly />
         <FormPartRoute />
         {!readOnly && (

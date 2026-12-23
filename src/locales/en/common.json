@@ -351,7 +351,21 @@
     "singular": "Proto"
   },
   "routes": {
-    "singular": "Route"
+    "singular": "Route",
+    "status": {
+      "column": "Status",
+      "toggle": "Turn route {{name}} on or off",
+      "disable": "Disable route",
+      "confirmTitle": "Disable route {{name}}?",
+      "confirmBody": "<0>{{name}}</0> stops serving requests. Its URI, upstream, plugins and firewall policy are kept, and you can turn it on again at any time.",
+      "fallback": "These enabled routes also match its paths, so they will take its requests instead of a 404:",
+      "enabled": "Route {{name}} is enabled",
+      "disabled": "Route {{name}} is disabled",
+      "banner": "This route is disabled. The gateway does not serve it; its setup is kept. Turn it on in the Routes list or with Edit › Status.",
+      "bannerTitle": "Route disabled",
+      "orphaned": "These paths are answered only by this route today, because their routes do not list the path without the trailing slash. They will get 404 Route Not Found. To keep one, add it (for example /WebGoat beside /WebGoat/*) to its route's URIs:",
+      "more": "and {{count}} more"
+    }
   },
   "seconds": "Seconds",
   "secrets": {

@@ -199,3 +199,8 @@ body {
 [data-mantine-color-scheme='dark'] .mantine-Input-input::placeholder {
   color: var(--c-ink-3);
 }
+
+/* a disabled route: the switch stays usable, the rest of the row is dimmed */
+.route-row-disabled > td:not(:nth-child(3)) {
+  opacity: 0.55;
+}

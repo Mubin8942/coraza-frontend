@@ -351,7 +351,21 @@
     "singular": "Proto"
   },
   "routes": {
-    "singular": "Route"
+    "singular": "Route",
+    "status": {
+      "column": "Durum",
+      "toggle": "{{name}} rotasını aç veya kapat",
+      "disable": "Rotayı devre dışı bırak",
+      "confirmTitle": "{{name}} rotası devre dışı bırakılsın mı?",
+      "confirmBody": "<0>{{name}}</0> istek almayı bırakır. URI, upstream, eklentiler ve güvenlik duvarı politikası korunur; rotayı istediğiniz zaman yeniden açabilirsiniz.",
+      "fallback": "Şu etkin rotalar da aynı yollarla eşleşir; istekleri 404 yerine bunlar alır:",
+      "orphaned": "Bu yolları bugün yalnızca bu rota yanıtlıyor, çünkü ilgili rotalar yolu sondaki eğik çizgi olmadan içermiyor. Bunlar 404 Route Not Found alacak. Birini korumak için onu (örneğin /WebGoat/* yanına /WebGoat) kendi rotasının URI listesine ekleyin:",
+      "enabled": "{{name}} rotası etkin",
+      "disabled": "{{name}} rotası devre dışı",
+      "banner": "Bu rota devre dışı. Ağ geçidi bu rotaya hizmet vermiyor; ayarları korunuyor. Rotalar listesinden veya Düzenle › Durum ile yeniden açın.",
+      "bannerTitle": "Rota devre dışı",
+      "more": "ve {{count}} tane daha"
+    }
   },
   "seconds": "Saniye",
   "secrets": {
