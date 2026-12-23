@@ -1077,7 +1077,8 @@
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
-      "project_in_use": "The project still holds:"
+      "project_in_use": "The project still holds:",
+      "rename_failed": "Renaming failed and every change was put back:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1668,7 +1669,20 @@
       "action": "Delete",
       "title": "Delete project {{name}}",
       "confirm": "Delete the project {{name}}? It can be deleted only while nothing — no route, service, upstream, consumer, consumer group, plugin config, SSL or policy — carries its label.",
-      "done": "Project {{name}} deleted."
+      "done": "Project {{name}} deleted.",
+      "inUse": "Delete is possible only when nothing carries the project's label. Move or delete its routes, services and policies first.",
+      "labelOnly": "This project exists only as labels on objects, so there is nothing to delete."
+    },
+    "menu": "Actions for project {{name}}",
+    "edit": "Edit",
+    "rename": {
+      "title": "Edit project {{name}}",
+      "name": "Project name",
+      "hint": "Letters, digits, dot, dash and underscore; up to 64 characters, starting with a letter or digit.",
+      "same": "Enter a different name.",
+      "save": "Save",
+      "done": "Project {{name}} renamed to {{to}}.",
+      "moves": "Everything that carries this project's label (routes, services, upstreams, consumers, policies…) is relabelled to the new name. Settings, policies and event history stay as they are."
     }
   },
   "charts": {

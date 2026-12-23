@@ -16,7 +16,7 @@
  */
 // Projects: each project's traffic, threats and protection over the chosen
 // period, and a heatmap to compare them.
-import { Button, Modal, Textarea, TextInput } from '@mantine/core';
+import { ActionIcon, Button, Menu, Modal, Textarea, TextInput, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { type FormEvent, useMemo, useState } from 'react';
@@ -32,6 +32,9 @@ import { type ChartRange, type EventWindow, fwApi, type ProjectInfo, type RouteB
 import { useAccess } from '@/hooks/useAccess';
 import { useChartRange } from '@/stores/chartRange';
 import { matchesSearch } from '@/utils/search';
+import IconDots from '~icons/tabler/dots-vertical';
+import IconEdit from '~icons/tabler/pencil';
+import IconTrash from '~icons/tabler/trash';
 
 import classes from './Firewall.module.css';
 import { FwErrorBox } from './parts';
@@ -179,17 +182,72 @@ const Figure = ({ value, label, dot }: { value: string; label: string; dot?: str
   </div>
 );
 
+/** Renames a project: the server relabels everything that carries it. */
+const RenameProject = ({ p, opened, onClose }: { p: ProjectInfo; opened: boolean; onClose: () => void }) => {
+  const { t } = useTranslation();
+  const notify = useFwNotify();
+  const [name, setName] = useState(p.name);
+  const [busy, setBusy] = useState(false);
+  const to = name.trim();
+  const same = to === p.name;
+  const valid = NAME_RE.test(to) && !same;
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    try {
+      await fwApi.renameProject(p.name, to);
+      await refreshFirewall();
+      notifications.show({ message: t('projects.rename.done', { name: p.name, to }), color: 'green' });
+      onClose();
+    } catch (err) {
+      notify(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal opened={opened} onClose={busy ? () => undefined : onClose} title={t('projects.rename.title', { name: p.name })} centered>
+      <form onSubmit={save}>
+        <TextInput
+          label={t('projects.rename.name')}
+          description={t('projects.rename.hint')}
+          value={name}
+          maxLength={64}
+          onChange={(e) => setName(e.currentTarget.value)}
+          error={to && !NAME_RE.test(to) ? t('projects.rename.hint') : same && name !== p.name ? t('projects.rename.same') : undefined}
+          data-autofocus
+        />
+        <p className={css.quiet} style={{ marginTop: 12 }}>
+          {t('projects.rename.moves')}
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <Button variant="default" onClick={onClose} disabled={busy}>
+            {t('firewall.cancel')}
+          </Button>
+          <Button type="submit" loading={busy} disabled={!valid}>
+            {t('projects.rename.save')}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+};
+
 /**
- * Delete, for administrators, on a project made on this page that holds no
- * route, service or policy. The server checks every other kind of object
- * (upstreams, consumers, consumer groups, …) before it deletes.
+ * The card's menu, for administrators: Edit (rename) on every project;
+ * Delete on a project made on this page that holds no route, service or
+ * policy, and shown disabled with the reason otherwise. The server checks
+ * every other kind of object (upstreams, consumers, …) before it deletes.
  */
-const DeleteProject = ({ p }: { p: ProjectInfo }) => {
+const ProjectMenu = ({ p }: { p: ProjectInfo }) => {
   const { t } = useTranslation();
   const access = useAccess();
   const notify = useFwNotify();
-  const [busy, setBusy] = useState(false);
-  if (!access.firewall || !p.saved || p.routes + p.services + p.policies > 0) return null;
+  const [renaming, setRenaming] = useState(false);
+  if (!access.firewall) return null;
+  const inUse = p.routes + p.services + p.policies > 0;
+  const blocked = inUse ? t('projects.delete.inUse') : !p.saved ? t('projects.delete.labelOnly') : null;
   const ask = () =>
     modals.openConfirmModal({
       title: t('projects.delete.title', { name: p.name }),
@@ -197,22 +255,38 @@ const DeleteProject = ({ p }: { p: ProjectInfo }) => {
       labels: { confirm: t('projects.delete.action'), cancel: t('firewall.cancel') },
       confirmProps: { color: 'red' },
       onConfirm: async () => {
-        setBusy(true);
         try {
           await fwApi.deleteProject(p.name);
           await refreshFirewall();
           notifications.show({ message: t('projects.delete.done', { name: p.name }), color: 'green' });
         } catch (e) {
           notify(e);
-        } finally {
-          setBusy(false);
         }
       },
     });
   return (
-    <Button size="compact-xs" variant="subtle" color="red" loading={busy} onClick={ask} aria-label={t('projects.delete.title', { name: p.name })}>
-      {t('projects.delete.action')}
-    </Button>
+    <>
+      <Menu position="bottom-end" withinPortal shadow="md" width={200}>
+        <Menu.Target>
+          <ActionIcon variant="subtle" color="gray" aria-label={t('projects.menu', { name: p.name })}>
+            <IconDots />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item leftSection={<IconEdit />} onClick={() => setRenaming(true)}>
+            {t('projects.edit')}
+          </Menu.Item>
+          <Tooltip label={blocked} disabled={!blocked} multiline w={240} position="left" withinPortal>
+            <div>
+              <Menu.Item color="red" leftSection={<IconTrash />} disabled={!!blocked} onClick={blocked ? undefined : ask}>
+                {t('projects.delete.action')}
+              </Menu.Item>
+            </div>
+          </Tooltip>
+        </Menu.Dropdown>
+      </Menu>
+      {renaming && <RenameProject p={p} opened onClose={() => setRenaming(false)} />}
+    </>
   );
 };
 
@@ -226,7 +300,10 @@ const ProjectCard = ({ p, posture, fetching }: { p: ProjectInfo; posture: Postur
     <section className={css.card}>
       <div className={css.cardHead}>
         <span className={css.name}>{p.name}</span>
-        <span className={classes.tag}>{`label project=${p.name}`}</span>
+        <span className={css.headRight}>
+          <span className={classes.tag}>{`label project=${p.name}`}</span>
+          <ProjectMenu p={p} />
+        </span>
       </div>
       {p.description && <div className={css.desc}>{p.description}</div>}
 
@@ -289,7 +366,6 @@ const ProjectCard = ({ p, posture, fetching }: { p: ProjectInfo; posture: Postur
           {t(p.services === 1 ? 'projects.card.services_one' : 'projects.card.services_other', { count: p.services })} ·{' '}
           {t(p.policies === 1 ? 'projects.card.policies_one' : 'projects.card.policies_other', { count: p.policies })}
         </span>
-        <DeleteProject p={p} />
       </div>
     </section>
   );

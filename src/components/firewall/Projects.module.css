@@ -197,3 +197,11 @@
     transition: none;
   }
 }
+
+/* the label tag and the card's menu, kept together at the top right */
+.headRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}

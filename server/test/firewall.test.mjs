@@ -36,6 +36,8 @@ const policy = (id, over = {}) => ({
 const gateway = async () => {
   const db = new Map();
   const seen = [];
+  // (method, path) => true makes that call fail, to test what happens then
+  const fail = [];
   let rev = 100;
   const put = (path, value) => db.set(path, { key: `/apisix${path}`, value: { ...value, id: path.split('/')[2] }, modifiedIndex: ++rev });
   const { server, url } = await listen((req, res) => {
@@ -48,6 +50,9 @@ const gateway = async () => {
       seen.push({ method: req.method, path, body, key: req.headers['x-api-key'] });
       const send = (status, v) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(v));
       const segs = path.split('/').filter(Boolean);
+      if (fail.some((f) => f(req.method, path))) {
+        return path === '/stream_routes' ? send(400, { error_msg: 'stream mode is disabled, can not add stream routes' }) : send(500, { error_msg: 'etcd went away' });
+      }
       if (req.method === 'GET' && segs.length === 1) {
         const list = [...db].filter(([k]) => k.startsWith(`/${segs[0]}/`)).map(([, v]) => v);
         return send(200, { total: list.length, list: list.length ? list : {} });
@@ -56,11 +61,20 @@ const gateway = async () => {
       if (req.method === 'GET') return db.has(key) ? send(200, db.get(key)) : send(404, { message: 'Key not found' });
       if (req.method === 'PUT') put(key, body);
       if (req.method === 'DELETE') db.delete(key);
-      if (req.method === 'PATCH') put(key, { ...db.get(key)?.value, ...(segs[2] ? { [segs[2]]: body } : body) });
+      if (req.method === 'PATCH') {
+        // a sub path sets one value, as deep as it goes: /routes/1/labels/project
+        const v = structuredClone(db.get(key)?.value || {});
+        if (segs.length > 2) {
+          let o = v;
+          for (const k of segs.slice(2, -1)) o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {};
+          o[segs.at(-1)] = body;
+        } else Object.assign(v, body);
+        put(key, v);
+      }
       return send(200, db.get(key) || {});
     });
   });
-  return { db, seen, put, url, close: () => new Promise((r) => { server.close(r); server.closeAllConnections(); }) };
+  return { db, seen, put, fail, url, close: () => new Promise((r) => { server.close(r); server.closeAllConnections(); }) };
 };
 
 const ruleOf = (over = {}) => ({
@@ -633,6 +647,101 @@ describe('/ui/fw', () => {
       assert.equal((await call('/ui/fw/projects/only-labels', { method: 'DELETE' })).status, 404);
       assert.equal((await call('/ui/fw/projects/bad%20name', { method: 'DELETE' })).status, 400);
       assert.equal((await call('/ui/fw/projects/..%2F..', { method: 'DELETE' })).status, 400);
+    });
+
+    it('renames a project: every labelled object moves, nothing else changes, admins only', async () => {
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'old-name', description: 'Keep me' } })).status, 200);
+      gw.put('/routes/rn-r', { uri: '/rn', plugins: { 'limit-count': { count: 1 } }, labels: { project: 'old-name', team: 'a' } });
+      gw.put('/services/rn-s', { upstream_id: 'x', labels: { project: 'old-name' } });
+      gw.put('/plugin_configs/rn-p', { plugins: {}, labels: { 'apifw-kind': 'policy', project: 'old-name' } });
+      gw.put('/ssls/rn-ssl', { cert: 'CERT', key: 'ENCRYPTED', labels: { project: 'old-name' } });
+      gw.db.set('/consumers/rn-c', { value: { username: 'rn-c', plugins: { 'key-auth': { key: 'k' } }, labels: { project: 'old-name' }, create_time: 1, update_time: 2 }, modifiedIndex: 1 });
+      gw.put('/protos/rn-proto', { content: 'syntax = "proto3";', labels: { project: 'old-name' } });
+      gw.put('/routes/rn-other', { uri: '/o', labels: { project: 'old-names' } });
+
+      for (const role of ['editor', 'viewer']) {
+        assert.equal((await call('/ui/fw/projects/old-name', { role, method: 'PATCH', body: { name: 'new-name' } })).status, 403, role);
+      }
+      // without the same-origin header nothing happens
+      const csrf = await fetch(`${a.url}/ui/fw/projects/old-name`, { method: 'PATCH', headers: { cookie: cookies.admin, 'content-type': 'application/json' }, body: '{"name":"new-name"}' });
+      assert.equal(csrf.status, 403);
+      for (const [body, err] of [
+        [{ name: 'bad name!' }, 'invalid_request'],
+        [{ name: '' }, 'invalid_request'],
+        [{ name: 'x'.repeat(65) }, 'invalid_request'],
+        [{ name: '../routes' }, 'invalid_request'],
+        [{ name: ['new-name'] }, 'invalid_request'],
+        [{}, 'invalid_request'],
+        [{ name: 'old-name' }, 'invalid_request'],
+        [{ name: 'old-names' }, 'project_exists'],
+        [{ name: 'tmp-busy' }, 'project_exists'],
+      ]) {
+        const r = await call('/ui/fw/projects/old-name', { method: 'PATCH', body });
+        assert.equal((await r.json()).error, err, JSON.stringify(body));
+      }
+      assert.equal((await call('/ui/fw/projects/no-such', { method: 'PATCH', body: { name: 'x1' } })).status, 404);
+      assert.equal((await call('/ui/fw/projects/bad%20name', { method: 'PATCH', body: { name: 'x1' } })).status, 400);
+      assert.ok(!gw.seen.some((x) => ['PUT', 'PATCH'].includes(x.method)), 'refused renames write nothing');
+
+      const r = await call('/ui/fw/projects/old-name', { method: 'PATCH', body: { name: ' new-name ' } });
+      const out = await r.json();
+      assert.equal(r.status, 200, JSON.stringify(out));
+      assert.deepEqual(out, { name: 'new-name', moved: { routes: 1, services: 1, plugin_configs: 1, ssls: 1, consumers: 1, protos: 1 } });
+      const v = (k) => gw.db.get(k).value;
+      assert.deepEqual(v('/routes/rn-r').labels, { project: 'new-name', team: 'a' });
+      assert.deepEqual(v('/routes/rn-r').plugins, { 'limit-count': { count: 1 } });
+      assert.deepEqual(v('/plugin_configs/rn-p').labels, { 'apifw-kind': 'policy', project: 'new-name' });
+      assert.equal(v('/routes/rn-other').labels.project, 'old-names');
+      // patchable kinds get only the label written; the ssl's key is never sent back
+      const writes = gw.seen.filter((x) => ['PUT', 'PATCH'].includes(x.method));
+      assert.ok(writes.some((x) => x.method === 'PATCH' && x.path === '/ssls/rn-ssl/labels/project' && x.body === 'new-name'));
+      assert.ok(!writes.some((x) => JSON.stringify(x.body).includes('ENCRYPTED')));
+      // the kinds without PATCH are saved whole, without the gateway's timestamps
+      const c = writes.find((x) => x.path === '/consumers/rn-c');
+      assert.deepEqual(c.body, { username: 'rn-c', plugins: { 'key-auth': { key: 'k' } }, labels: { project: 'new-name' } });
+      assert.equal(writes.length, 6);
+
+      const { projects } = await (await call('/ui/fw/projects')).json();
+      const p = projects.find((x) => x.name === 'new-name');
+      assert.deepEqual([p.saved, p.description, p.routes, p.services], [true, 'Keep me', 1, 1]);
+      assert.ok(!projects.some((x) => x.name === 'old-name'));
+      assert.ok(a.logs.some((l) => l.event === 'project_renamed' && l.project === 'old-name' && l.to === 'new-name'));
+
+      // a project known only from labels can be renamed too
+      gw.put('/routes/lo', { uri: '/lo', labels: { project: 'label-only' } });
+      assert.equal((await call('/ui/fw/projects/label-only', { method: 'PATCH', body: { name: 'label-only-2' } })).status, 200);
+      assert.equal(v('/routes/lo').labels.project, 'label-only-2');
+      // an empty saved project is renamed in the store alone
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'empty-one' } })).status, 200);
+      assert.equal((await call('/ui/fw/projects/empty-one', { method: 'PATCH', body: { name: 'empty-two' } })).status, 200);
+      const names = (await (await call('/ui/fw/projects')).json()).projects.map((x) => x.name);
+      assert.ok(names.includes('empty-two') && !names.includes('empty-one'));
+    });
+
+    it('with stream mode off, delete and rename still work', async () => {
+      gw.fail.push((m, p) => m === 'GET' && p === '/stream_routes');
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'no-stream' } })).status, 200);
+      gw.put('/routes/ns', { uri: '/ns', labels: { project: 'no-stream' } });
+      assert.equal((await call('/ui/fw/projects/no-stream', { method: 'PATCH', body: { name: 'no-stream-2' } })).status, 200);
+      gw.db.delete('/routes/ns');
+      assert.equal((await call('/ui/fw/projects/no-stream-2', { method: 'DELETE' })).status, 200);
+      gw.fail.length = 0;
+    });
+
+    it('a rename that fails half way puts back what it changed', async () => {
+      assert.equal((await call('/ui/fw/projects', { method: 'POST', body: { name: 'half' } })).status, 200);
+      gw.put('/routes/h1', { uri: '/h1', labels: { project: 'half' } });
+      gw.put('/routes/h2', { uri: '/h2', labels: { project: 'half' } });
+      gw.put('/upstreams/h3', { nodes: {}, labels: { project: 'half' } });
+      gw.fail.push((m, p) => m === 'PATCH' && p === '/upstreams/h3/labels/project');
+      const r = await call('/ui/fw/projects/half', { method: 'PATCH', body: { name: 'whole' } });
+      const out = await r.json();
+      gw.fail.length = 0;
+      assert.deepEqual([r.status, out.error], [502, 'rename_failed']);
+      for (const k of ['/routes/h1', '/routes/h2', '/upstreams/h3']) assert.equal(gw.db.get(k).value.labels.project, 'half', k);
+      const names = (await (await call('/ui/fw/projects')).json()).projects.map((x) => x.name);
+      assert.ok(names.includes('half') && !names.includes('whole'));
+      assert.ok(a.logs.some((l) => l.event === 'project_rename_failed' && l.reverted === 2));
     });
 
     it('without an event store, activity is not known', async () => {

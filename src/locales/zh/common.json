@@ -1077,7 +1077,8 @@
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
-      "project_in_use": "该项目仍包含："
+      "project_in_use": "该项目仍包含：",
+      "rename_failed": "重命名失败，所有更改均已撤销："
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1668,7 +1669,20 @@
       "action": "删除",
       "title": "删除项目 {{name}}",
       "confirm": "删除项目 {{name}}？只有在没有任何对象（路由、服务、上游、消费者、消费者组、插件配置、SSL 或策略）带有其标签时才能删除。",
-      "done": "项目 {{name}} 已删除。"
+      "done": "项目 {{name}} 已删除。",
+      "inUse": "只有在没有任何对象带有该项目标签时才能删除。请先移动或删除其路由、服务和策略。",
+      "labelOnly": "此项目仅以对象上的标签存在，没有可删除的内容。"
+    },
+    "menu": "项目 {{name}} 的操作",
+    "edit": "编辑",
+    "rename": {
+      "title": "编辑项目 {{name}}",
+      "name": "项目名称",
+      "hint": "字母、数字、点、短横线和下划线；最多 64 个字符，以字母或数字开头。",
+      "same": "请输入不同的名称。",
+      "save": "保存",
+      "done": "项目 {{name}} 已重命名为 {{to}}。",
+      "moves": "所有带有此项目标签的对象（路由、服务、上游、消费者、策略等）都将改用新名称。设置、策略和事件历史保持不变。"
     }
   },
   "charts": {

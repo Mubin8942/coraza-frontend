@@ -1077,7 +1077,8 @@
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
-      "project_in_use": "Das Projekt enthält noch:"
+      "project_in_use": "Das Projekt enthält noch:",
+      "rename_failed": "Die Umbenennung ist fehlgeschlagen; alle Änderungen wurden zurückgenommen:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1668,7 +1669,20 @@
       "action": "Löschen",
       "title": "Projekt {{name}} löschen",
       "confirm": "Das Projekt {{name}} löschen? Es lässt sich nur löschen, solange nichts – keine Route, kein Service, Upstream, Consumer, keine Consumer-Gruppe, Plugin-Konfiguration, kein SSL und keine Richtlinie – sein Label trägt.",
-      "done": "Projekt {{name}} gelöscht."
+      "done": "Projekt {{name}} gelöscht.",
+      "inUse": "Löschen ist nur möglich, wenn nichts das Label des Projekts trägt. Verschieben oder löschen Sie zuerst seine Routen, Dienste und Richtlinien.",
+      "labelOnly": "Dieses Projekt existiert nur als Label an Objekten; es gibt nichts zu löschen."
+    },
+    "menu": "Aktionen für Projekt {{name}}",
+    "edit": "Bearbeiten",
+    "rename": {
+      "title": "Projekt {{name}} bearbeiten",
+      "name": "Projektname",
+      "hint": "Buchstaben, Ziffern, Punkt, Bindestrich und Unterstrich; bis zu 64 Zeichen, beginnend mit einem Buchstaben oder einer Ziffer.",
+      "same": "Geben Sie einen anderen Namen ein.",
+      "save": "Speichern",
+      "done": "Projekt {{name}} in {{to}} umbenannt.",
+      "moves": "Alles, was das Label dieses Projekts trägt (Routen, Dienste, Upstreams, Consumer, Richtlinien …), wird auf den neuen Namen umgestellt. Einstellungen, Richtlinien und Ereignisverlauf bleiben unverändert."
     }
   },
   "charts": {

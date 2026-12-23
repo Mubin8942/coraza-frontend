@@ -1077,7 +1077,8 @@
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
-      "project_in_use": "Projede hâlâ şunlar var:"
+      "project_in_use": "Projede hâlâ şunlar var:",
+      "rename_failed": "Yeniden adlandırma başarısız oldu ve tüm değişiklikler geri alındı:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1668,7 +1669,20 @@
       "action": "Sil",
       "title": "{{name}} projesini sil",
       "confirm": "{{name}} projesi silinsin mi? Yalnızca hiçbir şey — rota, servis, upstream, tüketici, tüketici grubu, eklenti yapılandırması, SSL veya politika — etiketini taşımıyorsa silinebilir.",
-      "done": "{{name}} projesi silindi."
+      "done": "{{name}} projesi silindi.",
+      "inUse": "Silme yalnızca hiçbir nesne projenin etiketini taşımadığında mümkündür. Önce rotalarını, hizmetlerini ve politikalarını taşıyın veya silin.",
+      "labelOnly": "Bu proje yalnızca nesnelerdeki etiketler olarak var; silinecek bir şey yok."
+    },
+    "menu": "{{name}} projesi için işlemler",
+    "edit": "Düzenle",
+    "rename": {
+      "title": "{{name}} projesini düzenle",
+      "name": "Proje adı",
+      "hint": "Harf, rakam, nokta, tire ve alt çizgi; harf veya rakamla başlayan en fazla 64 karakter.",
+      "same": "Farklı bir ad girin.",
+      "save": "Kaydet",
+      "done": "{{name}} projesinin adı {{to}} olarak değiştirildi.",
+      "moves": "Bu projenin etiketini taşıyan her şey (rotalar, hizmetler, upstream'ler, tüketiciler, politikalar…) yeni adla yeniden etiketlenir. Ayarlar, politikalar ve olay geçmişi aynı kalır."
     }
   },
   "charts": {

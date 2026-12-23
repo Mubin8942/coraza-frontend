@@ -1077,7 +1077,8 @@
       "yaml": "The YAML cannot be read:",
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
-      "project_in_use": "El proyecto aún contiene:"
+      "project_in_use": "El proyecto aún contiene:",
+      "rename_failed": "El cambio de nombre falló y se deshicieron todos los cambios:"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1668,7 +1669,20 @@
       "action": "Eliminar",
       "title": "Eliminar el proyecto {{name}}",
       "confirm": "¿Eliminar el proyecto {{name}}? Solo puede eliminarse mientras nada —ninguna ruta, servicio, upstream, consumidor, grupo de consumidores, configuración de plugins, SSL ni política— lleve su etiqueta.",
-      "done": "Proyecto {{name}} eliminado."
+      "done": "Proyecto {{name}} eliminado.",
+      "inUse": "Solo se puede eliminar cuando nada lleva la etiqueta del proyecto. Mueva o elimine antes sus rutas, servicios y políticas.",
+      "labelOnly": "Este proyecto solo existe como etiquetas en objetos, así que no hay nada que eliminar."
+    },
+    "menu": "Acciones del proyecto {{name}}",
+    "edit": "Editar",
+    "rename": {
+      "title": "Editar el proyecto {{name}}",
+      "name": "Nombre del proyecto",
+      "hint": "Letras, dígitos, punto, guion y guion bajo; hasta 64 caracteres, empezando por una letra o un dígito.",
+      "same": "Introduzca un nombre distinto.",
+      "save": "Guardar",
+      "done": "Proyecto {{name}} renombrado a {{to}}.",
+      "moves": "Todo lo que lleva la etiqueta de este proyecto (rutas, servicios, upstreams, consumidores, políticas…) se reetiqueta con el nuevo nombre. La configuración, las políticas y el historial de eventos no cambian."
     }
   },
   "charts": {

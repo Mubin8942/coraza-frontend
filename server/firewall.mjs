@@ -420,6 +420,9 @@ const PROJECTS_KEY = 'projects';
 const PROJECT_KINDS = ['routes', 'services', 'upstreams', 'consumers', 'consumer_groups', 'plugin_configs', 'ssls', 'stream_routes', 'global_rules', 'protos'];
 
 // A project is an APISIX label value: what the gateway accepts as one.
+// the kinds the Admin API cannot PATCH
+const NO_PATCH_KINDS = new Set(['consumers', 'protos', 'stream_routes']);
+
 export const PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 const readProject = (v) => {
   if (v === null || v === '') return null;
@@ -481,6 +484,16 @@ export const createFirewall = (cfg, deps = {}) => {
       if (items.length < PAGE) break;
     }
     return out;
+  };
+  // the objects of one kind that may carry a project label; with stream mode
+  // off the gateway refuses to list stream routes, and then there are none
+  const labelled = async (kind) => {
+    try {
+      return await list(kind);
+    } catch (e) {
+      if (kind === 'stream_routes' && e instanceof FwError && /stream mode is disabled/i.test(e.detail || '')) return [];
+      throw e;
+    }
   };
   const meta = async (name) => {
     const v = (await admin('GET', `/plugin_metadata/${name}`))?.value;
@@ -966,6 +979,69 @@ export const createFirewall = (cfg, deps = {}) => {
       audit({ event: 'project_created', project: name });
       return { name, description };
     },
+    // A rename moves the label: every object of every kind that carries
+    // project=<old> gets project=<new>, and a saved project keeps its
+    // description. Kinds that take a PATCH change only labels.project, so
+    // nothing else on them is written (and nothing secret read back and
+    // re-sent); the three that do not are re-saved as they were read, which
+    // the Admin API returns decrypted. If any write fails, the ones already
+    // made are put back, so a project is never left split between names.
+    'PATCH projects/:name': async ({ name, s, readJson, audit }) => {
+      need(s, 'admin');
+      const b = await readJson();
+      const to = readProject(typeof b?.name === 'string' ? b.name.trim() : b?.name);
+      if (!to) throw new FwError(400, 'invalid_request', 'name');
+      if (to === name) throw new FwError(400, 'invalid_request', 'same_name');
+      const saved = await savedProjects();
+      const holders = [];
+      let taken = saved.some((p) => p.name === to);
+      for (const kind of PROJECT_KINDS) {
+        for (const i of await labelled(kind)) {
+          const p = i?.value?.labels?.project;
+          if (p === name) holders.push({ kind, value: i.value });
+          else if (p === to) taken = true;
+        }
+      }
+      if (taken) throw new FwError(409, 'project_exists', to);
+      const isSaved = saved.some((p) => p.name === name);
+      if (!isSaved && !holders.length) throw new FwError(404, 'not_found');
+      if (isSaved && !deps.store) throw new FwError(503, 'store_unavailable');
+
+      const relabel = ({ kind, value }, project) => {
+        const id = kind === 'consumers' ? value.username : value.id;
+        const path = `/${kind}/${encodeURIComponent(String(id))}`;
+        if (!NO_PATCH_KINDS.has(kind)) return admin('PATCH', `${path}/labels/project`, project);
+        const { create_time: _c, update_time: _u, ...rest } = value;
+        return admin('PUT', path, { ...rest, labels: { ...value.labels, project } });
+      };
+      const done = [];
+      try {
+        for (const h of holders) {
+          await relabel(h, to);
+          done.push(h);
+        }
+      } catch (e) {
+        const left = [];
+        for (const h of done.reverse()) {
+          try {
+            await relabel(h, name);
+          } catch {
+            left.push(`${h.kind}/${h.kind === 'consumers' ? h.value.username : h.value.id}`);
+          }
+        }
+        audit({ event: 'project_rename_failed', project: name, to, reverted: done.length - left.length, ...(left.length ? { left } : {}) });
+        throw new FwError(502, 'rename_failed', left.length ? `${e.detail || e.message}; still labelled ${to}: ${left.join(', ')}` : e.detail || e.message);
+      }
+      if (isSaved) {
+        // read again: another admin may have changed the list meanwhile
+        const latest = await savedProjects();
+        await deps.store.put('meta', { username: PROJECTS_KEY, list: latest.map((p) => (p.name === name ? { ...p, name: to } : p)) });
+      }
+      const moved = {};
+      for (const h of holders) moved[h.kind] = (moved[h.kind] || 0) + 1;
+      audit({ event: 'project_renamed', project: name, to, moved });
+      return { name: to, moved };
+    },
     // A project made on the Projects page goes only when nothing carries its
     // label: every kind of gateway object that can have labels is read (not
     // filtered by the Admin API, which not every kind supports), so "empty"
@@ -977,7 +1053,7 @@ export const createFirewall = (cfg, deps = {}) => {
       if (!saved.some((p) => p.name === name)) throw new FwError(404, 'not_found');
       const users = [];
       for (const kind of PROJECT_KINDS) {
-        const n = (await list(kind)).filter((i) => i?.value?.labels?.project === name).length;
+        const n = (await labelled(kind)).filter((i) => i?.value?.labels?.project === name).length;
         if (n) users.push(`${n} ${kind}`);
       }
       if (users.length) throw new FwError(409, 'project_in_use', users.join(', '));

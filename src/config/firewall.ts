@@ -349,6 +349,8 @@ export const fwApi = {
   monitor: (range: MonitorRange) => call<EngineMonitor>(`/engines/monitor?range=${range}`),
   projects: (range: ChartRange) => call<{ window: EventWindow; projects: ProjectInfo[] }>(`/projects?range=${range}`),
   createProject: (name: string, description: string) => call<object>('/projects', { method: 'POST', body: { name, description } }),
+  renameProject: (name: string, to: string) =>
+    call<{ name: string; moved: Record<string, number> }>(`/projects/${encodeURIComponent(name)}`, { method: 'PATCH', body: { name: to } }),
   deleteProject: (name: string) => call<object>(`/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),
 };
 
