@@ -4,13 +4,21 @@
 // engine). The console compiles a policy with apifwctl before saving it, so
 // it needs the same versions, or a policy naming a release the engines just
 // added is refused here. This runs `apifwctl crs sync` into a directory of
-// its own at start and every day at the same time of day; apifwctl verifies
+// its own shortly after start and every day at the same time of day, and
+// sooner again after a run that failed; apifwctl verifies
 // each release against the CRS project's signing key built into the image,
 // and compiles a policy against it before adding it.
 import { execFile } from 'node:child_process';
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const VERSION_RE = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+// The first run waits this long after the console starts: right after a pod
+// starts its network may not carry every connection yet, and a download that
+// gets no answer holds the run until apifwctl gives up on it.
+export const START_DELAY_MS = 30_000;
+// After a failed run, the next try comes this many minutes later, then every
+// hour until one works; never later than the daily run.
+export const RETRY_MINUTES = [5, 15, 60];
 // what the child gets of the console's environment: the way out, and nothing else
 const PASS_ENV = ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy', 'NO_PROXY', 'no_proxy', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'TZ'];
 
@@ -76,35 +84,67 @@ export const createCrsSync = (cfg, deps = {}) => {
         });
       }));
 
-  const state = { enabled: true, at: cfg.at, next: null, running: false, last: null, error: '' };
+  const state = { enabled: true, at: cfg.at, next: null, running: false, last: null, error: '', failures: 0 };
   let stopped = false;
 
+  // what went wrong, as apifwctl's report says it per version; its exit
+  // message alone ("the sync had errors") does not say what to fix
+  const reasonOf = (r) => {
+    const errs = Array.isArray(r.report?.errors) ? r.report.errors.filter((e) => typeof e === 'string' && e) : [];
+    const text = errs.length ? errs.join('; ') : r.error || 'unknown error';
+    // a download link carries its signature and token in the query: keep the address only
+    return text.replace(/(https?:\/\/[^\s?"']+)\?[^\s"']*/g, '$1?…').slice(0, 2000);
+  };
+
+  /** Runs one sync; true when it worked, false when it failed, null when one was already running. */
   const once = async () => {
-    if (state.running) return;
+    if (state.running) return null;
     state.running = true;
     try {
       const r = await run();
       state.last = r.report;
-      state.error = r.ok ? '' : r.error;
-      if (r.ok) log({ event: 'crs_sync', msg: 'Core Rule Set sync done', added: r.report?.added || [] });
-      else log({ event: 'warning', msg: `Core Rule Set sync failed; the rule sets in use are unchanged: ${r.error}` });
+      if (r.ok) {
+        state.error = '';
+        state.failures = 0;
+        log({ event: 'crs_sync', msg: 'Core Rule Set sync done', added: r.report?.added || [] });
+      } else {
+        state.error = reasonOf(r);
+        state.failures++;
+      }
+      return r.ok;
     } finally {
       state.running = false;
     }
   };
-  const schedule = () => {
+
+  // the next run: the daily one, or sooner when the last run failed
+  const nextAfter = (ok) => {
+    const daily = nextRun(now(), cfg.at);
+    if (ok !== false) return daily;
+    const minutes = RETRY_MINUTES[Math.min(state.failures, RETRY_MINUTES.length) - 1];
+    return Math.min(daily, now() + minutes * 60_000);
+  };
+  const plan = (at, fn) => {
     if (stopped) return;
-    state.next = nextRun(now(), cfg.at);
-    setTimer(async () => {
-      await once();
-      schedule();
-    }, state.next - now());
+    state.next = at;
+    setTimer(fn, Math.max(0, at - now()));
+  };
+  const cycle = async () => {
+    if (stopped) return;
+    const ok = await once();
+    const at = nextAfter(ok);
+    if (ok === false) {
+      log({
+        event: 'warning',
+        msg: `Core Rule Set sync failed; the rule sets in use are unchanged; next try ${new Date(at).toISOString()}: ${state.error}`,
+        failures: state.failures,
+      });
+    }
+    plan(at, cycle);
   };
 
   return {
-    start: () => {
-      once().finally(schedule);
-    },
+    start: () => plan(now() + (deps.startDelayMs ?? START_DELAY_MS), cycle),
     stop: () => {
       stopped = true;
     },

@@ -24,41 +24,109 @@ describe('CRS sync schedule', () => {
     assert.throws(() => crsSyncConfig({ CRS_SYNC_ENABLED: 'true', CRS_SYNC_LATEST: 'false' }, d), /nothing to sync/);
   });
 
-  it('runs at start, then on the schedule, one run at a time', async () => {
-    let clock = new Date(2026, 11, 20, 10, 0).getTime();
-    const timers = [];
-    let release;
-    const runs = [];
-    const s = createCrsSync(
+  const harness = (over = {}) => {
+    const h = { clock: new Date(2026, 11, 20, 10, 0).getTime(), timers: [], runs: [], logs: [], results: [] };
+    h.s = createCrsSync(
       { apifwctl: '/x', crsDir: '/opt/apifw/crs', at: '03:30', dir: '/data/sync', versions: [], latest: true, keyFile: '/k' },
       {
-        now: () => clock,
-        setTimer: (fn, ms) => timers.push({ fn, ms }),
+        now: () => h.clock,
+        setTimer: (fn, ms) => h.timers.push({ fn, ms, at: h.clock + ms }),
+        log: (e) => h.logs.push(e),
         run: () => {
-          runs.push(clock);
-          return new Promise((r) => (release = r));
+          h.runs.push(h.clock);
+          return over.run ? over.run() : Promise.resolve(h.results.shift() ?? { ok: true, report: { added: [] }, error: '' });
         },
+        ...over.deps,
       }
     );
-    assert.equal(s.crsDir, '/opt/apifw/crs:/data/sync');
-    s.start();
-    assert.equal(s.status().running, true);
-    s.runOnce(); // a second run while one is going is not started
-    assert.equal(runs.length, 1);
-    release({ ok: true, report: { added: ['4.32.0'] }, error: '' });
-    await new Promise((r) => setImmediate(r));
-    assert.deepEqual([s.status().running, s.status().last.added], [false, ['4.32.0']]);
-    assert.equal(timers.length, 1);
-    assert.equal(timers[0].ms, new Date(2026, 11, 21, 3, 30).getTime() - clock);
-    assert.equal(s.status().next, new Date(2026, 11, 21, 3, 30).toISOString());
+    // fires the newest timer at its time
+    h.fire = async () => {
+      const t = h.timers.at(-1);
+      h.clock = t.at;
+      await t.fn();
+    };
+    return h;
+  };
+  const MIN = 60_000;
+  const DAILY = new Date(2026, 11, 21, 3, 30).getTime();
+  const FAIL = { ok: false, report: { errors: ['4.32.0: Get "https://release-assets.githubusercontent.com/x?sig=SECRET&jwt=TOKEN": context deadline exceeded'] }, error: 'apifwctl: the sync had errors' };
 
-    // a failed run is reported and the old state is kept running
-    clock = new Date(2026, 11, 21, 3, 30).getTime();
-    const fired = timers[0].fn();
-    release({ ok: false, report: null, error: 'signature does not verify' });
+  it('waits after start before the first run, then runs daily', async () => {
+    const h = harness();
+    assert.equal(h.s.crsDir, '/opt/apifw/crs:/data/sync');
+    h.s.start();
+    assert.deepEqual([h.runs.length, h.timers.length, h.timers[0].ms], [0, 1, 30_000]);
+    assert.equal(h.s.status().next, new Date(h.clock + 30_000).toISOString());
+    h.results.push({ ok: true, report: { added: ['4.32.0'] }, error: '' });
+    await h.fire();
+    assert.equal(h.runs.length, 1);
+    assert.deepEqual(h.s.status().last.added, ['4.32.0']);
+    assert.equal(h.timers.at(-1).at, DAILY);
+    assert.ok(h.logs.some((l) => l.event === 'crs_sync' && l.added[0] === '4.32.0'));
+  });
+
+  it('a failed run is tried again after 5, 15 and 60 minutes, then hourly, until one works', async () => {
+    const h = harness();
+    h.s.start();
+    h.results.push(FAIL, FAIL, FAIL, FAIL, FAIL);
+    const start = h.clock + 30_000;
+    await h.fire();
+    assert.equal(h.timers.at(-1).at - h.clock, 5 * MIN);
+    await h.fire();
+    assert.equal(h.timers.at(-1).at - h.clock, 15 * MIN);
+    await h.fire();
+    assert.equal(h.timers.at(-1).at - h.clock, 60 * MIN);
+    await h.fire();
+    assert.equal(h.timers.at(-1).at - h.clock, 60 * MIN);
+    assert.equal(h.s.status().failures, 4);
+    await h.fire();
+    assert.equal(h.runs.length, 5);
+    assert.equal(h.runs[0], start);
+    // the next one works: back to the daily time, the count cleared
+    await h.fire();
+    assert.equal(h.s.status().failures, 0);
+    assert.equal(h.s.status().error, '');
+    assert.equal(h.timers.at(-1).at, DAILY);
+  });
+
+  it('a retry never comes later than the daily run', async () => {
+    const h = harness();
+    h.clock = new Date(2026, 11, 21, 3, 0).getTime();
+    h.s.start();
+    h.results.push(FAIL, FAIL, FAIL);
+    await h.fire(); // 03:00:30, retry at 03:05:30
+    await h.fire(); // retry in 15 min would be 03:20:30
+    await h.fire(); // retry in 60 min would be 04:20:30: the daily 03:30 comes first
+    assert.equal(h.timers.at(-1).at, DAILY);
+  });
+
+  it('logs and reports the reason per version, without the link\'s signature or token', async () => {
+    const h = harness();
+    h.s.start();
+    h.results.push(FAIL);
+    await h.fire();
+    const warn = h.logs.find((l) => l.event === 'warning');
+    assert.match(warn.msg, /4\.32\.0: Get "https:\/\/release-assets\.githubusercontent\.com\/x\?…": context deadline exceeded/);
+    assert.match(warn.msg, /next try /);
+    assert.doesNotMatch(warn.msg + h.s.status().error, /SECRET|TOKEN/);
+    assert.equal(warn.failures, 1);
+    // without a report, apifwctl's own message is used
+    h.results.push({ ok: false, report: null, error: 'signature does not verify' });
+    await h.fire();
+    assert.equal(h.s.status().error, 'signature does not verify');
+  });
+
+  it('one run at a time; a stopped sync plans nothing more', async () => {
+    let release;
+    const h = harness({ run: () => new Promise((r) => (release = r)) });
+    h.s.start();
+    const fired = h.fire();
+    assert.equal(h.s.status().running, true);
+    assert.equal(await h.s.runOnce(), null);
+    assert.equal(h.runs.length, 1);
+    h.s.stop();
+    release({ ok: true, report: {}, error: '' });
     await fired;
-    assert.equal(s.status().error, 'signature does not verify');
-    assert.equal(timers.length, 2);
-    s.stop();
+    assert.equal(h.timers.length, 1);
   });
 });

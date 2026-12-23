@@ -35,8 +35,9 @@
 //   OPENSEARCH_TLS_VERIFY "false" accepts any certificate (test clusters only)
 //   APIFWCTL_PATH         checks firewall policies before they are saved (set in the image)
 //   APIFW_CRS_DIR         rule sets apifwctl compiles against (set in the image)
-//   CRS_SYNC_ENABLED      "true" fetches new Core Rule Set releases at start and daily,
-//                         so policies can name what the engines' own sync added (default: off)
+//   CRS_SYNC_ENABLED      "true" fetches new Core Rule Set releases 30 s after start and daily,
+//                         so policies can name what the engines' own sync added (default: off);
+//                         a failed run is tried again after 5, 15 and 60 minutes, then hourly
 //   CRS_SYNC_TIME         HH:MM in TZ (default 03:30)
 //   CRS_SYNC_DIR          writable directory for them (default: a directory under the temp dir)
 //   CRS_SYNC_VERSIONS     comma-separated versions to keep present
