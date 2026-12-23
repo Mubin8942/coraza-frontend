@@ -299,11 +299,12 @@ const ProjectCard = ({ p, posture, fetching }: { p: ProjectInfo; posture: Postur
   return (
     <section className={css.card}>
       <div className={css.cardHead}>
-        <span className={css.name}>{p.name}</span>
-        <span className={css.headRight}>
-          <span className={classes.tag}>{`label project=${p.name}`}</span>
-          <ProjectMenu p={p} />
-        </span>
+        <div className={css.titles}>
+          {/* the whole name, wrapped if it must; the label sits under it */}
+          <span className={css.name}>{p.name}</span>
+          <span className={`${classes.tag} ${css.label}`} title={`project=${p.name}`}>{`label project=${p.name}`}</span>
+        </div>
+        <ProjectMenu p={p} />
       </div>
       {p.description && <div className={css.desc}>{p.description}</div>}
 
