@@ -453,7 +453,7 @@
     "headline1": "每一个请求，",
     "headline2": "都经过检查。",
     "brandLede": "在一个地方管理 API 网关的路由、上游和 WAF 策略。",
-    "console": "API Gateway Console",
+    "console": "API Firewall Console",
     "signIn": "登录",
     "lede": "使用您的 Robi Microsoft 账号继续。",
     "ledeLocalOnly": "使用您的账号登录以继续。",

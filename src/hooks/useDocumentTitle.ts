@@ -23,7 +23,7 @@ import { navRoutes } from '@/config/navRoutes';
 
 // matches the static <title> in index.html (the default before any route
 // resolves and the suffix on every page)
-const APP_NAME = 'API Gateway Console';
+const APP_NAME = 'API Firewall Console';
 
 type SourceLabel = keyof Resources['en']['common']['sources'];
 

@@ -453,7 +453,7 @@
     "headline1": "Her istek,",
     "headline2": "denetlenir.",
     "brandLede": "API ağ geçidinin rotalarını, upstream'lerini ve WAF politikalarını tek yerden yönetin.",
-    "console": "API Gateway Console",
+    "console": "API Firewall Console",
     "signIn": "Oturum aç",
     "lede": "Devam etmek için Robi Microsoft hesabınızı kullanın.",
     "ledeLocalOnly": "Devam etmek için hesabınızla oturum açın.",

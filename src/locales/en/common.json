@@ -453,7 +453,7 @@
     "headline1": "Every request,",
     "headline2": "inspected.",
     "brandLede": "Manage routes, upstreams and WAF policies for the API gateway — in one place.",
-    "console": "API Gateway Console",
+    "console": "API Firewall Console",
     "signIn": "Sign in",
     "lede": "Use your Robi Microsoft account to continue.",
     "ledeLocalOnly": "Sign in with your account to continue.",
