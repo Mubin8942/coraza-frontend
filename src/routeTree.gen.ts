@@ -18,6 +18,7 @@ import { Route as AdminEngineRouteImport } from './routes/admin/engine'
 import { Route as AdminGeneralRouteImport } from './routes/admin/general'
 import { Route as AdminSecurityRouteImport } from './routes/admin/security'
 import { Route as AdminUserManagementRouteImport } from './routes/admin/user-management'
+import { Route as AiShieldIndexRouteImport } from './routes/ai-shield/index'
 import { Route as Consumer_groupsIndexRouteImport } from './routes/consumer_groups/index'
 import { Route as Consumer_groupsAddRouteImport } from './routes/consumer_groups/add'
 import { Route as ConsumersIndexRouteImport } from './routes/consumers/index'
@@ -45,6 +46,9 @@ import { Route as Stream_routesIndexRouteImport } from './routes/stream_routes/i
 import { Route as Stream_routesAddRouteImport } from './routes/stream_routes/add'
 import { Route as UpstreamsIndexRouteImport } from './routes/upstreams/index'
 import { Route as UpstreamsAddRouteImport } from './routes/upstreams/add'
+import { Route as AiShieldEngineIndexRouteImport } from './routes/ai-shield/engine/index'
+import { Route as AiShieldEventsIndexRouteImport } from './routes/ai-shield/events/index'
+import { Route as AiShieldTuningIndexRouteImport } from './routes/ai-shield/tuning/index'
 import { Route as Consumer_groupsDetailIdRouteImport } from './routes/consumer_groups/detail.$id'
 import { Route as ConsumersDetailUsernameRouteImport } from './routes/consumers/detail.$username'
 import { Route as Custom_pluginsDetailIdRouteImport } from './routes/custom_plugins/detail.$id'
@@ -119,6 +123,11 @@ const AdminSecurityRoute = AdminSecurityRouteImport.update({
 const AdminUserManagementRoute = AdminUserManagementRouteImport.update({
   id: '/admin/user-management',
   path: '/admin/user-management',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiShieldIndexRoute = AiShieldIndexRouteImport.update({
+  id: '/ai-shield/',
+  path: '/ai-shield/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Consumer_groupsIndexRoute = Consumer_groupsIndexRouteImport.update({
@@ -254,6 +263,21 @@ const UpstreamsIndexRoute = UpstreamsIndexRouteImport.update({
 const UpstreamsAddRoute = UpstreamsAddRouteImport.update({
   id: '/upstreams/add',
   path: '/upstreams/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiShieldEngineIndexRoute = AiShieldEngineIndexRouteImport.update({
+  id: '/ai-shield/engine/',
+  path: '/ai-shield/engine/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiShieldEventsIndexRoute = AiShieldEventsIndexRouteImport.update({
+  id: '/ai-shield/events/',
+  path: '/ai-shield/events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiShieldTuningIndexRoute = AiShieldTuningIndexRouteImport.update({
+  id: '/ai-shield/tuning/',
+  path: '/ai-shield/tuning/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Consumer_groupsDetailIdRoute = Consumer_groupsDetailIdRouteImport.update({
@@ -440,6 +464,7 @@ export interface FileRoutesByFullPath {
   '/stream_routes/add': typeof Stream_routesAddRoute
   '/upstreams/add': typeof UpstreamsAddRoute
   '/admin/': typeof AdminIndexRoute
+  '/ai-shield/': typeof AiShieldIndexRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
   '/custom_plugins/': typeof Custom_pluginsIndexRoute
@@ -467,6 +492,9 @@ export interface FileRoutesByFullPath {
   '/ssls/detail/$id': typeof SslsDetailIdRoute
   '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
   '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
+  '/ai-shield/engine/': typeof AiShieldEngineIndexRoute
+  '/ai-shield/events/': typeof AiShieldEventsIndexRoute
+  '/ai-shield/tuning/': typeof AiShieldTuningIndexRoute
   '/firewall/access/': typeof FirewallAccessIndexRoute
   '/firewall/bindings/': typeof FirewallBindingsIndexRoute
   '/firewall/events/': typeof FirewallEventsIndexRoute
@@ -508,6 +536,7 @@ export interface FileRoutesByTo {
   '/stream_routes/add': typeof Stream_routesAddRoute
   '/upstreams/add': typeof UpstreamsAddRoute
   '/admin': typeof AdminIndexRoute
+  '/ai-shield': typeof AiShieldIndexRoute
   '/consumer_groups': typeof Consumer_groupsIndexRoute
   '/consumers': typeof ConsumersIndexRoute
   '/custom_plugins': typeof Custom_pluginsIndexRoute
@@ -533,6 +562,9 @@ export interface FileRoutesByTo {
   '/ssls/detail/$id': typeof SslsDetailIdRoute
   '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
   '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
+  '/ai-shield/engine': typeof AiShieldEngineIndexRoute
+  '/ai-shield/events': typeof AiShieldEventsIndexRoute
+  '/ai-shield/tuning': typeof AiShieldTuningIndexRoute
   '/firewall/access': typeof FirewallAccessIndexRoute
   '/firewall/bindings': typeof FirewallBindingsIndexRoute
   '/firewall/events': typeof FirewallEventsIndexRoute
@@ -575,6 +607,7 @@ export interface FileRoutesById {
   '/stream_routes/add': typeof Stream_routesAddRoute
   '/upstreams/add': typeof UpstreamsAddRoute
   '/admin/': typeof AdminIndexRoute
+  '/ai-shield/': typeof AiShieldIndexRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
   '/custom_plugins/': typeof Custom_pluginsIndexRoute
@@ -602,6 +635,9 @@ export interface FileRoutesById {
   '/ssls/detail/$id': typeof SslsDetailIdRoute
   '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
   '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
+  '/ai-shield/engine/': typeof AiShieldEngineIndexRoute
+  '/ai-shield/events/': typeof AiShieldEventsIndexRoute
+  '/ai-shield/tuning/': typeof AiShieldTuningIndexRoute
   '/firewall/access/': typeof FirewallAccessIndexRoute
   '/firewall/bindings/': typeof FirewallBindingsIndexRoute
   '/firewall/events/': typeof FirewallEventsIndexRoute
@@ -645,6 +681,7 @@ export interface FileRouteTypes {
     | '/stream_routes/add'
     | '/upstreams/add'
     | '/admin/'
+    | '/ai-shield/'
     | '/consumer_groups/'
     | '/consumers/'
     | '/custom_plugins/'
@@ -672,6 +709,9 @@ export interface FileRouteTypes {
     | '/ssls/detail/$id'
     | '/stream_routes/detail/$id'
     | '/upstreams/detail/$id'
+    | '/ai-shield/engine/'
+    | '/ai-shield/events/'
+    | '/ai-shield/tuning/'
     | '/firewall/access/'
     | '/firewall/bindings/'
     | '/firewall/events/'
@@ -713,6 +753,7 @@ export interface FileRouteTypes {
     | '/stream_routes/add'
     | '/upstreams/add'
     | '/admin'
+    | '/ai-shield'
     | '/consumer_groups'
     | '/consumers'
     | '/custom_plugins'
@@ -738,6 +779,9 @@ export interface FileRouteTypes {
     | '/ssls/detail/$id'
     | '/stream_routes/detail/$id'
     | '/upstreams/detail/$id'
+    | '/ai-shield/engine'
+    | '/ai-shield/events'
+    | '/ai-shield/tuning'
     | '/firewall/access'
     | '/firewall/bindings'
     | '/firewall/events'
@@ -779,6 +823,7 @@ export interface FileRouteTypes {
     | '/stream_routes/add'
     | '/upstreams/add'
     | '/admin/'
+    | '/ai-shield/'
     | '/consumer_groups/'
     | '/consumers/'
     | '/custom_plugins/'
@@ -806,6 +851,9 @@ export interface FileRouteTypes {
     | '/ssls/detail/$id'
     | '/stream_routes/detail/$id'
     | '/upstreams/detail/$id'
+    | '/ai-shield/engine/'
+    | '/ai-shield/events/'
+    | '/ai-shield/tuning/'
     | '/firewall/access/'
     | '/firewall/bindings/'
     | '/firewall/events/'
@@ -848,6 +896,7 @@ export interface RootRouteChildren {
   Stream_routesAddRoute: typeof Stream_routesAddRoute
   UpstreamsAddRoute: typeof UpstreamsAddRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AiShieldIndexRoute: typeof AiShieldIndexRoute
   Consumer_groupsIndexRoute: typeof Consumer_groupsIndexRoute
   ConsumersIndexRoute: typeof ConsumersIndexRoute
   Custom_pluginsIndexRoute: typeof Custom_pluginsIndexRoute
@@ -875,6 +924,9 @@ export interface RootRouteChildren {
   SslsDetailIdRoute: typeof SslsDetailIdRoute
   Stream_routesDetailIdRoute: typeof Stream_routesDetailIdRoute
   UpstreamsDetailIdRoute: typeof UpstreamsDetailIdRoute
+  AiShieldEngineIndexRoute: typeof AiShieldEngineIndexRoute
+  AiShieldEventsIndexRoute: typeof AiShieldEventsIndexRoute
+  AiShieldTuningIndexRoute: typeof AiShieldTuningIndexRoute
   FirewallAccessIndexRoute: typeof FirewallAccessIndexRoute
   FirewallBindingsIndexRoute: typeof FirewallBindingsIndexRoute
   FirewallEventsIndexRoute: typeof FirewallEventsIndexRoute
@@ -947,6 +999,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/user-management'
       fullPath: '/admin/user-management'
       preLoaderRoute: typeof AdminUserManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-shield/': {
+      id: '/ai-shield/'
+      path: '/ai-shield'
+      fullPath: '/ai-shield/'
+      preLoaderRoute: typeof AiShieldIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/consumer_groups/': {
@@ -1136,6 +1195,27 @@ declare module '@tanstack/react-router' {
       path: '/upstreams/add'
       fullPath: '/upstreams/add'
       preLoaderRoute: typeof UpstreamsAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-shield/engine/': {
+      id: '/ai-shield/engine/'
+      path: '/ai-shield/engine'
+      fullPath: '/ai-shield/engine/'
+      preLoaderRoute: typeof AiShieldEngineIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-shield/events/': {
+      id: '/ai-shield/events/'
+      path: '/ai-shield/events'
+      fullPath: '/ai-shield/events/'
+      preLoaderRoute: typeof AiShieldEventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-shield/tuning/': {
+      id: '/ai-shield/tuning/'
+      path: '/ai-shield/tuning'
+      fullPath: '/ai-shield/tuning/'
+      preLoaderRoute: typeof AiShieldTuningIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/consumer_groups/detail/$id': {
@@ -1422,6 +1502,7 @@ const rootRouteChildren: RootRouteChildren = {
   Stream_routesAddRoute: Stream_routesAddRoute,
   UpstreamsAddRoute: UpstreamsAddRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AiShieldIndexRoute: AiShieldIndexRoute,
   Consumer_groupsIndexRoute: Consumer_groupsIndexRoute,
   ConsumersIndexRoute: ConsumersIndexRoute,
   Custom_pluginsIndexRoute: Custom_pluginsIndexRoute,
@@ -1449,6 +1530,9 @@ const rootRouteChildren: RootRouteChildren = {
   SslsDetailIdRoute: SslsDetailIdRoute,
   Stream_routesDetailIdRoute: Stream_routesDetailIdRoute,
   UpstreamsDetailIdRoute: UpstreamsDetailIdRoute,
+  AiShieldEngineIndexRoute: AiShieldEngineIndexRoute,
+  AiShieldEventsIndexRoute: AiShieldEventsIndexRoute,
+  AiShieldTuningIndexRoute: AiShieldTuningIndexRoute,
   FirewallAccessIndexRoute: FirewallAccessIndexRoute,
   FirewallBindingsIndexRoute: FirewallBindingsIndexRoute,
   FirewallEventsIndexRoute: FirewallEventsIndexRoute,

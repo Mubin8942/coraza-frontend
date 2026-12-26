@@ -1711,5 +1711,251 @@
       "24h": "in the last 24 hours",
       "7d": "in the last 7 days"
     }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "Overview",
+      "events": "AI Shield Events",
+      "tuning": "Tuning",
+      "engine": "Engine"
+    },
+    "decision": {
+      "blocked": "Blocked",
+      "would_block": "Would block",
+      "detected": "Below threshold",
+      "passed_late": "Passed late"
+    },
+    "mode": {
+      "off": "Off",
+      "monitor": "Monitor",
+      "blocking": "Blocking"
+    },
+    "confidence": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "very_high": "Very high"
+    },
+    "threshold": {
+      "medium": "Medium and above",
+      "high": "High and above",
+      "critical": "Critical only"
+    },
+    "action": {
+      "accept": "let through",
+      "skip": "skip the parameter",
+      "suppress_log": "stop recording",
+      "drop": "always block"
+    },
+    "would": {
+      "block": "(would have blocked)",
+      "pass": "(would have passed)",
+      "unknown": "(not inspected)"
+    },
+    "late": {
+      "timeout": "no verdict in time",
+      "overloaded": "AI Shield was busy",
+      "unavailable": "AI Shield could not be reached"
+    },
+    "range": {
+      "1h": "Last hour",
+      "24h": "Last 24 hours",
+      "7d": "Last 7 days"
+    },
+    "errors": {
+      "forbidden": "Your role cannot do this.",
+      "reason_required": "Say why you are making this change.",
+      "conflict": "Someone changed AI Shield's settings since you opened them. Reload and make your change again.",
+      "invalid_settings": "The settings are not valid",
+      "invalid_request": "The request is not valid",
+      "not_found": "Not found.",
+      "admin_api_unavailable": "The gateway cannot be reached.",
+      "admin_api_refused": "The gateway refused the change.",
+      "events_not_configured": "No event store is configured for this console.",
+      "events_unavailable": "The event store cannot be reached.",
+      "generic": "Something went wrong."
+    },
+    "banner": {
+      "monitor": "The cluster-wide switch is at monitor: AI Shield blocks nothing, and records what it would have blocked.",
+      "off": "The cluster-wide switch is off: AI Shield inspects nothing.",
+      "openSwitch": "Open the switch",
+      "disabled": "AI Shield is off: it inspects nothing until it is turned on.",
+      "openTuning": "Open Tuning"
+    },
+    "reason": "Reason",
+    "reasonHint": "Kept with the settings, with your name and the time.",
+    "save": "Save",
+    "remove": "Remove",
+    "refresh": "Refresh",
+    "overview": {
+      "lede": "What AI Shield, the machine-learning engine beside Coraza, inspected, caught and let through, and what it caught that Coraza did not.",
+      "mode": "Default mode:",
+      "timeline": "Findings over time",
+      "empty": "No findings in this period.",
+      "coverage": "Against Coraza",
+      "aiOnly": "Caught by AI Shield alone",
+      "aiOnlySub": "{{pct}} of what AI Shield caught: Coraza found these requests clean or only flagged them",
+      "both": "Caught by both",
+      "bothSub": "Coraza blocked these too, or would have",
+      "types": "Attack types",
+      "none": "Nothing in this period.",
+      "confidence": "Confidence of the findings",
+      "routes": "Routes",
+      "sources": "Clients",
+      "health": "Requests AI Shield could not take",
+      "overloaded": "Turned away, busy",
+      "unavailable": "Not answered",
+      "kpi": {
+        "inspected": "Inspected",
+        "inspectedSub": "{{blocking}} before the response, {{observed}} after it",
+        "blocked": "Blocked",
+        "wouldBlock": "Would have blocked",
+        "detected": "Below threshold",
+        "detectedSub": "recorded, never blocked",
+        "late": "Passed late",
+        "lateSub": "{{n}} of them would have been blocked",
+        "agent": "Agent time, median",
+        "agentSub": "95th percentile {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "Every request AI Shield found something in, why, and what Coraza made of the same request. Open one to make an exception from it.",
+      "live": "Live",
+      "updated": "Updated {{time}}",
+      "empty": "No AI Shield events match.",
+      "total_one": "{{count}} event",
+      "total_other": "{{count}} events",
+      "pages": "Pages of events",
+      "filter": {
+        "time": "Time",
+        "decision": "Decision",
+        "confidence": "Confidence",
+        "type": "Attack type",
+        "route": "Route",
+        "policy": "Policy",
+        "ip": "Client address",
+        "q": "Search text",
+        "search": "Search"
+      },
+      "table": {
+        "time": "Time",
+        "decision": "Decision",
+        "type": "Attack type",
+        "confidence": "Confidence",
+        "request": "Request",
+        "client": "Client",
+        "policy": "Policy",
+        "coraza": "Coraza"
+      },
+      "detail": {
+        "title": "AI Shield finding",
+        "type": "Attack types",
+        "where": "Where",
+        "sample": "What matched (masked)",
+        "indicators": "What the model saw",
+        "score": "Score",
+        "reputation": "reputation",
+        "late": "Why it went on",
+        "override": "Exception that applied",
+        "incident": "Incident ID",
+        "coraza": "Coraza's verdict",
+        "wait": "Added to the request",
+        "waitValue": "{{ms}} ms",
+        "details": "Details",
+        "unavailable": "The agent's finding never arrived; only its verdict is known.",
+        "raw": "The event as stored"
+      }
+    },
+    "suppress": {
+      "title": "Make an exception",
+      "what": {
+        "param": "This parameter",
+        "url": "This path",
+        "source": "This client",
+        "quiet": "Stop recording"
+      },
+      "explain": {
+        "param": "AI Shield stops inspecting this parameter on this path. Everything else in the request is still inspected.",
+        "url": "AI Shield lets every request for this path through, whatever it holds.",
+        "source": "AI Shield lets every request from this client address through.",
+        "quiet": "AI Shield goes on inspecting and blocking this path, and stops recording what it finds there."
+      },
+      "scope": {
+        "policy": "Policy {{policy}} only",
+        "all": "Every policy"
+      },
+      "expiry": "For how long",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "forever": "Until removed",
+      "preview": "It would have applied to {{matched}} of the {{examined}} findings of the last {{days}} days.",
+      "previewing": "Counting the findings it would have applied to…",
+      "add": "Add the exception",
+      "added": "Exception {{id}} added. The agent applies it within seconds.",
+      "undo": "Undo"
+    },
+    "tuning": {
+      "lede": "Whether AI Shield inspects, how it acts on what it finds, and the exceptions made to it.",
+      "general": "Cluster",
+      "enabled": "AI Shield inspects requests",
+      "mode": "Mode",
+      "modeHint": "Monitor inspects after the response and never blocks; blocking inspects before the upstream, beside Coraza.",
+      "confidence": "Block from",
+      "confidenceHint": "Findings below this confidence are recorded as below threshold and never blocked.",
+      "adminOnly": "Turning AI Shield on or off, its modes and the bypass list are for administrators.",
+      "policies": "Per policy",
+      "policiesHint": "A policy's own mode and threshold. A route with add-ons follows its base policy.",
+      "policy": "Policy",
+      "inherit": "As the cluster",
+      "exceptions": "Exceptions",
+      "exceptionsHint": "What AI Shield lets through, skips or stops recording. The agent applies exceptions itself.",
+      "noExceptions": "No exceptions.",
+      "allPolicies": "every policy",
+      "until": "until {{date}}",
+      "addFromEvents": "Add an exception from a finding on the AI Shield Events page.",
+      "bypass": "Never inspected",
+      "bypassHint": "Requests the gateway never sends to AI Shield, one per line.",
+      "bypassRoutes": "Route IDs",
+      "bypassPaths": "Paths (each covers the paths below it)",
+      "bypassSources": "Client addresses and networks",
+      "trusted": "Trusted sources",
+      "trustedHint": "Clients whose traffic the agent learns from with more trust, one per line.",
+      "saved": "Saved. The gateway applies the modes at once; the agent loads the rest within seconds.",
+      "last": "Last changed by {{by}} at {{at}}: {{reason}}",
+      "history": "History",
+      "noHistory": "No changes yet."
+    },
+    "engine": {
+      "lede": "Each AI Shield bridge and the open-appsec agent behind it, as its admin port reports them.",
+      "unreachable": "Unreachable",
+      "state": {
+        "ready": "Ready",
+        "warming_up": "Warming up",
+        "registering": "Registering",
+        "starting": "Starting",
+        "agent_down": "Agent down"
+      },
+      "bridge": "Bridge",
+      "agent": "Agent",
+      "running": "running",
+      "stopped": "stopped",
+      "restarts_one": "{{count}} restart",
+      "restarts_other": "{{count}} restarts",
+      "emulated": "emulated: its times are not production figures",
+      "policy": "Settings in force",
+      "pending": "loading {{revision}}",
+      "behind": "the console has {{revision}}",
+      "problem": "Problem",
+      "workers": "Workers",
+      "workersValue": "{{blocking}} for blocking mode, {{observe}} for monitor mode; {{depth}} of {{capacity}} waiting",
+      "minute": "Last minute",
+      "minuteValue": "{{inspected}} inspected, {{drops}} would block, {{late}} late",
+      "agentTime": "Agent time",
+      "agentTimeValue": "median {{p50}} ms, 95th {{p95}} ms, 99th {{p99}} ms",
+      "refused": "Turned away",
+      "refusedValue": "{{overloaded}} busy, {{unavailable}} unavailable, {{queueFull}} with the queue full",
+      "notConfigured": "This console was not told where AI Shield's bridges are (APPSEC_STATUS_URL)."
+    }
   }
 }

@@ -1711,5 +1711,251 @@
       "24h": "in the last 24 hours",
       "7d": "in the last 7 days"
     }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "Genel bakış",
+      "events": "AI Shield olayları",
+      "tuning": "Ayarlama",
+      "engine": "Motor"
+    },
+    "decision": {
+      "blocked": "Engellendi",
+      "would_block": "Engellerdi",
+      "detected": "Eşiğin altında",
+      "passed_late": "Geç geçti"
+    },
+    "mode": {
+      "off": "Kapalı",
+      "monitor": "İzleme",
+      "blocking": "Engelleme"
+    },
+    "confidence": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "very_high": "Çok yüksek"
+    },
+    "threshold": {
+      "medium": "Orta ve üstü",
+      "high": "Yüksek ve üstü",
+      "critical": "Yalnızca kritik"
+    },
+    "action": {
+      "accept": "geçir",
+      "skip": "parametreyi atla",
+      "suppress_log": "kaydetmeyi bırak",
+      "drop": "her zaman engelle"
+    },
+    "would": {
+      "block": "(engellerdi)",
+      "pass": "(geçirirdi)",
+      "unknown": "(incelenmedi)"
+    },
+    "late": {
+      "timeout": "zamanında karar yok",
+      "overloaded": "AI Shield meşguldü",
+      "unavailable": "AI Shield'a ulaşılamadı"
+    },
+    "range": {
+      "1h": "Son bir saat",
+      "24h": "Son 24 saat",
+      "7d": "Son 7 gün"
+    },
+    "errors": {
+      "forbidden": "Rolünüz bunu yapamaz.",
+      "reason_required": "Bu değişikliği neden yaptığınızı belirtin.",
+      "conflict": "Siz açtıktan sonra biri AI Shield ayarlarını değiştirdi. Yeniden yükleyip değişikliğinizi tekrar yapın.",
+      "invalid_settings": "Ayarlar geçerli değil",
+      "invalid_request": "İstek geçerli değil",
+      "not_found": "Bulunamadı.",
+      "admin_api_unavailable": "Ağ geçidine ulaşılamıyor.",
+      "admin_api_refused": "Ağ geçidi değişikliği reddetti.",
+      "events_not_configured": "Bu konsol için bir olay deposu yapılandırılmamış.",
+      "events_unavailable": "Olay deposuna ulaşılamıyor.",
+      "generic": "Bir şeyler ters gitti."
+    },
+    "banner": {
+      "monitor": "Küme genelindeki anahtar izlemede: AI Shield hiçbir şeyi engellemiyor ve engelleyeceklerini kaydediyor.",
+      "off": "Küme genelindeki anahtar kapalı: AI Shield hiçbir şeyi incelemiyor.",
+      "openSwitch": "Anahtarı aç",
+      "disabled": "AI Shield kapalı: açılana kadar hiçbir şeyi incelemez.",
+      "openTuning": "Ayarlamayı aç"
+    },
+    "reason": "Gerekçe",
+    "reasonHint": "Ayarlarla birlikte adınız ve saatle saklanır.",
+    "save": "Kaydet",
+    "remove": "Kaldır",
+    "refresh": "Yenile",
+    "overview": {
+      "lede": "Coraza'nın yanındaki makine öğrenmesi motoru AI Shield'ın neleri incelediği, yakaladığı ve geçirdiği; Coraza'nın yakalamadığı neleri yakaladığı.",
+      "mode": "Varsayılan mod:",
+      "timeline": "Zaman içinde bulgular",
+      "empty": "Bu dönemde bulgu yok.",
+      "coverage": "Coraza ile karşılaştırma",
+      "aiOnly": "Yalnızca AI Shield yakaladı",
+      "aiOnlySub": "AI Shield'ın yakaladıklarının {{pct}} kadarı: Coraza bu istekleri temiz buldu ya da yalnızca işaretledi",
+      "both": "İkisi de yakaladı",
+      "bothSub": "Coraza bunları da engelledi ya da engellerdi",
+      "types": "Saldırı türleri",
+      "none": "Bu dönemde bir şey yok.",
+      "confidence": "Bulguların güveni",
+      "routes": "Rotalar",
+      "sources": "İstemciler",
+      "health": "AI Shield'ın alamadığı istekler",
+      "overloaded": "Meşgul olduğu için reddedildi",
+      "unavailable": "Yanıtlanmadı",
+      "kpi": {
+        "inspected": "İncelendi",
+        "inspectedSub": "{{blocking}} yanıttan önce, {{observed}} sonra",
+        "blocked": "Engellendi",
+        "wouldBlock": "Engellerdi",
+        "detected": "Eşiğin altında",
+        "detectedSub": "kaydedildi, hiç engellenmedi",
+        "late": "Geç geçti",
+        "lateSub": "{{n}} tanesi engellenirdi",
+        "agent": "Ajan süresi, medyan",
+        "agentSub": "95. yüzdelik {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "AI Shield'ın bir şey bulduğu her istek, nedeni ve Coraza'nın aynı istek hakkındaki kararı. Bir istisna oluşturmak için birini açın.",
+      "live": "Canlı",
+      "updated": "Güncellendi {{time}}",
+      "empty": "Eşleşen AI Shield olayı yok.",
+      "total_one": "{{count}} olay",
+      "total_other": "{{count}} olay",
+      "pages": "Olay sayfaları",
+      "filter": {
+        "time": "Zaman",
+        "decision": "Karar",
+        "confidence": "Güven",
+        "type": "Saldırı türü",
+        "route": "Rota",
+        "policy": "Politika",
+        "ip": "İstemci adresi",
+        "q": "Arama metni",
+        "search": "Ara"
+      },
+      "table": {
+        "time": "Zaman",
+        "decision": "Karar",
+        "type": "Saldırı türü",
+        "confidence": "Güven",
+        "request": "İstek",
+        "client": "İstemci",
+        "policy": "Politika",
+        "coraza": "Coraza"
+      },
+      "detail": {
+        "title": "AI Shield bulgusu",
+        "type": "Saldırı türleri",
+        "where": "Nerede",
+        "sample": "Eşleşen (maskelenmiş)",
+        "indicators": "Modelin gördükleri",
+        "score": "Puan",
+        "reputation": "itibar",
+        "late": "Neden devam etti",
+        "override": "Uygulanan istisna",
+        "incident": "Olay kimliği",
+        "coraza": "Coraza'nın kararı",
+        "wait": "İsteğe eklenen",
+        "waitValue": "{{ms}} ms",
+        "details": "Ayrıntılar",
+        "unavailable": "Ajanın bulgusu hiç gelmedi; yalnızca kararı biliniyor.",
+        "raw": "Olayın saklandığı hali"
+      }
+    },
+    "suppress": {
+      "title": "İstisna oluştur",
+      "what": {
+        "param": "Bu parametre",
+        "url": "Bu yol",
+        "source": "Bu istemci",
+        "quiet": "Kaydetmeyi bırak"
+      },
+      "explain": {
+        "param": "AI Shield bu yoldaki bu parametreyi incelemeyi bırakır. İsteğin geri kalanı incelenmeye devam eder.",
+        "url": "AI Shield bu yola gelen her isteği, içinde ne olursa olsun geçirir.",
+        "source": "AI Shield bu istemci adresinden gelen her isteği geçirir.",
+        "quiet": "AI Shield bu yolu incelemeye ve engellemeye devam eder, orada bulduklarını kaydetmeyi bırakır."
+      },
+      "scope": {
+        "policy": "Yalnızca {{policy}} politikası",
+        "all": "Tüm politikalar"
+      },
+      "expiry": "Ne kadar süre",
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün",
+      "forever": "Kaldırılana kadar",
+      "preview": "Son {{days}} gündeki {{examined}} bulgunun {{matched}} tanesine uygulanırdı.",
+      "previewing": "Uygulanacağı bulgular sayılıyor…",
+      "add": "İstisnayı ekle",
+      "added": "{{id}} istisnası eklendi. Ajan bunu saniyeler içinde uygular.",
+      "undo": "Geri al"
+    },
+    "tuning": {
+      "lede": "AI Shield'ın inceleyip incelemediği, bulduklarına nasıl davrandığı ve ona yapılan istisnalar.",
+      "general": "Küme",
+      "enabled": "AI Shield istekleri inceler",
+      "mode": "Mod",
+      "modeHint": "İzleme yanıttan sonra inceler ve hiç engellemez; engelleme, Coraza'nın yanında upstream'den önce inceler.",
+      "confidence": "Şu güvenden itibaren engelle",
+      "confidenceHint": "Bu güvenin altındaki bulgular eşiğin altında olarak kaydedilir ve hiç engellenmez.",
+      "adminOnly": "AI Shield'ı açıp kapatmak, modları ve atlama listesi yöneticilere aittir.",
+      "policies": "Politika başına",
+      "policiesHint": "Bir politikanın kendi modu ve eşiği. Eklentili bir rota temel politikasını izler.",
+      "policy": "Politika",
+      "inherit": "Küme gibi",
+      "exceptions": "İstisnalar",
+      "exceptionsHint": "AI Shield'ın geçirdiği, atladığı ya da kaydetmeyi bıraktığı şeyler. İstisnaları ajan kendisi uygular.",
+      "noExceptions": "İstisna yok.",
+      "allPolicies": "tüm politikalar",
+      "until": "{{date}} tarihine kadar",
+      "addFromEvents": "AI Shield olayları sayfasındaki bir bulgudan istisna ekleyin.",
+      "bypass": "Hiç incelenmez",
+      "bypassHint": "Ağ geçidinin AI Shield'a hiç göndermediği istekler, her satıra bir tane.",
+      "bypassRoutes": "Rota kimlikleri",
+      "bypassPaths": "Yollar (her biri altındaki yolları kapsar)",
+      "bypassSources": "İstemci adresleri ve ağları",
+      "trusted": "Güvenilir kaynaklar",
+      "trustedHint": "Ajanın trafiklerinden daha fazla güvenle öğrendiği istemciler, her satıra bir tane.",
+      "saved": "Kaydedildi. Ağ geçidi modları hemen uygular; ajan geri kalanını saniyeler içinde yükler.",
+      "last": "Son değişiklik {{by}}, {{at}}: {{reason}}",
+      "history": "Geçmiş",
+      "noHistory": "Henüz değişiklik yok."
+    },
+    "engine": {
+      "lede": "Her AI Shield köprüsü ve arkasındaki open-appsec ajanı, yönetim bağlantı noktasının bildirdiği şekliyle.",
+      "unreachable": "Ulaşılamıyor",
+      "state": {
+        "ready": "Hazır",
+        "warming_up": "Isınıyor",
+        "registering": "Kaydoluyor",
+        "starting": "Başlıyor",
+        "agent_down": "Ajan çalışmıyor"
+      },
+      "bridge": "Köprü",
+      "agent": "Ajan",
+      "running": "çalışıyor",
+      "stopped": "durdu",
+      "restarts_one": "{{count}} yeniden başlatma",
+      "restarts_other": "{{count}} yeniden başlatma",
+      "emulated": "öykünülüyor: süreleri üretim değerleri değildir",
+      "policy": "Geçerli ayarlar",
+      "pending": "{{revision}} yükleniyor",
+      "behind": "konsolda {{revision}} var",
+      "problem": "Sorun",
+      "workers": "İşçiler",
+      "workersValue": "engelleme modu için {{blocking}}, izleme modu için {{observe}}; {{capacity}} yerin {{depth}} tanesi bekliyor",
+      "minute": "Son dakika",
+      "minuteValue": "{{inspected}} incelendi, {{drops}} engellenirdi, {{late}} geç",
+      "agentTime": "Ajan süresi",
+      "agentTimeValue": "medyan {{p50}} ms, 95. {{p95}} ms, 99. {{p99}} ms",
+      "refused": "Reddedilen",
+      "refusedValue": "{{overloaded}} meşgul, {{unavailable}} erişilemez, {{queueFull}} kuyruk dolu",
+      "notConfigured": "Bu konsola AI Shield köprülerinin nerede olduğu bildirilmedi (APPSEC_STATUS_URL)."
+    }
   }
 }

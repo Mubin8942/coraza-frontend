@@ -1711,5 +1711,251 @@
       "24h": "in the last 24 hours",
       "7d": "in the last 7 days"
     }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "概览",
+      "events": "AI Shield 事件",
+      "tuning": "调优",
+      "engine": "引擎"
+    },
+    "decision": {
+      "blocked": "已拦截",
+      "would_block": "将会拦截",
+      "detected": "低于阈值",
+      "passed_late": "迟到放行"
+    },
+    "mode": {
+      "off": "关闭",
+      "monitor": "监控",
+      "blocking": "拦截"
+    },
+    "confidence": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "very_high": "很高"
+    },
+    "threshold": {
+      "medium": "中及以上",
+      "high": "高及以上",
+      "critical": "仅严重"
+    },
+    "action": {
+      "accept": "放行",
+      "skip": "跳过该参数",
+      "suppress_log": "停止记录",
+      "drop": "始终拦截"
+    },
+    "would": {
+      "block": "（本会拦截）",
+      "pass": "（本会放行）",
+      "unknown": "（未检测）"
+    },
+    "late": {
+      "timeout": "未及时得出结论",
+      "overloaded": "AI Shield 繁忙",
+      "unavailable": "无法连接 AI Shield"
+    },
+    "range": {
+      "1h": "最近一小时",
+      "24h": "最近 24 小时",
+      "7d": "最近 7 天"
+    },
+    "errors": {
+      "forbidden": "您的角色无权执行此操作。",
+      "reason_required": "请说明您做此更改的原因。",
+      "conflict": "在您打开之后，有人更改了 AI Shield 的设置。请重新加载后再次更改。",
+      "invalid_settings": "设置无效",
+      "invalid_request": "请求无效",
+      "not_found": "未找到。",
+      "admin_api_unavailable": "无法连接网关。",
+      "admin_api_refused": "网关拒绝了此更改。",
+      "events_not_configured": "此控制台未配置事件存储。",
+      "events_unavailable": "无法连接事件存储。",
+      "generic": "出了点问题。"
+    },
+    "banner": {
+      "monitor": "集群开关处于监控：AI Shield 不拦截任何请求，并记录本会拦截的请求。",
+      "off": "集群开关已关闭：AI Shield 不检测任何请求。",
+      "openSwitch": "打开开关",
+      "disabled": "AI Shield 已关闭：在启用之前不检测任何请求。",
+      "openTuning": "打开调优"
+    },
+    "reason": "原因",
+    "reasonHint": "与设置一起保存，并记录您的姓名和时间。",
+    "save": "保存",
+    "remove": "移除",
+    "refresh": "刷新",
+    "overview": {
+      "lede": "AI Shield（与 Coraza 并列的机器学习引擎）检测、拦截和放行了什么，以及它拦截了哪些 Coraza 未拦截的请求。",
+      "mode": "默认模式：",
+      "timeline": "随时间变化的发现",
+      "empty": "此期间没有发现。",
+      "coverage": "与 Coraza 对比",
+      "aiOnly": "仅由 AI Shield 发现",
+      "aiOnlySub": "占 AI Shield 所发现的 {{pct}}：Coraza 认为这些请求干净，或只做了标记",
+      "both": "两者都发现",
+      "bothSub": "Coraza 也拦截了这些请求，或本会拦截",
+      "types": "攻击类型",
+      "none": "此期间没有内容。",
+      "confidence": "发现的置信度",
+      "routes": "路由",
+      "sources": "客户端",
+      "health": "AI Shield 无法处理的请求",
+      "overloaded": "因繁忙而拒绝",
+      "unavailable": "未应答",
+      "kpi": {
+        "inspected": "已检测",
+        "inspectedSub": "{{blocking}} 个在响应前，{{observed}} 个在响应后",
+        "blocked": "已拦截",
+        "wouldBlock": "本会拦截",
+        "detected": "低于阈值",
+        "detectedSub": "已记录，从不拦截",
+        "late": "迟到放行",
+        "lateSub": "其中 {{n}} 个本会被拦截",
+        "agent": "代理耗时（中位数）",
+        "agentSub": "第 95 百分位 {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "AI Shield 发现问题的每个请求、原因，以及 Coraza 对同一请求的判断。打开一条即可据此创建例外。",
+      "live": "实时",
+      "updated": "更新于 {{time}}",
+      "empty": "没有匹配的 AI Shield 事件。",
+      "total_one": "{{count}} 个事件",
+      "total_other": "{{count}} 个事件",
+      "pages": "事件分页",
+      "filter": {
+        "time": "时间",
+        "decision": "结论",
+        "confidence": "置信度",
+        "type": "攻击类型",
+        "route": "路由",
+        "policy": "策略",
+        "ip": "客户端地址",
+        "q": "搜索文本",
+        "search": "搜索"
+      },
+      "table": {
+        "time": "时间",
+        "decision": "结论",
+        "type": "攻击类型",
+        "confidence": "置信度",
+        "request": "请求",
+        "client": "客户端",
+        "policy": "策略",
+        "coraza": "Coraza"
+      },
+      "detail": {
+        "title": "AI Shield 发现",
+        "type": "攻击类型",
+        "where": "位置",
+        "sample": "匹配内容（已脱敏）",
+        "indicators": "模型看到的特征",
+        "score": "评分",
+        "reputation": "信誉",
+        "late": "为何放行",
+        "override": "生效的例外",
+        "incident": "事件 ID",
+        "coraza": "Coraza 的判断",
+        "wait": "增加到请求的时间",
+        "waitValue": "{{ms}} ms",
+        "details": "详情",
+        "unavailable": "代理的发现从未到达；只知道它的结论。",
+        "raw": "存储的原始事件"
+      }
+    },
+    "suppress": {
+      "title": "创建例外",
+      "what": {
+        "param": "此参数",
+        "url": "此路径",
+        "source": "此客户端",
+        "quiet": "停止记录"
+      },
+      "explain": {
+        "param": "AI Shield 不再检测此路径上的此参数。请求中的其他内容仍会被检测。",
+        "url": "AI Shield 放行此路径的所有请求，无论其内容如何。",
+        "source": "AI Shield 放行来自此客户端地址的所有请求。",
+        "quiet": "AI Shield 继续检测和拦截此路径，但不再记录在其中的发现。"
+      },
+      "scope": {
+        "policy": "仅策略 {{policy}}",
+        "all": "所有策略"
+      },
+      "expiry": "持续多久",
+      "days_one": "{{count}} 天",
+      "days_other": "{{count}} 天",
+      "forever": "直到移除",
+      "preview": "在最近 {{days}} 天的 {{examined}} 个发现中，它本会适用于 {{matched}} 个。",
+      "previewing": "正在统计它本会适用的发现…",
+      "add": "添加例外",
+      "added": "已添加例外 {{id}}。代理会在数秒内应用它。",
+      "undo": "撤销"
+    },
+    "tuning": {
+      "lede": "AI Shield 是否检测、如何处理它的发现，以及对它设置的例外。",
+      "general": "集群",
+      "enabled": "AI Shield 检测请求",
+      "mode": "模式",
+      "modeHint": "监控在响应之后检测，从不拦截；拦截在转发到上游之前、与 Coraza 并行检测。",
+      "confidence": "拦截起点",
+      "confidenceHint": "低于此置信度的发现记录为低于阈值，从不拦截。",
+      "adminOnly": "启用或关闭 AI Shield、它的模式以及绕过列表只限管理员。",
+      "policies": "按策略",
+      "policiesHint": "策略自己的模式和阈值。带附加策略的路由遵循其基础策略。",
+      "policy": "策略",
+      "inherit": "与集群相同",
+      "exceptions": "例外",
+      "exceptionsHint": "AI Shield 放行、跳过或停止记录的内容。例外由代理自己应用。",
+      "noExceptions": "没有例外。",
+      "allPolicies": "所有策略",
+      "until": "直到 {{date}}",
+      "addFromEvents": "可在 AI Shield 事件页面根据某个发现添加例外。",
+      "bypass": "从不检测",
+      "bypassHint": "网关从不发送给 AI Shield 的请求，每行一个。",
+      "bypassRoutes": "路由 ID",
+      "bypassPaths": "路径（每条覆盖其下的路径）",
+      "bypassSources": "客户端地址和网段",
+      "trusted": "可信来源",
+      "trustedHint": "代理以更高信任度从其流量中学习的客户端，每行一个。",
+      "saved": "已保存。网关立即应用模式；代理会在数秒内加载其余设置。",
+      "last": "最近由 {{by}} 于 {{at}} 更改：{{reason}}",
+      "history": "历史",
+      "noHistory": "尚无更改。"
+    },
+    "engine": {
+      "lede": "每个 AI Shield 网桥及其后的 open-appsec 代理，按其管理端口的报告显示。",
+      "unreachable": "无法访问",
+      "state": {
+        "ready": "就绪",
+        "warming_up": "预热中",
+        "registering": "注册中",
+        "starting": "启动中",
+        "agent_down": "代理已停止"
+      },
+      "bridge": "网桥",
+      "agent": "代理",
+      "running": "运行中",
+      "stopped": "已停止",
+      "restarts_one": "重启 {{count}} 次",
+      "restarts_other": "重启 {{count}} 次",
+      "emulated": "模拟运行：其耗时不是生产数据",
+      "policy": "生效的设置",
+      "pending": "正在加载 {{revision}}",
+      "behind": "控制台中为 {{revision}}",
+      "problem": "问题",
+      "workers": "工作线程",
+      "workersValue": "拦截模式 {{blocking}} 个，监控模式 {{observe}} 个；{{capacity}} 个中有 {{depth}} 个在等待",
+      "minute": "最近一分钟",
+      "minuteValue": "已检测 {{inspected}} 个，本会拦截 {{drops}} 个，迟到 {{late}} 个",
+      "agentTime": "代理耗时",
+      "agentTimeValue": "中位数 {{p50}} ms，第 95 百分位 {{p95}} ms，第 99 百分位 {{p99}} ms",
+      "refused": "被拒绝",
+      "refusedValue": "繁忙 {{overloaded}} 个，不可用 {{unavailable}} 个，队列已满 {{queueFull}} 个",
+      "notConfigured": "未告知此控制台 AI Shield 网桥的位置（APPSEC_STATUS_URL）。"
+    }
   }
 }

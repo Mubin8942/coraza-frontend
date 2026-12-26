@@ -25,6 +25,9 @@ import { useFwStatus, useHasFirewall } from '@/components/firewall/useFirewall';
 import { BASE_PATH } from '@/config/constant';
 import { navRoutes } from '@/config/navRoutes';
 import { useAccess } from '@/hooks/useAccess';
+import IconTuning from '~icons/tabler/adjustments';
+import IconAiShield from '~icons/tabler/brain';
+import IconEngine from '~icons/tabler/cpu';
 import IconEvents from '~icons/tabler/list-search';
 import IconAccess from '~icons/tabler/map-pin-off';
 import IconSwitch from '~icons/tabler/power';
@@ -125,6 +128,34 @@ const FirewallLinks = ({ path, events }: { path: string; events: boolean }) => {
   );
 };
 
+const AI_SHIELD = [
+  { key: 'overview', to: '/ai-shield', icon: IconAiShield },
+  { key: 'events', to: '/ai-shield/events', icon: IconEvents },
+  { key: 'tuning', to: '/ai-shield/tuning', icon: IconTuning },
+  { key: 'engine', to: '/ai-shield/engine', icon: IconEngine },
+] as const;
+
+/** AI Shield, the second engine: a group of its own, below the firewall's. */
+const AiShieldLinks = ({ path, events }: { path: string; events: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <div className={classes.firewall}>
+      <p className={classes.group}>{t('ai.navGroup')}</p>
+      {AI_SHIELD.filter((f) => f.key !== 'events' || events).map(({ key, to, icon: Icon }) => (
+        <NavbarLink
+          key={key}
+          to={to}
+          activeOptions={{ exact: to === '/ai-shield' }}
+          active={to === '/ai-shield' ? path === to || path === `${to}/` : path === to || path.startsWith(`${to}/`)}
+          label={t(`ai.nav.${key}`)}
+          classNames={linkClasses}
+          leftSection={<Icon aria-hidden focusable="false" />}
+        />
+      ))}
+    </div>
+  );
+};
+
 export const Navbar = () => {
   const { t } = useTranslation();
   const path = useRouterState({ select: (st) => stripBase(st.location.pathname) });
@@ -147,6 +178,7 @@ export const Navbar = () => {
         />
       ))}
       {hasFirewall && <FirewallLinks path={path} events={access.events} />}
+      {hasFirewall && <AiShieldLinks path={path} events={access.events} />}
       {access.manageUsers && <AdminAreaLink active={isUnder('/admin')} />}
     </AppShellNavbar>
   );

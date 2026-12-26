@@ -29,6 +29,7 @@
 //   COOKIE_SECURE         "false" only for plain-http local testing (default: true)
 //   API_KEY_PASSTHROUGH   "false" rejects X-API-KEY callers without a session (default: true)
 //   ENGINE_STATUS_URL     status port of the Coraza engines, e.g. http://coraza-engine:9465 (headless service)
+//   APPSEC_STATUS_URL     admin port of AI Shield's bridges, e.g. http://coraza-appsec:9467 (headless service)
 //   OPENSEARCH_URL        security events, e.g. https://coraza-opensearch:9200 (optional)
 //   OPENSEARCH_USER / OPENSEARCH_PASSWORD
 //   OPENSEARCH_CA_FILE    PEM file to verify OpenSearch with
@@ -109,6 +110,7 @@ else {
 
 const firewall = {
   engineUrl: env.ENGINE_STATUS_URL || '',
+  appsecUrl: env.APPSEC_STATUS_URL || '',
   apifwctl: env.APIFWCTL_PATH || '',
   crsDir: env.APIFW_CRS_DIR || '',
   opensearch: env.OPENSEARCH_URL

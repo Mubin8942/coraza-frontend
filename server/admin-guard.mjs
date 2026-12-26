@@ -40,8 +40,8 @@ const CODE_FIELDS = new Set(['filter_func', 'script']);
 const CODE_FIELD_RESOURCES = new Set(['routes', 'services', 'stream_routes']);
 
 export const FIREWALL_RULE = 'apifw';
-const FIREWALL_PLUGINS = new Set(['apifw', 'apifw-access', 'apifw-policy']);
-const FIREWALL_METADATA = new Set(['apifw', 'apifw-access']);
+const FIREWALL_PLUGINS = new Set(['apifw', 'apifw-access', 'apifw-appsec', 'apifw-policy']);
+const FIREWALL_METADATA = new Set(['apifw', 'apifw-access', 'apifw-appsec']);
 // APISIX runs none of the copies when a plugin is in two global rules, so a
 // second rule holding one of these would switch it off in the firewall's rule
 const RULE_PLUGINS = new Set(['apifw', 'real-ip', 'request-id', 'prometheus']);

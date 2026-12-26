@@ -1711,5 +1711,251 @@
       "24h": "in the last 24 hours",
       "7d": "in the last 7 days"
     }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "Übersicht",
+      "events": "AI-Shield-Ereignisse",
+      "tuning": "Feinabstimmung",
+      "engine": "Engine"
+    },
+    "decision": {
+      "blocked": "Blockiert",
+      "would_block": "Würde blockieren",
+      "detected": "Unter der Schwelle",
+      "passed_late": "Verspätet durchgelassen"
+    },
+    "mode": {
+      "off": "Aus",
+      "monitor": "Überwachen",
+      "blocking": "Blockieren"
+    },
+    "confidence": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "very_high": "Sehr hoch"
+    },
+    "threshold": {
+      "medium": "Ab mittel",
+      "high": "Ab hoch",
+      "critical": "Nur kritisch"
+    },
+    "action": {
+      "accept": "durchlassen",
+      "skip": "Parameter überspringen",
+      "suppress_log": "nicht mehr aufzeichnen",
+      "drop": "immer blockieren"
+    },
+    "would": {
+      "block": "(hätte blockiert)",
+      "pass": "(hätte durchgelassen)",
+      "unknown": "(nicht geprüft)"
+    },
+    "late": {
+      "timeout": "kein Urteil rechtzeitig",
+      "overloaded": "AI Shield war ausgelastet",
+      "unavailable": "AI Shield war nicht erreichbar"
+    },
+    "range": {
+      "1h": "Letzte Stunde",
+      "24h": "Letzte 24 Stunden",
+      "7d": "Letzte 7 Tage"
+    },
+    "errors": {
+      "forbidden": "Ihre Rolle erlaubt das nicht.",
+      "reason_required": "Geben Sie an, warum Sie diese Änderung vornehmen.",
+      "conflict": "Jemand hat die Einstellungen von AI Shield geändert, seit Sie sie geöffnet haben. Laden Sie neu und nehmen Sie die Änderung erneut vor.",
+      "invalid_settings": "Die Einstellungen sind ungültig",
+      "invalid_request": "Die Anfrage ist ungültig",
+      "not_found": "Nicht gefunden.",
+      "admin_api_unavailable": "Das Gateway ist nicht erreichbar.",
+      "admin_api_refused": "Das Gateway hat die Änderung abgelehnt.",
+      "events_not_configured": "Für diese Konsole ist kein Ereignisspeicher eingerichtet.",
+      "events_unavailable": "Der Ereignisspeicher ist nicht erreichbar.",
+      "generic": "Etwas ist schiefgelaufen."
+    },
+    "banner": {
+      "monitor": "Der clusterweite Schalter steht auf Überwachen: AI Shield blockiert nichts und zeichnet auf, was es blockiert hätte.",
+      "off": "Der clusterweite Schalter steht auf Aus: AI Shield prüft nichts.",
+      "openSwitch": "Schalter öffnen",
+      "disabled": "AI Shield ist ausgeschaltet: Es prüft nichts, bis es eingeschaltet wird.",
+      "openTuning": "Feinabstimmung öffnen"
+    },
+    "reason": "Grund",
+    "reasonHint": "Wird mit den Einstellungen, Ihrem Namen und der Uhrzeit gespeichert.",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "refresh": "Aktualisieren",
+    "overview": {
+      "lede": "Was AI Shield, die Machine-Learning-Engine neben Coraza, geprüft, abgefangen und durchgelassen hat, und was es abgefangen hat, das Coraza nicht fand.",
+      "mode": "Standardmodus:",
+      "timeline": "Funde im Zeitverlauf",
+      "empty": "Keine Funde in diesem Zeitraum.",
+      "coverage": "Im Vergleich zu Coraza",
+      "aiOnly": "Nur von AI Shield abgefangen",
+      "aiOnlySub": "{{pct}} dessen, was AI Shield abfing: Coraza fand diese Anfragen sauber oder hat sie nur markiert",
+      "both": "Von beiden abgefangen",
+      "bothSub": "Coraza hat diese ebenfalls blockiert oder hätte es getan",
+      "types": "Angriffsarten",
+      "none": "Nichts in diesem Zeitraum.",
+      "confidence": "Konfidenz der Funde",
+      "routes": "Routen",
+      "sources": "Clients",
+      "health": "Anfragen, die AI Shield nicht annehmen konnte",
+      "overloaded": "Abgewiesen, ausgelastet",
+      "unavailable": "Nicht beantwortet",
+      "kpi": {
+        "inspected": "Geprüft",
+        "inspectedSub": "{{blocking}} vor der Antwort, {{observed}} danach",
+        "blocked": "Blockiert",
+        "wouldBlock": "Hätte blockiert",
+        "detected": "Unter der Schwelle",
+        "detectedSub": "aufgezeichnet, nie blockiert",
+        "late": "Verspätet durchgelassen",
+        "lateSub": "{{n}} davon wären blockiert worden",
+        "agent": "Agent-Zeit, Median",
+        "agentSub": "95. Perzentil {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "Jede Anfrage, in der AI Shield etwas fand, warum, und was Coraza aus derselben Anfrage machte. Öffnen Sie eine, um daraus eine Ausnahme zu erstellen.",
+      "live": "Live",
+      "updated": "Aktualisiert {{time}}",
+      "empty": "Keine passenden AI-Shield-Ereignisse.",
+      "total_one": "{{count}} Ereignis",
+      "total_other": "{{count}} Ereignisse",
+      "pages": "Seiten der Ereignisse",
+      "filter": {
+        "time": "Zeit",
+        "decision": "Entscheidung",
+        "confidence": "Konfidenz",
+        "type": "Angriffsart",
+        "route": "Route",
+        "policy": "Richtlinie",
+        "ip": "Client-Adresse",
+        "q": "Suchtext",
+        "search": "Suchen"
+      },
+      "table": {
+        "time": "Zeit",
+        "decision": "Entscheidung",
+        "type": "Angriffsart",
+        "confidence": "Konfidenz",
+        "request": "Anfrage",
+        "client": "Client",
+        "policy": "Richtlinie",
+        "coraza": "Coraza"
+      },
+      "detail": {
+        "title": "Fund von AI Shield",
+        "type": "Angriffsarten",
+        "where": "Wo",
+        "sample": "Was zutraf (maskiert)",
+        "indicators": "Was das Modell sah",
+        "score": "Bewertung",
+        "reputation": "Reputation",
+        "late": "Warum sie weiterging",
+        "override": "Angewandte Ausnahme",
+        "incident": "Vorfall-ID",
+        "coraza": "Urteil von Coraza",
+        "wait": "Zur Anfrage hinzugefügt",
+        "waitValue": "{{ms}} ms",
+        "details": "Details",
+        "unavailable": "Der Fund des Agenten kam nie an; nur sein Urteil ist bekannt.",
+        "raw": "Das Ereignis, wie es gespeichert ist"
+      }
+    },
+    "suppress": {
+      "title": "Ausnahme erstellen",
+      "what": {
+        "param": "Dieser Parameter",
+        "url": "Dieser Pfad",
+        "source": "Dieser Client",
+        "quiet": "Nicht mehr aufzeichnen"
+      },
+      "explain": {
+        "param": "AI Shield prüft diesen Parameter auf diesem Pfad nicht mehr. Alles andere in der Anfrage wird weiter geprüft.",
+        "url": "AI Shield lässt jede Anfrage für diesen Pfad durch, egal was sie enthält.",
+        "source": "AI Shield lässt jede Anfrage von dieser Client-Adresse durch.",
+        "quiet": "AI Shield prüft und blockiert diesen Pfad weiter, zeichnet aber nicht mehr auf, was es dort findet."
+      },
+      "scope": {
+        "policy": "Nur Richtlinie {{policy}}",
+        "all": "Alle Richtlinien"
+      },
+      "expiry": "Wie lange",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "forever": "Bis zur Entfernung",
+      "preview": "Sie hätte für {{matched}} der {{examined}} Funde der letzten {{days}} Tage gegolten.",
+      "previewing": "Zähle die Funde, für die sie gegolten hätte…",
+      "add": "Ausnahme hinzufügen",
+      "added": "Ausnahme {{id}} hinzugefügt. Der Agent wendet sie innerhalb von Sekunden an.",
+      "undo": "Rückgängig"
+    },
+    "tuning": {
+      "lede": "Ob AI Shield prüft, wie es auf seine Funde reagiert, und welche Ausnahmen dafür gelten.",
+      "general": "Cluster",
+      "enabled": "AI Shield prüft Anfragen",
+      "mode": "Modus",
+      "modeHint": "Überwachen prüft nach der Antwort und blockiert nie; Blockieren prüft vor dem Upstream, neben Coraza.",
+      "confidence": "Blockieren ab",
+      "confidenceHint": "Funde unter dieser Konfidenz werden als unter der Schwelle aufgezeichnet und nie blockiert.",
+      "adminOnly": "AI Shield ein- oder ausschalten, seine Modi und die Umgehungsliste sind Administratoren vorbehalten.",
+      "policies": "Pro Richtlinie",
+      "policiesHint": "Eigener Modus und eigene Schwelle einer Richtlinie. Eine Route mit Zusätzen folgt ihrer Basisrichtlinie.",
+      "policy": "Richtlinie",
+      "inherit": "Wie der Cluster",
+      "exceptions": "Ausnahmen",
+      "exceptionsHint": "Was AI Shield durchlässt, überspringt oder nicht mehr aufzeichnet. Der Agent wendet Ausnahmen selbst an.",
+      "noExceptions": "Keine Ausnahmen.",
+      "allPolicies": "alle Richtlinien",
+      "until": "bis {{date}}",
+      "addFromEvents": "Erstellen Sie eine Ausnahme aus einem Fund auf der Seite AI-Shield-Ereignisse.",
+      "bypass": "Nie geprüft",
+      "bypassHint": "Anfragen, die das Gateway nie an AI Shield sendet, eine pro Zeile.",
+      "bypassRoutes": "Routen-IDs",
+      "bypassPaths": "Pfade (jeder umfasst die Pfade darunter)",
+      "bypassSources": "Client-Adressen und Netze",
+      "trusted": "Vertrauenswürdige Quellen",
+      "trustedHint": "Clients, aus deren Verkehr der Agent mit mehr Vertrauen lernt, einer pro Zeile.",
+      "saved": "Gespeichert. Das Gateway wendet die Modi sofort an; der Agent lädt den Rest innerhalb von Sekunden.",
+      "last": "Zuletzt geändert von {{by}} am {{at}}: {{reason}}",
+      "history": "Verlauf",
+      "noHistory": "Noch keine Änderungen."
+    },
+    "engine": {
+      "lede": "Jede AI-Shield-Bridge und der open-appsec-Agent dahinter, wie ihr Admin-Port sie meldet.",
+      "unreachable": "Nicht erreichbar",
+      "state": {
+        "ready": "Bereit",
+        "warming_up": "Wärmt sich auf",
+        "registering": "Registriert sich",
+        "starting": "Startet",
+        "agent_down": "Agent ausgefallen"
+      },
+      "bridge": "Bridge",
+      "agent": "Agent",
+      "running": "läuft",
+      "stopped": "gestoppt",
+      "restarts_one": "{{count}} Neustart",
+      "restarts_other": "{{count}} Neustarts",
+      "emulated": "emuliert: seine Zeiten sind keine Produktionswerte",
+      "policy": "Geltende Einstellungen",
+      "pending": "lädt {{revision}}",
+      "behind": "die Konsole hat {{revision}}",
+      "problem": "Problem",
+      "workers": "Worker",
+      "workersValue": "{{blocking}} für den Blockiermodus, {{observe}} für den Überwachungsmodus; {{depth}} von {{capacity}} warten",
+      "minute": "Letzte Minute",
+      "minuteValue": "{{inspected}} geprüft, {{drops}} würden blockiert, {{late}} verspätet",
+      "agentTime": "Agent-Zeit",
+      "agentTimeValue": "Median {{p50}} ms, 95. {{p95}} ms, 99. {{p99}} ms",
+      "refused": "Abgewiesen",
+      "refusedValue": "{{overloaded}} ausgelastet, {{unavailable}} nicht verfügbar, {{queueFull}} bei voller Warteschlange",
+      "notConfigured": "Dieser Konsole wurde nicht mitgeteilt, wo die Bridges von AI Shield sind (APPSEC_STATUS_URL)."
+    }
   }
 }

@@ -312,24 +312,24 @@ export const engineFigures = (samples, prev, at) => {
   };
 };
 
-const iso = (t) => new Date(t).toISOString();
+export const iso = (t) => new Date(t).toISOString();
 const byDisposition = { terms: { field: 'apifw.disposition', size: 10 } };
-const counts = (agg) => Object.fromEntries((agg?.buckets || []).map((b) => [b.key, b.doc_count]));
-const ranked = (agg) => (agg?.buckets || []).map((b) => ({ key: b.key, n: b.doc_count }));
-const histogram = (w, aggs) => ({
+export const counts = (agg) => Object.fromEntries((agg?.buckets || []).map((b) => [b.key, b.doc_count]));
+export const ranked = (agg) => (agg?.buckets || []).map((b) => ({ key: b.key, n: b.doc_count }));
+export const histogram = (w, aggs) => ({
   date_histogram: { field: '@timestamp', fixed_interval: w.interval, min_doc_count: 0, extended_bounds: { min: w.start, max: w.end - 1 } },
   aggs,
 });
 /** One entry per step of the window, empty steps included. */
-const timelineOf = (agg, w, pick) => {
+export const timelineOf = (agg, w, pick) => {
   const at = new Map((agg?.buckets || []).map((b) => [Number(b.key), b]));
   const out = [];
   for (let t = w.start; t < w.end; t += w.step) out.push({ t, ...pick(at.get(t)) });
   return out;
 };
-const ms = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+export const ms = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
 
-const request =(url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, tls = {} } = {}) =>
+export const request = (url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, tls = {} } = {}) =>
   new Promise((resolve, reject) => {
     const u = new URL(url);
     const secure = u.protocol === 'https:';
@@ -1242,5 +1242,6 @@ export const createFirewall = (cfg, deps = {}) => {
     throw new FwError(404, 'not_found');
   };
 
-  return { handle, getPolicy };
+  // AI Shield's module reads the same stores (appsec.mjs)
+  return { handle, getPolicy, admin, events: store };
 };

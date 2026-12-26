@@ -18,6 +18,7 @@
 // Microsoft Entra ID) and the Admin API gateway. The browser never sees
 // the APISIX admin key: a signed-in session is turned into the key here.
 import { adminSegments, editorRefusal, FIREWALL_RULE, redactFirewall, REFUSALS } from './admin-guard.mjs';
+import { createAppsec } from './appsec.mjs';
 import { createFirewall, FwError } from './firewall.mjs';
 import { createLogger } from './logger.mjs';
 import { checkPasswordPolicy, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword } from './password.mjs';
@@ -74,6 +75,7 @@ export const createApp = (cfg, deps) => {
   const ipLimiter = new FailureLimiter({ max: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000, now });
   const userCache = new Map();
   const firewall = createFirewall(cfg, { now, store: deps.store, ...deps.firewall });
+  const appsec = createAppsec(cfg, { now, store: deps.store, admin: firewall.admin, events: firewall.events, ...deps.appsec });
 
   // ---------- helpers ----------
   const securityHeaders = (res) => {
@@ -615,14 +617,16 @@ export const createApp = (cfg, deps) => {
     if (!s.active || !s.role) return json(res, 403, { error: 'forbidden' });
     if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
     try {
-      const body = await firewall.handle({
+      const ctx = {
         method: req.method,
-        sub,
         query: url.searchParams,
         s,
         readJson: (max) => readJson(req, max),
         audit: (e) => log({ ...e, by: s.name, ip: clientIp(req) }),
-      });
+      };
+      // AI Shield's own endpoints, under the same checks
+      const ai = /^\/ai(\/|$)/.test(sub);
+      const body = ai ? await appsec.handle({ ...ctx, sub: sub.slice(3) }) : await firewall.handle({ ...ctx, sub });
       return json(res, 200, body);
     } catch (e) {
       if (!(e instanceof FwError)) throw e;
