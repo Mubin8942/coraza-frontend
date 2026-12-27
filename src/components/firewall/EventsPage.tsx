@@ -22,6 +22,7 @@ import { RouteLinkBtn } from '@/components/Btn';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { DISPOSITIONS, type FwEvent, targetOf } from '@/config/firewall';
+import { splitScore } from '@/config/scoreSplit';
 import { useAccess } from '@/hooks/useAccess';
 
 import { EventDelivery } from './EventDelivery';
@@ -29,6 +30,7 @@ import { TimingBreakdown, TookCell, WhyBox } from './EventExplain';
 import { EMPTY, type Filters, HOURS, type Range, TEXT, toQuery } from './eventFilters';
 import classes from './Firewall.module.css';
 import { DispositionBadge, Fact, FwErrorBox } from './parts';
+import { FindingPoints, ScoreBreakdown } from './ScoreBreakdown';
 import { useFwEvents } from './useFirewall';
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { hour12: false });
@@ -37,6 +39,7 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
   const { t } = useTranslation();
   const access = useAccess();
   const a = e.apifw;
+  const score = splitScore(e);
   return (
     <div className={classes.stack}>
       <WhyBox e={e} />
@@ -68,6 +71,7 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
         {e.user_agent?.original && <Fact label={t('firewall.events.detail.agent')}>{e.user_agent.original}</Fact>}
       </dl>
       <TimingBreakdown e={e} />
+      {score && <ScoreBreakdown s={score} />}
       <section>
         <h3 className={table.cardHead}>{t('firewall.events.detail.findings')}</h3>
         {!a.findings?.length && <p className={classes.text}>{t('firewall.events.detail.noFindings')}</p>}
@@ -77,6 +81,8 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
               <span>
                 {f.rule_id ?? f.name} {f.message}
               </span>
+              <span className={classes.itemSide}>
+              {score && f.control === 'waf' && <FindingPoints s={score.findings[i]} exact={score.exact} />}
               {f.control === 'waf' && f.rule_id && a.policy && access.edit && (
                 <RouteLinkBtn
                   size="compact-xs"
@@ -88,6 +94,7 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
                   {t('firewall.events.detail.exclude')}
                 </RouteLinkBtn>
               )}
+              </span>
             </div>
             {f.targets?.map((x, j) => (
               <div key={j} className={table.mono} style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>

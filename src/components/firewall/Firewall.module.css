@@ -418,3 +418,32 @@
 .pagerNote {
   color: var(--c-ink-3);
 }
+
+/* right side of a finding: its points and the button, never squeezed */
+.itemHead {
+  gap: 12px;
+}
+.itemSide {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.points {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--c-crimson, #c30d42);
+  font-family: var(--c-mono);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.points small {
+  color: var(--c-ink-3);
+  font-size: 11px;
+  font-weight: 400;
+}
+.points[data-zero] {
+  color: var(--c-ink-3);
+}

@@ -241,6 +241,9 @@ export type Finding = {
   name?: string;
   message?: string;
   severity?: string;
+  category?: string;
+  /** the paranoia level the rule belongs to */
+  paranoia?: number;
   data?: string;
   /** found, not enforced (a staged rule, a monitored limit or list) */
   staged?: boolean;

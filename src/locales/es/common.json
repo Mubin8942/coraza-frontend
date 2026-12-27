@@ -1337,7 +1337,18 @@
       },
       "showing": "{{from}}–{{to}} de",
       "capped": "Solo se pueden paginar los {{n}} más recientes; acote los filtros para ver los anteriores.",
-      "pages": "Páginas"
+      "pages": "Páginas",
+      "points": {
+        "title": "Puntos por tipo de ataque",
+        "rule": "{{total}} puntos; esta política bloquea a partir de {{threshold}}.",
+        "points": "{{count}} puntos",
+        "fields": "{{each}} × {{fields}} campos",
+        "detection": "Por encima del nivel de paranoia de bloqueo de la política: solo se informa, no suma puntos.",
+        "staged": "Regla en pruebas: solo se informa, no suma puntos.",
+        "own_rule": "Una regla propia de la política: actúa por sí misma, no mediante los puntos.",
+        "not_scored": "Esta regla no suma puntos.",
+        "estimate": "Estos puntos son una estimación: no suman la puntuación registrada."
+      }
     },
     "form": {
       "lede": "Checked with the same rule compiler the engines use, then live within seconds.",

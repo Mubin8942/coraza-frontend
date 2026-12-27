@@ -1337,7 +1337,18 @@
       },
       "showing": "{{from}}–{{to}} of",
       "capped": "Only the newest {{n}} can be paged; narrow the filters to see older ones.",
-      "pages": "Pages"
+      "pages": "Pages",
+      "points": {
+        "title": "Score by attack type",
+        "rule": "{{total}} points; this policy blocks at {{threshold}}.",
+        "points": "{{count}} points",
+        "fields": "{{each}} × {{fields}} fields",
+        "detection": "Above the policy's blocking paranoia level: reported only, adds no points.",
+        "staged": "Staged rule: reported only, adds no points.",
+        "own_rule": "One of the policy's own rules: it acts by itself, not through the score.",
+        "not_scored": "This rule adds no points.",
+        "estimate": "These points are an estimate: they do not add up to the recorded score."
+      }
     },
     "form": {
       "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
