@@ -282,6 +282,8 @@ describe('AI Shield endpoints', () => {
     assert.ok(searches.every((s) => s.path === '/apifw-appsec-events/_search'));
     const ov = await (await call('/ui/fw/ai/overview?range=24h', { role: 'viewer' })).json();
     assert.deepEqual(Object.keys(ov).sort(), ['activity', 'confidence', 'coverage', 'decisions', 'late', 'routes', 'sources', 'timeline', 'totals', 'types', 'window']);
+    // a minute that inspected nothing has no median, and must not count as 0 ms
+    assert.deepEqual(searches.at(-1).body.aggs.stats.aggs.p50, { weighted_avg: { value: { field: 'stats.agent_p50_ms' }, weight: { field: 'stats.inspected' } } });
     assert.equal((await call('/ui/fw/ai/overview?range=3y')).status, 400);
   });
 

@@ -491,7 +491,9 @@ export const createAppsec = (cfg, deps) => {
               late: { sum: { field: 'stats.late' } },
               overloaded: { sum: { field: 'stats.overloaded' } },
               unavailable: { sum: { field: 'stats.unavailable' } },
-              p50: { avg: { field: 'stats.agent_p50_ms' } },
+              // each minute's median, weighted by what it inspected: a minute
+              // that inspected nothing has none, and must not count as 0 ms
+              p50: { weighted_avg: { value: { field: 'stats.agent_p50_ms' }, weight: { field: 'stats.inspected' } } },
               p95: { max: { field: 'stats.agent_p95_ms' } },
               timeline: histogram(w, { inspected: { sum: { field: 'stats.inspected' } }, drops: { sum: { field: 'stats.drops' } } }),
             },

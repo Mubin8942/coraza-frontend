@@ -28,6 +28,7 @@ import PageHeader from '@/components/page/PageHeader';
 import { CONFIDENCES, type Decision, DECISIONS } from '@/config/ai';
 import type { ChartRange } from '@/config/firewall';
 
+import ai from './AiShield.module.css';
 import { AiBanner, AiErrorBox, AiModeBadge } from './parts';
 import { useAiOverview, useAiStatus } from './useAiShield';
 
@@ -98,7 +99,7 @@ export const OverviewPage = () => {
               <Legend items={DECISIONS.map((k) => ({ key: k, label: t(`ai.decision.${k}`), color: DECISION_COLOR[k], value: full(data.decisions[k] ?? 0) }))} />
             </Card>
             <Card title={t('ai.overview.coverage')} className={board.half}>
-              <div className={board.kpis}>
+              <div className={ai.pair}>
                 <StatTile label={t('ai.overview.aiOnly')} value={full(data.coverage.aiOnly)} sub={t('ai.overview.aiOnlySub', { pct: percent(data.coverage.aiOnly, data.coverage.caught) })} />
                 <StatTile label={t('ai.overview.both')} value={full(data.coverage.both)} sub={t('ai.overview.bothSub')} />
               </div>
@@ -116,7 +117,7 @@ export const OverviewPage = () => {
               {data.sources.length ? <BarList rows={data.sources.map((r) => ({ key: r.key, label: r.key, value: r.n }))} /> : <p className={board.empty}>{t('ai.overview.none')}</p>}
             </Card>
             <Card title={t('ai.overview.health')} className={board.half}>
-              <div className={board.kpis}>
+              <div className={ai.pair}>
                 <StatTile label={t('ai.overview.overloaded')} value={full(data.totals.overloaded)} />
                 <StatTile label={t('ai.overview.unavailable')} value={full(data.totals.unavailable)} />
               </div>
