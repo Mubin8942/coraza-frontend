@@ -1496,7 +1496,7 @@
         "short": "防火墙 {{ms}}"
       },
       "live": {
-        "auto": "每 5 秒自动刷新",
+        "auto": "实时",
         "refresh": "刷新",
         "updated": "更新于 {{time}}",
         "paused": "查看事件时已暂停 · 更新于 {{time}}"
@@ -1900,7 +1900,9 @@
       "blocked": "已拦截",
       "would_block": "将会拦截",
       "detected": "低于阈值",
-      "passed_late": "迟到放行"
+      "passed_late": "迟到放行",
+      "clean": "Clean",
+      "not_inspected": "未检查"
     },
     "mode": {
       "off": "关闭",
@@ -1997,7 +1999,7 @@
       }
     },
     "events": {
-      "lede": "AI Shield 发现问题的每个请求、原因，以及 Coraza 对同一请求的判断。打开一条即可据此创建例外。",
+      "lede": "到达 AI Shield 的每个请求、它的发现，以及 Coraza 对同一请求的判断。打开一条发现即可据此创建例外。",
       "live": "实时",
       "updated": "更新于 {{time}}",
       "empty": "没有匹配的 AI Shield 事件。",
@@ -2026,7 +2028,7 @@
         "coraza": "Coraza"
       },
       "detail": {
-        "title": "AI Shield 发现",
+        "title": "AI Shield 事件",
         "type": "攻击类型",
         "where": "位置",
         "sample": "匹配内容（已脱敏）",
@@ -2041,7 +2043,9 @@
         "waitValue": "{{ms}} ms",
         "details": "详情",
         "unavailable": "代理的发现从未到达；只知道它的结论。",
-        "raw": "存储的原始事件"
+        "raw": "存储的原始事件",
+        "clean": "AI Shield 检查了此请求，未发现问题。",
+        "not_inspected": "AI Shield 未检查此请求：其代理已停止或响应过慢，或队列已满。"
       }
     },
     "suppress": {
@@ -2267,7 +2271,7 @@
       "open": "打开集群 →",
       "notShown": "未包含在内。",
       "eventsLede": "来自每个有响应的集群，最新的在前。",
-      "aiEventsLede": "AI Shield 在所有集群中的发现，最新的在前。",
+      "aiEventsLede": "所有集群中到达 AI Shield 的每个请求，最新的在前。",
       "aiLede": "每个集群中的第二个引擎 open-appsec。其事件独立存放，不在防火墙的事件页面中。",
       "engine": "引擎",
       "engineLede": "每个集群中的每个 AI Shield 引擎，按地址列出。",

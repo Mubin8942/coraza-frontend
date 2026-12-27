@@ -1496,7 +1496,7 @@
         "short": "firewall {{ms}}"
       },
       "live": {
-        "auto": "Actualizar cada 5 s",
+        "auto": "En vivo",
         "refresh": "Actualizar",
         "updated": "Actualizado {{time}}",
         "paused": "En pausa mientras hay un evento abierto · actualizado {{time}}"
@@ -1900,7 +1900,9 @@
       "blocked": "Bloqueada",
       "would_block": "Bloquearía",
       "detected": "Bajo el umbral",
-      "passed_late": "Pasó tarde"
+      "passed_late": "Pasó tarde",
+      "clean": "Clean",
+      "not_inspected": "No inspeccionada"
     },
     "mode": {
       "off": "Desactivado",
@@ -1997,7 +1999,7 @@
       }
     },
     "events": {
-      "lede": "Cada solicitud en la que AI Shield encontró algo, por qué, y qué hizo Coraza con la misma solicitud. Abra una para crear una excepción a partir de ella.",
+      "lede": "Cada solicitud que llegó a AI Shield, lo que encontró y qué hizo Coraza con la misma solicitud. Abra un hallazgo para crear una excepción a partir de él.",
       "live": "En vivo",
       "updated": "Actualizado {{time}}",
       "empty": "Ningún evento de AI Shield coincide.",
@@ -2026,7 +2028,7 @@
         "coraza": "Coraza"
       },
       "detail": {
-        "title": "Hallazgo de AI Shield",
+        "title": "Evento de AI Shield",
         "type": "Tipos de ataque",
         "where": "Dónde",
         "sample": "Lo que coincidió (enmascarado)",
@@ -2041,7 +2043,9 @@
         "waitValue": "{{ms}} ms",
         "details": "Detalles",
         "unavailable": "El hallazgo del agente nunca llegó; solo se conoce su veredicto.",
-        "raw": "El evento tal como se guardó"
+        "raw": "El evento tal como se guardó",
+        "clean": "AI Shield inspeccionó esta solicitud y no encontró nada.",
+        "not_inspected": "AI Shield no inspeccionó esta solicitud: su agente estaba caído o era demasiado lento, o su cola estaba llena."
       }
     },
     "suppress": {
@@ -2267,7 +2271,7 @@
       "open": "Abrir clúster →",
       "notShown": "no está incluido.",
       "eventsLede": "Primero los más recientes, de cada clúster que responde.",
-      "aiEventsLede": "Lo que AI Shield encontró en todos los clústeres, primero lo más reciente.",
+      "aiEventsLede": "Cada solicitud que llegó a AI Shield en todos los clústeres, primero las más recientes.",
       "aiLede": "El segundo motor, open-appsec, en cada clúster. Sus eventos son propios: no están en la página de eventos del firewall.",
       "engine": "Motor",
       "engineLede": "Cada motor de AI Shield, por su dirección, en cada clúster.",

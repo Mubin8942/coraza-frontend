@@ -1496,7 +1496,7 @@
         "short": "güvenlik duvarı {{ms}}"
       },
       "live": {
-        "auto": "5 sn'de bir yenile",
+        "auto": "Canlı",
         "refresh": "Yenile",
         "updated": "Güncellendi {{time}}",
         "paused": "Bir olay açıkken duraklatıldı · güncellendi {{time}}"
@@ -1900,7 +1900,9 @@
       "blocked": "Engellendi",
       "would_block": "Engellerdi",
       "detected": "Eşiğin altında",
-      "passed_late": "Geç geçti"
+      "passed_late": "Geç geçti",
+      "clean": "Clean",
+      "not_inspected": "İncelenmedi"
     },
     "mode": {
       "off": "Kapalı",
@@ -1997,7 +1999,7 @@
       }
     },
     "events": {
-      "lede": "AI Shield'ın bir şey bulduğu her istek, nedeni ve Coraza'nın aynı istek hakkındaki kararı. Bir istisna oluşturmak için birini açın.",
+      "lede": "AI Shield'a ulaşan her istek, ne bulduğu ve Coraza'nın aynı istek hakkındaki kararı. Bir istisna oluşturmak için bir bulguyu açın.",
       "live": "Canlı",
       "updated": "Güncellendi {{time}}",
       "empty": "Eşleşen AI Shield olayı yok.",
@@ -2026,7 +2028,7 @@
         "coraza": "Coraza"
       },
       "detail": {
-        "title": "AI Shield bulgusu",
+        "title": "AI Shield olayı",
         "type": "Saldırı türleri",
         "where": "Nerede",
         "sample": "Eşleşen (maskelenmiş)",
@@ -2041,7 +2043,9 @@
         "waitValue": "{{ms}} ms",
         "details": "Ayrıntılar",
         "unavailable": "Ajanın bulgusu hiç gelmedi; yalnızca kararı biliniyor.",
-        "raw": "Olayın saklandığı hali"
+        "raw": "Olayın saklandığı hali",
+        "clean": "AI Shield bu isteği inceledi ve bir şey bulmadı.",
+        "not_inspected": "AI Shield bu isteği incelemedi: ajanı çalışmıyordu ya da çok yavaştı veya kuyruğu doluydu."
       }
     },
     "suppress": {
@@ -2267,7 +2271,7 @@
       "open": "Kümeyi aç →",
       "notShown": "dahil değil.",
       "eventsLede": "Yanıt veren her kümeden, en yeniler önce.",
-      "aiEventsLede": "AI Shield’in tüm kümelerde buldukları, en yeniler önce.",
+      "aiEventsLede": "Tüm kümelerde AI Shield'a ulaşan her istek, en yeniler önce.",
       "aiLede": "İkinci motor open-appsec, her kümede. Olayları kendine aittir: güvenlik duvarının Olaylar sayfasında yer almaz.",
       "engine": "Motor",
       "engineLede": "Her kümedeki her AI Shield motoru, adresiyle.",

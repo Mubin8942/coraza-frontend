@@ -25,7 +25,7 @@ import type { AiMode, Confidence, Decision } from '@/config/ai';
 
 import { aiError, useAiStatus } from './useAiShield';
 
-const DECISION_TONE: Record<Decision, string> = { blocked: 'bad', would_block: 'warn', passed_late: 'warn', detected: 'info' };
+const DECISION_TONE: Record<Decision, string> = { blocked: 'bad', would_block: 'warn', passed_late: 'warn', detected: 'info', clean: 'ok', not_inspected: 'info' };
 export const DecisionBadge = ({ value }: { value: Decision }) => {
   const { t } = useTranslation();
   return (

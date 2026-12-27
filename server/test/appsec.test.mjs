@@ -102,7 +102,7 @@ describe('AI Shield settings', () => {
       { term: { 'source.ip': '10.0.0.0/8' } },
       { term: { 'policy.id': 'selfcare' } },
     ]);
-    assert.deepEqual(q.query.bool.filter[0], { terms: { kind: ['block', 'detection', 'late'] } }, 'never the per-minute figures');
+    assert.deepEqual(q.query.bool.filter[0], { terms: { kind: ['block', 'detection', 'late', 'access'] } }, 'every request, never the per-minute figures');
     assert.equal(q.query.bool.must[0].simple_query_string.query, 'union');
     assert.deepEqual([q.from, q.size], [50, 50]);
     for (const [s, error] of [['decision=all', 'decision'], ['ip=nowhere', 'ip'], ['page=300', 'page'], ['from=yesterday', 'time'], ['incident=AFW-1', 'incident']]) {
@@ -267,6 +267,7 @@ describe('AI Shield endpoints', () => {
     const r = await call('/ui/fw/ai/exceptions/preview', { role: 'editor', method: 'POST', body: { match: { url: ['^/api/v1/search$'], param_name: ['^q$'] } } });
     assert.deepEqual(await r.json(), { days: 7, examined: 3, total: 3, matched: 1, unsupported: [] });
     assert.equal(searches[0].path, '/apifw-appsec-events/_search');
+    assert.deepEqual(searches[0].body.query.bool.filter[0], { terms: { kind: ['block', 'detection', 'late'] } });
   });
 
   it('reads AI Shield’s own events, never the firewall’s', async () => {
@@ -282,6 +283,8 @@ describe('AI Shield endpoints', () => {
     assert.ok(searches.every((s) => s.path === '/apifw-appsec-events/_search'));
     const ov = await (await call('/ui/fw/ai/overview?range=24h', { role: 'viewer' })).json();
     assert.deepEqual(Object.keys(ov).sort(), ['activity', 'confidence', 'coverage', 'decisions', 'late', 'routes', 'sources', 'timeline', 'totals', 'types', 'window']);
+    // requests without a finding are on the Events page only: never counted as findings, nor what an exception is tried on
+    assert.deepEqual(searches.at(-1).body.aggs.findings.filter, { terms: { kind: ['block', 'detection', 'late'] } });
     // a minute that inspected nothing has no median, and must not count as 0 ms
     assert.deepEqual(searches.at(-1).body.aggs.stats.aggs.p50, { weighted_avg: { value: { field: 'stats.agent_p50_ms' }, weight: { field: 'stats.inspected' } } });
     assert.equal((await call('/ui/fw/ai/overview?range=3y')).status, 400);

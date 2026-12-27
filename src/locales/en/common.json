@@ -1496,7 +1496,7 @@
         "short": "firewall {{ms}}"
       },
       "live": {
-        "auto": "Auto-refresh every 5 s",
+        "auto": "Live",
         "refresh": "Refresh",
         "updated": "Updated {{time}}",
         "paused": "Paused while an event is open · updated {{time}}"
@@ -1900,7 +1900,9 @@
       "blocked": "Blocked",
       "would_block": "Would block",
       "detected": "Below threshold",
-      "passed_late": "Passed late"
+      "passed_late": "Passed late",
+      "clean": "Clean",
+      "not_inspected": "Not inspected"
     },
     "mode": {
       "off": "Off",
@@ -1997,7 +1999,7 @@
       }
     },
     "events": {
-      "lede": "Every request AI Shield found something in, why, and what Coraza made of the same request. Open one to make an exception from it.",
+      "lede": "Every request that reached AI Shield, what it found, and what Coraza made of the same request. Open a finding to make an exception from it.",
       "live": "Live",
       "updated": "Updated {{time}}",
       "empty": "No AI Shield events match.",
@@ -2026,7 +2028,7 @@
         "coraza": "Coraza"
       },
       "detail": {
-        "title": "AI Shield finding",
+        "title": "AI Shield event",
         "type": "Attack types",
         "where": "Where",
         "sample": "What matched (masked)",
@@ -2041,7 +2043,9 @@
         "waitValue": "{{ms}} ms",
         "details": "Details",
         "unavailable": "The agent's finding never arrived; only its verdict is known.",
-        "raw": "The event as stored"
+        "raw": "The event as stored",
+        "clean": "AI Shield inspected this request and found nothing.",
+        "not_inspected": "AI Shield did not inspect this request: its agent was down or too slow, or its queue was full."
       }
     },
     "suppress": {
@@ -2267,7 +2271,7 @@
       "open": "Open cluster →",
       "notShown": "is left out.",
       "eventsLede": "Newest first, from every cluster that answers.",
-      "aiEventsLede": "What AI Shield found in every cluster, newest first.",
+      "aiEventsLede": "Every request that reached AI Shield in every cluster, newest first.",
       "aiLede": "The second engine, open-appsec, in every cluster. Its events are its own: they are not on the firewall’s Events page.",
       "engine": "Engine",
       "engineLede": "Every AI Shield engine, by its address, in every cluster.",

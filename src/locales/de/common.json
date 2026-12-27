@@ -1496,7 +1496,7 @@
         "short": "Firewall {{ms}}"
       },
       "live": {
-        "auto": "Alle 5 s aktualisieren",
+        "auto": "Live",
         "refresh": "Aktualisieren",
         "updated": "Aktualisiert {{time}}",
         "paused": "Pausiert, solange ein Ereignis offen ist · aktualisiert {{time}}"
@@ -1900,7 +1900,9 @@
       "blocked": "Blockiert",
       "would_block": "Würde blockieren",
       "detected": "Unter der Schwelle",
-      "passed_late": "Verspätet durchgelassen"
+      "passed_late": "Verspätet durchgelassen",
+      "clean": "Clean",
+      "not_inspected": "Nicht geprüft"
     },
     "mode": {
       "off": "Aus",
@@ -1997,7 +1999,7 @@
       }
     },
     "events": {
-      "lede": "Jede Anfrage, in der AI Shield etwas fand, warum, und was Coraza aus derselben Anfrage machte. Öffnen Sie eine, um daraus eine Ausnahme zu erstellen.",
+      "lede": "Jede Anfrage, die AI Shield erreicht hat, was es fand, und was Coraza aus derselben Anfrage machte. Öffnen Sie einen Fund, um daraus eine Ausnahme zu erstellen.",
       "live": "Live",
       "updated": "Aktualisiert {{time}}",
       "empty": "Keine passenden AI-Shield-Ereignisse.",
@@ -2026,7 +2028,7 @@
         "coraza": "Coraza"
       },
       "detail": {
-        "title": "Fund von AI Shield",
+        "title": "AI-Shield-Ereignis",
         "type": "Angriffsarten",
         "where": "Wo",
         "sample": "Was zutraf (maskiert)",
@@ -2041,7 +2043,9 @@
         "waitValue": "{{ms}} ms",
         "details": "Details",
         "unavailable": "Der Fund des Agenten kam nie an; nur sein Urteil ist bekannt.",
-        "raw": "Das Ereignis, wie es gespeichert ist"
+        "raw": "Das Ereignis, wie es gespeichert ist",
+        "clean": "AI Shield hat diese Anfrage geprüft und nichts gefunden.",
+        "not_inspected": "AI Shield hat diese Anfrage nicht geprüft: Sein Agent war ausgefallen oder zu langsam, oder seine Warteschlange war voll."
       }
     },
     "suppress": {
@@ -2267,7 +2271,7 @@
       "open": "Cluster öffnen →",
       "notShown": "ist nicht dabei.",
       "eventsLede": "Neueste zuerst, aus jedem Cluster, der antwortet.",
-      "aiEventsLede": "Was AI Shield in allen Clustern gefunden hat, neueste zuerst.",
+      "aiEventsLede": "Jede Anfrage, die AI Shield in allen Clustern erreicht hat, neueste zuerst.",
       "aiLede": "Die zweite Engine, open-appsec, in jedem Cluster. Ihre Ereignisse sind eigene: Sie stehen nicht auf der Ereignisseite der Firewall.",
       "engine": "Engine",
       "engineLede": "Jede AI-Shield-Engine mit ihrer Adresse, in jedem Cluster.",

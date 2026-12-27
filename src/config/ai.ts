@@ -30,9 +30,12 @@ export type Confidence = 'low' | 'medium' | 'high' | 'very_high';
 export const CONFIDENCES: Confidence[] = ['low', 'medium', 'high', 'very_high'];
 export type ExceptionAction = 'accept' | 'skip' | 'suppress_log' | 'drop';
 export const EXCEPTION_ACTIONS: ExceptionAction[] = ['skip', 'accept', 'suppress_log', 'drop'];
-export type Decision = 'blocked' | 'would_block' | 'detected' | 'passed_late';
-export const DECISIONS: Decision[] = ['blocked', 'would_block', 'detected', 'passed_late'];
-export type Kind = 'block' | 'detection' | 'late';
+export type Finding = 'blocked' | 'would_block' | 'detected' | 'passed_late';
+export const FINDINGS: Finding[] = ['blocked', 'would_block', 'detected', 'passed_late'];
+/** What became of a request; the last two are no findings. */
+export type Decision = Finding | 'clean' | 'not_inspected';
+export const DECISIONS: Decision[] = [...FINDINGS, 'clean', 'not_inspected'];
+export type Kind = 'block' | 'detection' | 'late' | 'access';
 
 export type ExceptionMatch = {
   url?: string[];

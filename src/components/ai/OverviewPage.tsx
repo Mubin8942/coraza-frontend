@@ -25,14 +25,14 @@ import { full, percent } from '@/components/charts/scale';
 import { TimeChart } from '@/components/charts/TimeChart';
 import board from '@/components/dashboard/Overview.module.css';
 import PageHeader from '@/components/page/PageHeader';
-import { CONFIDENCES, type Decision, DECISIONS } from '@/config/ai';
+import { CONFIDENCES, type Finding, FINDINGS } from '@/config/ai';
 import type { ChartRange } from '@/config/firewall';
 
 import ai from './AiShield.module.css';
 import { AiBanner, AiErrorBox, AiModeBadge } from './parts';
 import { useAiOverview, useAiStatus } from './useAiShield';
 
-const DECISION_COLOR: Record<Decision, string> = {
+const DECISION_COLOR: Record<Finding, string> = {
   blocked: 'var(--viz-blocked)',
   would_block: 'var(--viz-allowed)',
   passed_late: 'var(--viz-flagged)',
@@ -94,9 +94,9 @@ export const OverviewPage = () => {
                 fetching={isFetching}
                 label={t('ai.overview.timeline')}
                 empty={t('ai.overview.empty')}
-                panels={[{ label: t('ai.overview.timeline'), kind: 'stack', height: 150, series: DECISIONS.map((k) => ({ key: k, label: t(`ai.decision.${k}`), color: DECISION_COLOR[k] })) }]}
+                panels={[{ label: t('ai.overview.timeline'), kind: 'stack', height: 150, series: FINDINGS.map((k) => ({ key: k, label: t(`ai.decision.${k}`), color: DECISION_COLOR[k] })) }]}
               />
-              <Legend items={DECISIONS.map((k) => ({ key: k, label: t(`ai.decision.${k}`), color: DECISION_COLOR[k], value: full(data.decisions[k] ?? 0) }))} />
+              <Legend items={FINDINGS.map((k) => ({ key: k, label: t(`ai.decision.${k}`), color: DECISION_COLOR[k], value: full(data.decisions[k] ?? 0) }))} />
             </Card>
             <Card title={t('ai.overview.coverage')} className={board.half}>
               <div className={ai.pair}>

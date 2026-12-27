@@ -120,14 +120,18 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
   const own = useAccess().edit;
   const edit = cluster ? !!cluster.role && ROLE_PERMISSIONS[cluster.role].edit : own;
   const a = e.ai;
+  const nothing = a.decision === 'clean' || a.decision === 'not_inspected' ? a.decision : null;
+  const found = !nothing;
   return (
     <div className={fw.stack}>
+      {nothing && <p className={fw.text}>{t(`ai.events.detail.${nothing}`)}</p>}
       <dl className={fw.facts}>
         <Fact label={t('ai.events.table.decision')}>
           <DecisionBadge value={a.decision} />
           {a.would && ` ${t(`ai.would.${a.would}`)}`}
         </Fact>
         <Fact label={t('ai.events.table.time')}>{when(e['@timestamp'])}</Fact>
+        {found && (<>
         <Fact label={t('ai.events.detail.type')}>{(a.incident_types ?? [a.incident_type]).filter(Boolean).join(', ') || '-'}</Fact>
         <Fact label={t('ai.events.table.confidence')}>
           <ConfidenceText value={a.confidence} />
@@ -135,6 +139,7 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
         <Fact label={t('ai.events.detail.where')}>
           {a.location} {a.parameter && <code>{a.parameter}</code>}
         </Fact>
+        </>)}
         {a.sample && (
           <Fact label={t('ai.events.detail.sample')}>
             <code>{a.sample}</code>
@@ -158,9 +163,9 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
           {!!e.coraza?.rules?.length && ` · ${e.coraza.rules.join(', ')}`}
         </Fact>
         {a.wait_ms !== undefined && <Fact label={t('ai.events.detail.wait')}>{t('ai.events.detail.waitValue', { ms: a.wait_ms.toFixed(2) })}</Fact>}
-        {a.details === 'unavailable' && <Fact label={t('ai.events.detail.details')}>{t('ai.events.detail.unavailable')}</Fact>}
+        {found && a.details === 'unavailable' && <Fact label={t('ai.events.detail.details')}>{t('ai.events.detail.unavailable')}</Fact>}
       </dl>
-      {edit && a.decision !== 'passed_late' && (cluster ? (
+      {edit && found && a.decision !== 'passed_late' && (cluster ? (
         <Button variant="light" component="a" href={`${clusterBase(cluster.id)}/ai-shield/events?event=${encodeURIComponent(e.event_id)}`}>
           {t('clusters.every.exception', { name: cluster.name })}
         </Button>

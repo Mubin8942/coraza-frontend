@@ -44,8 +44,11 @@ const HISTORY_MAX = 200;
 export const MODES = ['off', 'monitor', 'blocking'];
 export const CONFIDENCES = ['medium', 'high', 'critical'];
 export const ACTIONS = ['accept', 'skip', 'suppress_log', 'drop'];
+/** Findings: what the Overview counts and an exception is tried on. */
 export const KINDS = ['block', 'detection', 'late'];
-export const DECISIONS = ['blocked', 'would_block', 'detected', 'passed_late'];
+/** The Events page shows every request, those without a finding too. */
+export const EVENT_KINDS = [...KINDS, 'access'];
+export const DECISIONS = ['blocked', 'would_block', 'detected', 'passed_late', 'clean', 'not_inspected'];
 export const AGENT_CONFIDENCES = ['low', 'medium', 'high', 'very_high'];
 const POLICY_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const EXCEPTION_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
@@ -194,7 +197,7 @@ export const describeSettings = (s) => {
 
 /** The filters of the events page as an OpenSearch query; { error } when one is not well formed. */
 export const aiEventQuery = (q) => {
-  const filter = [{ terms: { kind: KINDS } }];
+  const filter = [{ terms: { kind: EVENT_KINDS } }];
   const to = q.get('to') ? Date.parse(q.get('to')) : NaN;
   const from = q.get('from') ? Date.parse(q.get('from')) : NaN;
   if ((q.get('to') && Number.isNaN(to)) || (q.get('from') && Number.isNaN(from))) return { error: 'time' };
@@ -214,7 +217,7 @@ export const aiEventQuery = (q) => {
     if (vs.length) filter.push({ terms: { [field]: vs } });
     return true;
   };
-  if (!terms('kind', 'kind', KINDS)) return { error: 'kind' };
+  if (!terms('kind', 'kind', EVENT_KINDS)) return { error: 'kind' };
   if (!terms('decision', 'ai.decision', DECISIONS)) return { error: 'decision' };
   if (!terms('confidence', 'ai.confidence', AGENT_CONFIDENCES)) return { error: 'confidence' };
   if (!term('type', 'ai.incident_types', (v) => TEXT_RE.test(v))) return { error: 'type' };
