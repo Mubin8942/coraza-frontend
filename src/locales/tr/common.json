@@ -1243,7 +1243,8 @@
       "project_exists": "A project with this name exists already.",
       "project_in_use": "Projede hâlâ şunlar var:",
       "rename_failed": "Yeniden adlandırma başarısız oldu ve tüm değişiklikler geri alındı:",
-      "gateway_not_configured": "Bu konsol henüz bir ağ geçidine bağlı değil. Bir yönetici Yönetim Alanı > Coraza Motoru altında ekler."
+      "gateway_not_configured": "Bu konsol henüz bir ağ geçidine bağlı değil. Bir yönetici Yönetim Alanı > Coraza Motoru altında ekler.",
+      "cluster_unavailable": "Central bu kümeye şu anda erişemiyor ya da belirteci artık geçerli değil. Kümeler sayfasına bakın."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -2240,6 +2241,13 @@
     "change": {
       "edge": "Edge yap",
       "central": "Central yap"
+    },
+    "open": {
+      "choose": "Küme seçin",
+      "all": "Tüm kümeler",
+      "awayTitle": "Bu kümeye şu anda erişilemiyor.",
+      "goneTitle": "Bu küme artık burada değil.",
+      "goneText": "Bir yönetici onu Central’dan kaldırdı. Kümenin kendisi çalışmaya devam ediyor."
     }
   }
 }

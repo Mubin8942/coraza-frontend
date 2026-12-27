@@ -29,13 +29,14 @@ export type ClusterProbe = {
 };
 export type EdgeInfo = { version: string; cluster: { name: string; environment: string }; role: Role; expiresAt?: string | null };
 export type ClusterTest = ClusterProbe & { edge?: EdgeInfo };
-export type ClusterStatus = ClusterProbe & { role?: Role; version?: string; environment?: string; tokenRole?: Role; tokenExpiresAt?: string | null };
+export type ClusterStatus = ClusterProbe & { role?: Role; gatewayUrl?: string; version?: string; environment?: string; tokenRole?: Role; tokenExpiresAt?: string | null };
 export type ManagedCluster = {
   id: string;
   name: string;
   environment: string;
   version: string;
   appsec: boolean;
+  gatewayUrl: string;
   /** what this person may do there */
   role: Role | null;
   seenAt: string | null;

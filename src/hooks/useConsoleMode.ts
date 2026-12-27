@@ -19,8 +19,8 @@ import { useAtomValue } from 'jotai';
 import type { ConsoleMode } from '@/config/auth';
 import { authAtom } from '@/stores/global';
 
-/** What this console is: an Edge, Central, or not chosen yet. */
+/** What this console is: an Edge, Central, or not chosen yet. Known before anyone signs in. */
 export const useConsoleMode = (): ConsoleMode => {
   const auth = useAtomValue(authAtom);
-  return (auth.status === 'authenticated' && auth.config.console) || 'edge';
+  return ('config' in auth && auth.config.console) || 'edge';
 };

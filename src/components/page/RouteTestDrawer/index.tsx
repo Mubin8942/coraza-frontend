@@ -37,6 +37,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
+import { currentClusterAtom } from '@/config/cluster';
 import { usePrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
 import IconClose from '~icons/tabler/x';
@@ -77,12 +78,14 @@ export const RouteTestDrawer = (props: Props) => {
 
   const auth = useAtomValue(authAtom);
   const { prefs } = usePrefs();
+  const cluster = useAtomValue(currentClusterAtom);
   // the user's own gateway (Settings), then the console-wide default
   // (Admin Area > General); without the console server, the last one typed
   const [gatewayUrl, setGatewayUrl] = useState(
     () =>
-      prefs.gatewayUrl ||
-      (auth.status === 'authenticated' ? auth.config.gatewayUrl : '') ||
+      // in a cluster of Central only its own gateway will do
+      (cluster ? cluster.gatewayUrl : prefs.gatewayUrl) ||
+      (auth.status === 'authenticated' && !cluster ? auth.config.gatewayUrl : '') ||
       (auth.status === 'legacy' ? localStorage.getItem(GATEWAY_URL_KEY) : '') ||
       ''
   );

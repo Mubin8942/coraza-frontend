@@ -37,12 +37,14 @@ export type Access = Record<Permission, boolean> & {
   blocked: 'inactive' | 'noRole' | null;
 };
 
-export const accessOf = (auth: AuthState): Access => {
+/** clusterRole: the role in the cluster of Central one works in; people and settings stay Central's own. */
+export const accessOf = (auth: AuthState, clusterRole?: Role): Access => {
   // without the console server (legacy admin-key mode) the key is all there is
   if (auth.status === 'legacy') return { ...ROLE_PERMISSIONS.admin, role: 'admin', blocked: null };
   if (auth.status !== 'authenticated') return { ...NONE, role: null, blocked: null };
   const { user } = auth;
   if (!user.active) return { ...NONE, role: null, blocked: 'inactive' };
   if (!user.role || !ROLE_PERMISSIONS[user.role]) return { ...NONE, role: null, blocked: 'noRole' };
-  return { ...ROLE_PERMISSIONS[user.role], role: user.role, blocked: null };
+  const role = clusterRole ?? user.role;
+  return { ...ROLE_PERMISSIONS[role], manageUsers: ROLE_PERMISSIONS[user.role].manageUsers, role, blocked: null };
 };

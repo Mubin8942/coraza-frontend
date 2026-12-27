@@ -22,7 +22,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { logout } from '@/config/auth';
-import { BASE_PATH } from '@/config/constant';
+import { pagePath } from '@/config/cluster';
 import { queryClient } from '@/config/global';
 import { authAtom } from '@/stores/global';
 import IconChevron from '~icons/tabler/chevron-down';
@@ -45,10 +45,7 @@ export const UserMenu = () => {
   const [auth, setAuth] = useAtom(authAtom);
   const [opened, setOpened] = useState(false);
   const here = useRouterState({
-    select: (s) => {
-      const p = s.location.pathname;
-      return (p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p) + s.location.searchStr;
-    },
+    select: (s) => pagePath(s.location.pathname) + s.location.searchStr,
   });
   if (auth.status !== 'authenticated') return null;
   const { user } = auth;

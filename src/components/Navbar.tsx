@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useConsoleUsers } from '@/components/admin/useConsoleUsers';
 import { useFwStatus, useHasFirewall } from '@/components/firewall/useFirewall';
+import { CLUSTER_ID, pagePath } from '@/config/cluster';
 import { BASE_PATH } from '@/config/constant';
 import { navRoutes } from '@/config/navRoutes';
 import { useAccess } from '@/hooks/useAccess';
@@ -57,14 +58,15 @@ export const NavbarLink: FC<NavbarLinkProps> = (props) => {
   return <CreatedLinkComponent key={props.to} href={props.to} {...props} />;
 };
 
-const stripBase = (p: string) =>
-  p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
-
 const linkClasses = {
   root: classes.link,
   label: classes.label,
   section: classes.section,
 };
+
+/** The Admin Area is Central's own: from a cluster, the way there leaves the cluster. */
+const AdminLink: FC<NavLinkProps> = (props) =>
+  CLUSTER_ID ? <NavLink component="a" href={`${BASE_PATH}/admin/general`} {...props} /> : <NavbarLink to="/admin/general" {...props} />;
 
 /** Bottom of the sidebar, administrators only. */
 const AdminAreaLink = ({ active }: { active: boolean }) => {
@@ -74,8 +76,7 @@ const AdminAreaLink = ({ active }: { active: boolean }) => {
   return (
     <div className={classes.admin}>
       <p className={classes.group}>{t('admin.navGroup')}</p>
-      <NavbarLink
-        to="/admin/general"
+      <AdminLink
         active={active}
         label={t('admin.title')}
         classNames={linkClasses}
@@ -158,11 +159,11 @@ const AiShieldLinks = ({ path, events }: { path: string; events: boolean }) => {
 
 export const Navbar = () => {
   const { t } = useTranslation();
-  const path = useRouterState({ select: (st) => stripBase(st.location.pathname) });
+  const path = useRouterState({ select: (st) => pagePath(st.location.pathname) });
   const isUnder = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
   const access = useAccess();
   const hasFirewall = useHasFirewall();
-  const central = useConsoleMode() === 'central';
+  const central = useConsoleMode() === 'central' && !CLUSTER_ID;
   return (
     <AppShellNavbar style={{ overflowY: 'auto' }}>
       {central && (

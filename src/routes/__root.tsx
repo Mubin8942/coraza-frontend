@@ -32,12 +32,14 @@ import { I18nextProvider } from 'react-i18next';
 
 import { NoAccess } from '@/components/access/NoAccess';
 import { AuthGate } from '@/components/auth/AuthGate';
+import { ClusterAway, ClusterGate } from '@/components/clusters/CurrentCluster';
 import { SetupPage } from '@/components/clusters/SetupPage';
 import { SwitchBanner } from '@/components/firewall/parts';
 import { Header } from '@/components/Header';
 import { Navbar } from '@/components/Navbar';
 import { PageError } from '@/components/page/PageError';
 import { SettingsModal } from '@/components/page/SettingsModal';
+import { CLUSTER_ID, currentClusterAtom, pagePath } from '@/config/cluster';
 import {
   APPSHELL_HEADER_HEIGHT,
   APPSHELL_NAVBAR_WIDTH,
@@ -50,11 +52,13 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
 
-const stripBase = (p: string) =>
-  p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
-
 /** What a Central console has pages for; the rest needs a gateway. */
 const CENTRAL_PAGES = /^\/(clusters|settings|admin(\/(general|security|user-management|clusters))?)?\/?$/;
+
+const LeaveCluster = ({ to }: { to: string }) => {
+  useEffect(() => window.location.replace(`${BASE_PATH}${to}`), [to]);
+  return null;
+};
 
 /**
  * The page, or why this user cannot see it. The console server refuses the
@@ -65,8 +69,11 @@ const Page = ({ path }: { path: string }) => {
   const mode = useConsoleMode();
   if (access.blocked) return <NoAccess reason={access.blocked} />;
   if (mode === 'unset') return access.manageUsers ? <SetupPage /> : <NoAccess reason="setup" />;
-  // pages of the other kind of console, opened by a bookmark
-  if (mode === 'central' ? !CENTRAL_PAGES.test(path) : /^(\/admin)?\/clusters(\/|$)/.test(path)) return <Navigate to="/" replace />;
+  if (CLUSTER_ID) {
+    // this console is no Central (any more), or the page is Central's own
+    if (mode !== 'central') return <LeaveCluster to="/" />;
+    if (/^\/(admin|clusters)(\/|$)/.test(path)) return <LeaveCluster to={path} />;
+  } else if (mode === 'central' ? !CENTRAL_PAGES.test(path) : /^(\/admin)?\/clusters(\/|$)/.test(path)) return <Navigate to="/" replace />;
   // add pages are for roles that may add (opened by URL or a bookmark)
   if (/\/add$/.test(path) && !access.add) return <NoAccess reason="readOnly" />;
   if ((path === '/admin' || path.startsWith('/admin/')) && !access.manageUsers) {
@@ -80,11 +87,14 @@ const Page = ({ path }: { path: string }) => {
 const RootShell = () => {
   const [opened, { toggle }] = useDisclosure(false);
   const access = useAccess();
-  const path = useRouterState({ select: (s) => stripBase(s.location.pathname) });
+  const path = useRouterState({ select: (s) => pagePath(s.location.pathname) });
   useDocumentTitle();
   // an account without access gets no navigation, only the explanation
   const mode = useConsoleMode();
-  const navbar = !access.blocked && mode !== 'unset';
+  const inCluster = CLUSTER_ID !== null && mode === 'central' && !access.blocked;
+  // the menu of a cluster asks that cluster: only once it is known
+  const known = useAtomValue(currentClusterAtom) !== null;
+  const navbar = !access.blocked && mode !== 'unset' && (!inCluster || known);
   return (
     <>
       <HeadContent />
@@ -102,8 +112,18 @@ const RootShell = () => {
         {navbar && <Navbar />}
 
         <AppShell.Main>
-          {navbar && <SwitchBanner />}
-          <Page path={path} />
+          {inCluster ? (
+            <ClusterGate>
+              <ClusterAway />
+              <SwitchBanner />
+              <Page path={path} />
+            </ClusterGate>
+          ) : (
+            <>
+              {navbar && <SwitchBanner />}
+              <Page path={path} />
+            </>
+          )}
         </AppShell.Main>
       </AppShell>
       {import.meta.env.MODE !== 'test' && (
@@ -137,10 +157,13 @@ const Root = () => {
   const isLogin = useRouterState({
     select: (s) => s.matches.some((m) => m.routeId === '/login'),
   });
+  // on the way to the sign-in page the address changes first: the shell would
+  // take it for a page that is not there, and lead away from it again
+  const toLogin = useRouterState({ select: (s) => pagePath(s.location.pathname) === '/login' });
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeSync onLogin={isLogin} />
-      <AuthGate>{isLogin ? <Outlet /> : <RootShell />}</AuthGate>
+      <AuthGate>{isLogin ? <Outlet /> : toLogin ? null : <RootShell />}</AuthGate>
     </I18nextProvider>
   );
 };

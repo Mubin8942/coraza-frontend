@@ -18,6 +18,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { getDefaultStore } from 'jotai';
 
 import { START_PAGES } from '@/config/auth';
+import { CLUSTER_ID } from '@/config/cluster';
 import { navRoutes } from '@/config/navRoutes';
 import { readLocalPrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
@@ -38,7 +39,7 @@ const authReady = () =>
 /** The start page from Settings, or the dashboard. */
 const startPage = () => {
   const auth = getDefaultStore().get(authAtom);
-  if (auth.status === 'authenticated' && auth.config.console === 'central') return '/clusters';
+  if ('config' in auth && auth.config.console === 'central' && !CLUSTER_ID) return '/clusters';
   const p = auth.status === 'authenticated' ? auth.user.prefs?.startPage : auth.status === 'legacy' ? readLocalPrefs().startPage : undefined;
   return p && START_PAGES.includes(p) ? p : navRoutes[0].to;
 };

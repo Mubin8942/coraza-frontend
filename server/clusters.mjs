@@ -38,6 +38,7 @@ const MAX_CLUSTERS = 50;
 const TIMEOUT_MS = 8000;
 const MAX_ANSWER = 64 * 1024;
 const STATUS_MS = 5000;
+const CACHE_MS = 5000;
 const SEEN_EVERY_MS = 60_000;
 /** what an Edge says about a token it does not accept (tokens.mjs) */
 const TOKEN_ERRORS = ['token_invalid', 'token_revoked', 'token_expired', 'source_not_allowed'];
@@ -63,6 +64,8 @@ const readEdge = (d) => {
     version: str(d.version, 40),
     cluster: { name: str(d.cluster?.name, 64), environment: str(d.cluster?.environment, 64) },
     appsec: d.appsec === true,
+    /** where its gateway answers clients: the route Test panel sends there */
+    gatewayUrl: typeof d.gatewayUrl === 'string' && d.gatewayUrl.length <= 256 && isUrl(d.gatewayUrl) ? d.gatewayUrl : '',
     role: d.role,
     // null: never; undefined: an Edge that does not say
     expiresAt: exp === null ? null : Number.isNaN(Date.parse(exp)) ? undefined : new Date(exp).toISOString(),
@@ -89,6 +92,20 @@ export const createClusters = ({ store, secret, now = () => Date.now(), log = ()
       .sort((a, b) => a.name.localeCompare(b.name));
   };
   const count = async () => (await load()).length;
+  /** one cluster as pages use it, for every request they make: { url, token, ca }, or null */
+  const opened = new Map();
+  const open = async (id) => {
+    if (!ID_RE.test(id)) return null;
+    const hit = opened.get(id);
+    if (hit && now() - hit.at < CACHE_MS) return hit.value;
+    const c = await store.get('cluster', id);
+    const token = c && tokenOf(c);
+    const value = c ? { name: c.name, url: c.url, ca: c.ca, token } : null;
+    // names that are not in the store are not remembered: anyone could fill this
+    if (value) opened.set(id, { at: now(), value });
+    else opened.delete(id);
+    return value;
+  };
   const tokenOf = (c) => (vault ? vault.open(c.token, field(c.username)) : null);
 
   /** Asks an Edge who it is. Always resolves: { ok, ms, edge } or { ok: false, ms, error, detail?, status? }. */
@@ -147,6 +164,7 @@ export const createClusters = ({ store, secret, now = () => Date.now(), log = ()
       environment: e?.cluster?.environment || '',
       version: e?.version || '',
       appsec: !!e?.appsec,
+      gatewayUrl: e?.gatewayUrl || '',
       /** what this person may do there: the lower of their role and the token's */
       role: e ? lowerRole(s.role, e.role) : null,
       seenAt: c.seen?.at || null,
@@ -183,7 +201,7 @@ export const createClusters = ({ store, secret, now = () => Date.now(), log = ()
         list.map(async (c) => {
           const r = await check(c);
           const { edge, detail, ...rest } = r;
-          return [c.username, { ...rest, ...(detail && s.role === 'admin' ? { detail } : {}), ...(edge ? { role: lowerRole(s.role, edge.role), version: edge.version, environment: edge.cluster.environment, appsec: edge.appsec, ...(s.role === 'admin' ? { tokenRole: edge.role, tokenExpiresAt: edge.expiresAt } : {}) } : {}) }];
+          return [c.username, { ...rest, ...(detail && s.role === 'admin' ? { detail } : {}), ...(edge ? { role: lowerRole(s.role, edge.role), version: edge.version, environment: edge.cluster.environment, appsec: edge.appsec, gatewayUrl: edge.gatewayUrl, ...(s.role === 'admin' ? { tokenRole: edge.role, tokenExpiresAt: edge.expiresAt } : {}) } : {}) }];
         })
       );
       return { status: Object.fromEntries(status) };
@@ -218,6 +236,7 @@ export const createClusters = ({ store, secret, now = () => Date.now(), log = ()
       if (!(await store.put('cluster', rec, { ifAbsent: !cur })) && !cur) throw new FwError(409, 'changed');
       await store.put('cluster', seen);
       lastSeen.set(id, now());
+      opened.delete(id);
       audit({ event: cur ? 'cluster_changed' : 'cluster_added', cluster: c.name, url: c.url, role: r.edge.role });
       return { cluster: view({ ...rec, seen }, s), test: r };
     }
@@ -225,11 +244,12 @@ export const createClusters = ({ store, secret, now = () => Date.now(), log = ()
       await store.remove('cluster', cur.username);
       await store.remove('cluster', `${cur.username}.seen`);
       probes.delete(cur.username);
+      opened.delete(cur.username);
       audit({ event: 'cluster_removed', cluster: cur.name, url: cur.url });
       return { removed: cur.username };
     }
     throw new FwError(405, 'method_not_allowed');
   };
 
-  return { handle, count };
+  return { handle, count, open };
 };

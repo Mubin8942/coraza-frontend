@@ -22,7 +22,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { type FC, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { BASE_PATH } from '@/config/constant';
+import { pagePath } from '@/config/cluster';
 
 import classes from './PageHeader.module.css';
 
@@ -54,7 +54,7 @@ const SECTIONS: Record<string, ['traffic' | 'access' | 'security' | 'plugins', s
 const useEyebrow = () => {
   const { t } = useTranslation();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const rel = path.startsWith(`${BASE_PATH}/`) ? path.slice(BASE_PATH.length) : path;
+  const rel = pagePath(path);
   const segs = rel.split('/').filter(Boolean);
   const sec = SECTIONS[segs[0]];
   if (!sec) return '';

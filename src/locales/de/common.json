@@ -1243,7 +1243,8 @@
       "project_exists": "A project with this name exists already.",
       "project_in_use": "Das Projekt enthält noch:",
       "rename_failed": "Die Umbenennung ist fehlgeschlagen; alle Änderungen wurden zurückgenommen:",
-      "gateway_not_configured": "Diese Konsole ist noch mit keinem Gateway verbunden. Ein Administrator fügt es unter Adminbereich > Coraza-Engine hinzu."
+      "gateway_not_configured": "Diese Konsole ist noch mit keinem Gateway verbunden. Ein Administrator fügt es unter Adminbereich > Coraza-Engine hinzu.",
+      "cluster_unavailable": "Central erreicht diesen Cluster gerade nicht, oder sein Token gilt nicht mehr. Siehe die Seite Cluster."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -2240,6 +2241,13 @@
     "change": {
       "edge": "In Edge ändern",
       "central": "In Central ändern"
+    },
+    "open": {
+      "choose": "Cluster wählen",
+      "all": "Alle Cluster",
+      "awayTitle": "Dieser Cluster ist gerade nicht erreichbar.",
+      "goneTitle": "Diesen Cluster gibt es hier nicht mehr.",
+      "goneText": "Ein Administrator hat ihn aus Central entfernt. Der Cluster selbst läuft weiter."
     }
   }
 }

@@ -15,7 +15,8 @@
  * limitations under the License.
  */
 // Client for the console server's firewall endpoints (server/firewall.mjs).
-import { BASE_PATH, CONSOLE_REQUEST_HEADER } from './constant';
+import { APP_BASE } from './cluster';
+import { CONSOLE_REQUEST_HEADER } from './constant';
 
 export type Mode = 'monitor' | 'staging' | 'blocking';
 export type EffectiveMode = Mode | 'off';
@@ -306,7 +307,7 @@ export class FwRequestError extends Error {
 }
 
 const call = async <T>(path: string, init?: { method: string; body?: unknown }): Promise<T> => {
-  const res = await fetch(`${BASE_PATH}/fw${path}`, {
+  const res = await fetch(`${APP_BASE}/fw${path}`, {
     credentials: 'same-origin',
     method: init?.method,
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),

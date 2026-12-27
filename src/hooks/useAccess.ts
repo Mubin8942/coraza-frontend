@@ -18,10 +18,12 @@ import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 
 import { accessOf } from '@/config/access';
+import { currentClusterAtom } from '@/config/cluster';
 import { authAtom } from '@/stores/global';
 
-/** What the signed-in user's role allows (see config/access.ts). */
+/** What the signed-in user's role allows (see config/access.ts); in a cluster of Central, what they may do there. */
 export const useAccess = () => {
   const auth = useAtomValue(authAtom);
-  return useMemo(() => accessOf(auth), [auth]);
+  const cluster = useAtomValue(currentClusterAtom);
+  return useMemo(() => accessOf(auth, cluster?.role), [auth, cluster?.role]);
 };

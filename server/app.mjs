@@ -25,6 +25,7 @@ import { checkPasswordPolicy, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword 
 import { proxyAdmin, readBody } from './proxy.mjs';
 import { FailureLimiter } from './ratelimit.mjs';
 import { deriveKey, parseCookies, serializeCookie, signToken, verifyToken } from './session.mjs';
+import { createEdgeRelay, edgePath } from './relay.mjs';
 import { serveStatic } from './static.mjs';
 import { isRole, PERMISSIONS, roleAllows, ROLES, temporaryPassword, withAccess } from './roles.mjs';
 import { defaultSettings, domainAllowed, readPrefs, SETTINGS_KEY, validatePrefs, validateSettings } from './settings.mjs';
@@ -37,6 +38,8 @@ const SESSION_COOKIE = 'console_session';
 const OIDC_COOKIE = 'console_oidc';
 const CSRF_HEADER = 'x-console-request';
 const MAX_JSON = 8 * 1024;
+/** /c/<cluster>/fw/... and /c/<cluster>/apisix/admin/...; anything else below /c/ is a page */
+const CLUSTER_API = /^\/c\/([0-9a-f]{12})(\/(?:fw|apisix)\/.*)$/;
 /** record of kind 'meta' that says what this console is */
 const CONSOLE_KEY = 'console';
 const USER_CACHE_MS = 5000;
@@ -580,7 +583,7 @@ export const createApp = (cfg, deps) => {
       if ((await getConsole()) === 'central') return json(res, 404, { error: 'not_edge' });
       if (!bearsToken(req)) return json(res, 401, { error: 'token_invalid' });
       const s = await getCaller(req);
-      return json(res, 200, { mode: 'edge', api: 1, version: cfg.appVersion || '', cluster: deps.connections?.view().cluster || { name: '', environment: '' }, role: s.role, appsec: !!cfg.firewall?.appsecUrl, token: s.token });
+      return json(res, 200, { mode: 'edge', api: 1, version: cfg.appVersion || '', cluster: deps.connections?.view().cluster || { name: '', environment: '' }, gatewayUrl: (await getSettings()).gatewayUrl, role: s.role, appsec: !!cfg.firewall?.appsecUrl, token: s.token });
     }
 
     const clusters = /^\/clusters(\/|$)/.test(sub);
@@ -664,7 +667,7 @@ export const createApp = (cfg, deps) => {
   const handleAdmin = async (req, res, pathname, search) => {
     if ((await getConsole()) === 'central') return json(res, 409, { error: 'central', error_msg: 'this console is Central: it has no gateway of its own' });
     const s = await getCaller(req);
-    const noGateway = () => json(res, 503, { error_msg: 'this console is not connected to a gateway yet: an administrator adds it under Admin Area > Coraza Engine' });
+    const noGateway = () => json(res, 503, { error: 'no_gateway', error_msg: 'this console is not connected to a gateway yet: an administrator adds it under Admin Area > Coraza Engine' });
     if (s) {
       if (s.mustChangePassword) return json(res, 403, { error_msg: 'password change required' });
       if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error_msg: 'forbidden' });
@@ -744,6 +747,24 @@ export const createApp = (cfg, deps) => {
     }
   };
 
+  // ---------- one cluster of a Central console ----------
+  const relay = deps.relay || createEdgeRelay();
+  const handleCluster = async (req, res, id, rest, search) => {
+    const refuse = (status, error, error_msg) => json(res, status, { error, error_msg });
+    const s = await getSession(req);
+    if (!s) return refuse(401, 'unauthenticated', 'sign-in required');
+    if (s.mustChangePassword) return refuse(403, 'password_change_required', 'password change required');
+    if (!s.active || !s.role) return refuse(403, 'forbidden', 'your account has no access yet');
+    if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return refuse(403, 'forbidden', 'forbidden');
+    if (!deps.clusters || (await getConsole()) !== 'central') return refuse(409, 'not_central', 'this console is not Central');
+    const target = await deps.clusters.open(id);
+    if (!target) return refuse(404, 'cluster_gone', 'this cluster was removed');
+    if (!target.token) return json(res, 502, { error: 'cluster_unavailable', detail: 'unreadable', error_msg: 'the saved token of this cluster cannot be read' });
+    const path = edgePath(target.url, rest);
+    if (!path) return refuse(404, 'not_found', 'not found');
+    return relay(req, res, { target, path: path + search, person: s });
+  };
+
   // ---------- router ----------
   return async (req, res) => {
     securityHeaders(res);
@@ -757,7 +778,7 @@ export const createApp = (cfg, deps) => {
     const p = url.pathname;
     // one line per API call: what was asked, by whom, the answer and how long it took.
     // Pages and assets are left out, and so is the health probe.
-    if (cfg.httpLog !== false && (p.startsWith(ADMIN_PREFIX) || (p.startsWith(`${base}/`) && /^\/(auth|fw)\//.test(p.slice(base.length)))) && p !== `${authBase}/health`) {
+    if (cfg.httpLog !== false && (p.startsWith(ADMIN_PREFIX) || (p.startsWith(`${base}/`) && /^(\/c\/[0-9a-f]{12})?\/(auth|fw|apisix)\//.test(p.slice(base.length)))) && p !== `${authBase}/health`) {
       const started = process.hrtime.bigint();
       res.on('finish', () =>
         log({
@@ -775,6 +796,8 @@ export const createApp = (cfg, deps) => {
       if (p === '/' || p === base) return redirect(res, `${base}/`);
       if (p === ADMIN_PREFIX || p.startsWith(`${ADMIN_PREFIX}/`)) return await handleAdmin(req, res, p, url.search);
       if (p.startsWith(`${authBase}/`)) return await handleAuth(req, res, p.slice(authBase.length), url);
+      const inCluster = CLUSTER_API.exec(p.startsWith(`${base}/`) ? p.slice(base.length) : '');
+      if (inCluster) return await handleCluster(req, res, inCluster[1], inCluster[2], url.search);
       if (p.startsWith(`${fwBase}/`)) return await handleFirewall(req, res, p.slice(fwBase.length), url);
       if (p.startsWith(`${base}/`)) {
         let rel;

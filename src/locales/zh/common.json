@@ -1243,7 +1243,8 @@
       "project_exists": "A project with this name exists already.",
       "project_in_use": "该项目仍包含：",
       "rename_failed": "重命名失败，所有更改均已撤销：",
-      "gateway_not_configured": "此控制台尚未连接网关。请由管理员在管理区 > Coraza 引擎中添加。"
+      "gateway_not_configured": "此控制台尚未连接网关。请由管理员在管理区 > Coraza 引擎中添加。",
+      "cluster_unavailable": "Central 当前无法访问此集群，或其令牌已失效。请查看集群页面。"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -2240,6 +2241,13 @@
     "change": {
       "edge": "更改为 Edge",
       "central": "更改为 Central"
+    },
+    "open": {
+      "choose": "选择集群",
+      "all": "所有集群",
+      "awayTitle": "当前无法访问此集群。",
+      "goneTitle": "此集群已不存在。",
+      "goneText": "管理员已将其从 Central 中移除。集群本身仍在运行。"
     }
   }
 }

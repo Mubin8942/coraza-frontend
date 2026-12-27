@@ -20,6 +20,8 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import robiLogo from '@/assets/robi-logo.svg';
+import { ClusterSwitcher } from '@/components/clusters/CurrentCluster';
+import { CLUSTER_ID } from '@/config/cluster';
 import { useConsoleMode } from '@/hooks/useConsoleMode';
 
 import classes from './Header.module.css';
@@ -58,12 +60,13 @@ export const Header: FC<HeaderProps> = (props) => {
             {t('auth.console')}
           </Text>
           {mode !== 'unset' && (
-            <span className={classes.mode} data-mode={mode}>
+            <span className={classes.mode} data-mode={mode} data-in-cluster={CLUSTER_ID !== null || undefined}>
               {t(`auth.mode.${mode}`)}
             </span>
           )}
         </Group>
         <Group h="100%" gap="xs" wrap="nowrap">
+          <ClusterSwitcher />
           <SettingModalBtn />
           <UserMenu />
         </Group>

@@ -20,6 +20,7 @@ import { useAtomValue } from 'jotai';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { CLUSTER_ID } from '@/config/cluster';
 import { type ChartRange, fwApi, FwRequestError, type MonitorRange } from '@/config/firewall';
 import { queryClient } from '@/config/global';
 import type { Resources } from '@/config/i18n';
@@ -30,10 +31,10 @@ import { projectsOf } from '@/stores/project';
 const KEY = 'firewall';
 export const refreshFirewall = () => queryClient.invalidateQueries({ queryKey: [KEY] });
 
-/** The firewall pages need the console server and a gateway: hidden in admin-key mode, and on a Central console. */
+/** The firewall pages need the console server and a gateway: hidden in admin-key mode, and on Central outside a cluster. */
 export const useHasFirewall = () => {
   const signedIn = useAtomValue(authAtom).status === 'authenticated';
-  return useConsoleMode() === 'edge' && signedIn;
+  return (useConsoleMode() === 'edge' || CLUSTER_ID !== null) && signedIn;
 };
 
 export const useFwStatus = () => {
@@ -80,7 +81,7 @@ type ErrorKey = keyof Resources['en']['common']['firewall']['errors'];
 const KNOWN: ErrorKey[] = [
   'forbidden', 'mode_admin_only', 'policy_refused', 'invalid_policy', 'invalid_request', 'exists', 'changed', 'gone', 'id_taken', 'in_use',
   'policy_not_found', 'not_found', 'admin_api_unavailable', 'admin_api_refused', 'checker_busy', 'checker_failed', 'events_not_configured', 'events_unavailable',
-  'gateway_not_configured', 'kind_changed', 'project_exists', 'project_in_use', 'rename_failed',
+  'gateway_not_configured', 'cluster_unavailable', 'kind_changed', 'project_exists', 'project_in_use', 'rename_failed',
 ];
 // the server's detail adds something a person can use
 const WITH_DETAIL: ErrorKey[] = ['policy_refused', 'invalid_request', 'in_use', 'project_in_use', 'rename_failed', 'admin_api_refused', 'checker_failed', 'events_unavailable'];

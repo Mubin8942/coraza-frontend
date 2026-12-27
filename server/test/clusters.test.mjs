@@ -146,7 +146,7 @@ test('what an Edge says is cut down: it cannot put anything it likes into Centra
   const x = await setup();
   x.edge('one', { version: 'v\u0000'.padEnd(500, 'x'), cluster: { name: {}, environment: 'e'.repeat(500) }, extra: 'secret', token: { expiresAt: 'soon' } });
   const { edge } = (await x.call('POST', `${x.C}/test`, { url: 'https://one', token: T })).body;
-  assert.deepEqual(Object.keys(edge).sort(), ['appsec', 'cluster', 'role', 'version']);
+  assert.deepEqual(Object.keys(edge).sort(), ['appsec', 'cluster', 'gatewayUrl', 'role', 'version']);
   assert.ok(edge.version.length <= 40 && edge.cluster.environment.length === 64 && edge.cluster.name === '');
 });
 

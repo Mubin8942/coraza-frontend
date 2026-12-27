@@ -19,37 +19,29 @@
 import { Button, Modal, PasswordInput, Textarea, TextInput } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import conn from '@/components/admin/Connections.module.css';
 import fw from '@/components/firewall/Firewall.module.css';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { ClusterError, type ClusterForm, clustersApi, type ClusterStatus, type ClusterTest, type ManagedCluster, probeError, probeSteps } from '@/config/clusters';
+import { clusterBase } from '@/config/cluster';
+import { ClusterError, type ClusterForm, clustersApi, type ClusterStatus, type ClusterTest, type ManagedCluster, probeSteps } from '@/config/clusters';
 import { queryClient } from '@/config/global';
 import { daysLeft } from '@/config/tokens';
 import { timeAgo } from '@/utils/relativeTime';
 
 import classes from './Clusters.module.css';
+import { CLUSTERS_KEY, useClusterList, useClusterStatus } from './useClusters';
+import { useClusterWhy } from './useClusterWhy';
 
-const KEY = ['clusters'] as const;
 const FIELDS = ['name', 'url', 'token', 'ca'] as const;
 const CODES = ['changed', 'too_many', 'no_encryption_key', 'not_found'] as const;
 /** from here on, an expiry is pointed out */
 const SOON_DAYS = 14;
-const refresh = () => queryClient.invalidateQueries({ queryKey: KEY });
+const refresh = () => queryClient.invalidateQueries({ queryKey: CLUSTERS_KEY });
 const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-
-const useWhy = () => {
-  const { t } = useTranslation();
-  return (r: { error?: string; status?: number; detail?: string }) => {
-    if (r.error === 'source_not_allowed' && r.detail) return t('clusters.probe.source_from', { ip: r.detail });
-    // the address is right, what is behind it is not running
-    if (r.error === 'http' && (r.status ?? 0) >= 500) return t('clusters.probe.down', { status: r.status });
-    return t(`clusters.probe.${probeError(r.error)}`, { status: r.status });
-  };
-};
 
 type Problem = { field?: (typeof FIELDS)[number]; message: string; test?: ClusterTest };
 const useProblem = () => {
@@ -68,7 +60,7 @@ const useProblem = () => {
 /** What a test found: it answers, it is an Edge, it accepts the token. */
 const Steps = ({ r }: { r: ClusterTest }) => {
   const { t } = useTranslation();
-  const why = useWhy();
+  const why = useClusterWhy();
   const e = r.edge;
   const found = [
     t('clusters.step.reachableOk', { ms: r.ms }),
@@ -174,7 +166,7 @@ const Editor = ({ cur, onClose }: { cur?: ManagedCluster; onClose: () => void })
 
 const State = ({ c, st }: { c: ManagedCluster; st?: ClusterStatus }) => {
   const { t } = useTranslation();
-  const why = useWhy();
+  const why = useClusterWhy();
   if (!st) return <span className={classes.state}>{t('admin.connections.state.checking')}</span>;
   if (st.ok) {
     return (
@@ -215,8 +207,8 @@ const Expiry = ({ at }: { at: string | null | undefined }) => {
 export const Clusters = ({ manage = false }: { manage?: boolean }) => {
   const { t } = useTranslation();
   const problemOf = useProblem();
-  const { data, error } = useQuery({ queryKey: [...KEY, 'list'], queryFn: clustersApi.list, refetchInterval: 60_000, retry: false });
-  const { data: live } = useQuery({ queryKey: [...KEY, 'status'], queryFn: clustersApi.status, enabled: !!data?.clusters.length, refetchInterval: 30_000, retry: false });
+  const { data, error } = useClusterList();
+  const { data: live } = useClusterStatus(!!data?.clusters.length);
   const [editing, setEditing] = useState<ManagedCluster | 'new' | null>(null);
   const remove = useMutation({
     mutationFn: (c: ManagedCluster) => clustersApi.remove(c.id),
@@ -277,7 +269,9 @@ export const Clusters = ({ manage = false }: { manage?: boolean }) => {
                 return (
                   <tr key={c.id}>
                     <td>
-                      <span className={table.name}>{c.name}</span>
+                      <a className={table.name} href={`${clusterBase(c.id)}/`}>
+                        {c.name}
+                      </a>
                       <div className={classes.sub}>{st?.environment ?? c.environment}</div>
                     </td>
                     {manage && <td className={classes.url}>{c.url}</td>}

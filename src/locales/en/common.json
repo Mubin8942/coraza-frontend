@@ -1243,7 +1243,8 @@
       "project_exists": "A project with this name exists already.",
       "project_in_use": "The project still holds:",
       "rename_failed": "Renaming failed and every change was put back:",
-      "gateway_not_configured": "This console is not connected to a gateway yet. An administrator adds it under Admin Area > Coraza Engine."
+      "gateway_not_configured": "This console is not connected to a gateway yet. An administrator adds it under Admin Area > Coraza Engine.",
+      "cluster_unavailable": "Central cannot reach this cluster now, or its token no longer works. See the Clusters page."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -2240,6 +2241,13 @@
     "change": {
       "edge": "Change to Edge",
       "central": "Change to Central"
+    },
+    "open": {
+      "choose": "Choose a cluster",
+      "all": "All clusters",
+      "awayTitle": "This cluster cannot be reached now.",
+      "goneTitle": "This cluster is not here any more.",
+      "goneText": "An administrator removed it from Central. The cluster itself still runs."
     }
   }
 }

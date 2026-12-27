@@ -1243,7 +1243,8 @@
       "project_exists": "A project with this name exists already.",
       "project_in_use": "El proyecto aún contiene:",
       "rename_failed": "El cambio de nombre falló y se deshicieron todos los cambios:",
-      "gateway_not_configured": "Esta consola aún no está conectada a una pasarela. Un administrador la añade en Administración > Motor Coraza."
+      "gateway_not_configured": "Esta consola aún no está conectada a una pasarela. Un administrador la añade en Administración > Motor Coraza.",
+      "cluster_unavailable": "Central no puede acceder a este clúster ahora, o su token ya no sirve. Vea la página Clústeres."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -2240,6 +2241,13 @@
     "change": {
       "edge": "Cambiar a Edge",
       "central": "Cambiar a Central"
+    },
+    "open": {
+      "choose": "Elegir un clúster",
+      "all": "Todos los clústeres",
+      "awayTitle": "No se puede acceder a este clúster ahora.",
+      "goneTitle": "Este clúster ya no está aquí.",
+      "goneText": "Un administrador lo quitó de Central. El propio clúster sigue en marcha."
     }
   }
 }

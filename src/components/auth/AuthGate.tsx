@@ -23,19 +23,16 @@ import { useAtomValue } from 'jotai';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { BASE_PATH } from '@/config/constant';
+import { pagePath } from '@/config/cluster';
 import { queryClient } from '@/config/global';
 import { authAtom } from '@/stores/global';
-
-const stripBase = (p: string) =>
-  p === BASE_PATH ? '/' : p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
 
 export const AuthGate = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const auth = useAtomValue(authAtom);
   const { pathname, search } = useRouterState({
-    select: (s) => ({ pathname: stripBase(s.location.pathname), search: s.location.searchStr }),
+    select: (s) => ({ pathname: pagePath(s.location.pathname), search: s.location.searchStr }),
   });
   const onLogin = pathname === '/login';
 

@@ -18,12 +18,15 @@ import { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 import { HttpStatusCode, isAxiosError } from 'axios';
 
+import { PageError, PagePending } from '@/components/page/PageError';
 import { routeTree } from '@/routeTree.gen';
 import { isNotFoundError } from '@/utils/error';
 
-import { BASE_PATH } from './constant';
+import { APP_BASE } from './cluster';
 
-export const router = createRouter({ routeTree, basepath: BASE_PATH });
+// While a page loads, and when that fails, the header and the menu stay: the
+// way to another page, or to another cluster, must not depend on this one.
+export const router = createRouter({ routeTree, basepath: APP_BASE, defaultErrorComponent: PageError, defaultPendingComponent: PagePending });
 
 export type Router = typeof router;
 
@@ -46,6 +49,11 @@ export const queryClient = new QueryClient({
         // query never reaches `error`, so nothing is thrown and the page
         // would sit on its loading skeleton indefinitely.
         if (isNotFoundError(error)) {
+          return false;
+        }
+        // Central cannot reach the cluster, or there is no gateway: the page
+        // says so at once, trying again is up to the person
+        if (isAxiosError(error) && ['cluster_unavailable', 'cluster_gone', 'no_gateway'].includes(error.response?.data?.error)) {
           return false;
         }
         return failureCount < 3;

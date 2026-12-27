@@ -16,7 +16,8 @@
  */
 // Client for AI Shield's endpoints in the console server (server/appsec.mjs):
 // the second inspection engine, open-appsec behind its bridge.
-import { BASE_PATH, CONSOLE_REQUEST_HEADER } from './constant';
+import { APP_BASE } from './cluster';
+import { CONSOLE_REQUEST_HEADER } from './constant';
 import { type ChartRange, type EventWindow, FwRequestError, type Ranked, type SwitchState } from './firewall';
 
 export type AiMode = 'off' | 'monitor' | 'blocking';
@@ -173,7 +174,7 @@ export type AiHistoryEntry = { reason: string; by: string; at: string; revision:
 export type Preview = { days: number; examined: number; total: number; matched: number; unsupported: string[] };
 
 const call = async <T>(path: string, init?: { method: string; body?: unknown }): Promise<T> => {
-  const res = await fetch(`${BASE_PATH}/fw/ai${path}`, {
+  const res = await fetch(`${APP_BASE}/fw/ai${path}`, {
     credentials: 'same-origin',
     method: init?.method,
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),

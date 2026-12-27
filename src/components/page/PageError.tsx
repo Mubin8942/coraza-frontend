@@ -14,11 +14,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Code, Stack, Text } from '@mantine/core';
+import { Button, Center, Code, Loader, Stack, Text } from '@mantine/core';
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
+import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 
 import { useResetQueryError } from '@/hooks/useResetQueryError';
+
+/** What the server said, where it did. */
+const messageOf = (error: unknown) => (isAxiosError(error) && typeof error.response?.data?.error_msg === 'string' ? error.response.data.error_msg : error instanceof Error ? error.message : String(error));
+
+export const PagePending = () => {
+  const { t } = useTranslation();
+  return (
+    <Center h="60vh" aria-busy="true" aria-label={t('auth.loading')}>
+      <Loader color="crimson" size="sm" />
+    </Center>
+  );
+};
 
 /**
  * The app's generic error state: the message plus a Retry that re-runs the
@@ -40,7 +53,7 @@ export const PageError = (props: ErrorComponentProps) => {
       <Text fw={700} size="lg">
         {t('error.title')}
       </Text>
-      <Code block>{error instanceof Error ? error.message : String(error)}</Code>
+      <Code block style={{ whiteSpace: 'pre-wrap' }}>{isAxiosError(error) && error.response?.data?.error === 'cluster_unavailable' ? t('firewall.errors.cluster_unavailable') : messageOf(error)}</Code>
       <Button onClick={() => router.invalidate()}>{t('error.retry')}</Button>
     </Stack>
   );

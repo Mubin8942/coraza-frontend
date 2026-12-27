@@ -138,3 +138,71 @@
   font-size: 12.5px;
   overflow-wrap: anywhere;
 }
+/* the header: which cluster one works in */
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  max-width: 260px;
+  padding: 4px 12px;
+  border: 1px solid var(--c-rule);
+  border-radius: 10px;
+  background: var(--c-paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+.switcher:hover,
+.switcher[aria-expanded='true'] {
+  border-color: var(--c-ink);
+}
+.switcher:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 2px;
+}
+.switcher svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--c-ink-3);
+}
+.switcher .state {
+  min-width: 0;
+}
+.state::before {
+  flex: none;
+}
+.switcherName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.switcherLabel {
+  font-family: var(--c-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+.option[data-current] {
+  background: rgb(195 13 66 / 7%);
+  font-weight: 600;
+}
+.away {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--c-crimson);
+  border-radius: 6px;
+  background: rgb(195 13 66 / 9%);
+  font-size: 13.5px;
+  color: var(--c-ink);
+}
+@media (max-width: 48em) {
+  .switcherLabel {
+    display: none;
+  }
+  .switcher {
+    max-width: 130px;
+    padding: 4px 8px;
+  }
+}

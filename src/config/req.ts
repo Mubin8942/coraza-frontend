@@ -20,9 +20,9 @@ import axios, { AxiosError, type AxiosResponse, HttpStatusCode } from 'axios';
 import { getDefaultStore } from 'jotai';
 import { stringify } from 'qs';
 
+import { ADMIN_API } from '@/config/cluster';
 import {
   API_HEADER_KEY,
-  API_PREFIX,
   API_TIMEOUT_MS,
   CONSOLE_REQUEST_HEADER,
   SKIP_INTERCEPTOR_HEADER,
@@ -61,7 +61,7 @@ req.interceptors.request.use(async (conf) => {
       arrayFormat: 'repeat',
     });
   };
-  conf.baseURL = API_PREFIX;
+  conf.baseURL = ADMIN_API;
   const store = getDefaultStore();
   // With the console server the session cookie authenticates the request
   // and the server adds the admin key; the browser only sends the key in
