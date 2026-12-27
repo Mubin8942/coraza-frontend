@@ -180,6 +180,11 @@ export const decideAccess = (lists, ip, country) => {
 // ---------- events ----------
 const DISPOSITIONS = ['clean', 'bypassed', 'flagged', 'staged', 'monitored', 'uninspected', 'blocked', 'rejected'];
 const TEXT_RE = /^[\w.:/@-]{1,256}$/;
+// Filters shared by the Events page and the report: a method and a path prefix.
+export const REPORT_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
+const PATH_RE = /^[\x21-\x7e]{1,512}$/;
+// The most events a single report holds; a report asks for this many at once.
+export const REPORT_MAX = 2000;
 
 /** Turns the page's filters into an OpenSearch query. Nothing from the browser is passed on as it is. */
 export const eventQuery = (q) => {
@@ -202,9 +207,32 @@ export const eventQuery = (q) => {
   if (!term('route', 'route.id', (v) => TEXT_RE.test(v))) return { error: 'route' };
   if (!term('policy', 'apifw.policy.id', (v) => ID_RE.test(v))) return { error: 'policy' };
   if (!term('rule', 'apifw.rule_ids', (v) => /^\d{1,9}$/.test(v))) return { error: 'rule' };
+  const method = q.get('method')?.trim();
+  if (method) {
+    if (!REPORT_METHODS.includes(method.toUpperCase())) return { error: 'method' };
+    filter.push({ term: { 'http.request.method': method.toUpperCase() } });
+  }
+  const path = q.get('path')?.trim();
+  if (path) {
+    if (!PATH_RE.test(path)) return { error: 'path' };
+    filter.push({ prefix: { 'url.path': path } });
+  }
+  const status = q.get('status')?.trim();
+  if (status) {
+    const n = Number(status);
+    if (!Number.isInteger(n) || n < 100 || n > 599) return { error: 'status' };
+    filter.push({ term: { 'http.response.status_code': n } });
+  }
   const disp = q.getAll('disposition').filter(Boolean);
   if (disp.some((d) => !DISPOSITIONS.includes(d))) return { error: 'disposition' };
   if (disp.length) filter.push({ terms: { 'apifw.disposition': disp } });
+  // A report fetches many at once with limit; the page view asks a page at a time.
+  const lim = q.get('limit');
+  if (lim !== null) {
+    const n = Math.trunc(Number(lim));
+    if (!(n >= 1 && n <= REPORT_MAX)) return { error: 'limit' };
+    return { query: { bool: { filter } }, from: 0, size: n };
+  }
   const size = 50;
   const page = Math.trunc(Number(q.get('page') || 1));
   // OpenSearch serves the first 10,000 hits of a search

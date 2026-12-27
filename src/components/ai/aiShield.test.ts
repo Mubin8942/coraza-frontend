@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { AiEvent } from '@/config/ai';
 
-import { basePolicy, EMPTY, exactly, suppressFrom, suppressible, toQuery } from './aiShield';
+import { basePolicy, EMPTY, exactly, filterQuery, suppressFrom, suppressible, toQuery } from './aiShield';
 
 const event = (over: Partial<AiEvent> = {}): AiEvent => ({
   '@timestamp': '2026-12-27T10:00:00Z',
@@ -71,13 +71,20 @@ describe('one-click exceptions', () => {
 
 describe('the events page query', () => {
   it('asks for the window ending now, with the filters set', () => {
-    const q = new URLSearchParams(toQuery({ ...EMPTY, range: '1h', decision: ['blocked', 'passed_late'], ip: ' 10.0.0.0/8 ', q: 'union' }, 3, NOW));
+    const q = new URLSearchParams(toQuery({ ...EMPTY, range: '1h', decision: ['blocked', 'passed_late'], ip: ' 10.0.0.0/8 ', path: '/pay' }, 3, NOW));
     expect(q.get('from')).toBe('2026-12-27T09:00:00.000Z');
     expect(q.get('to')).toBe('2026-12-27T10:00:00.000Z');
     expect(q.getAll('decision')).toEqual(['blocked', 'passed_late']);
     expect(q.get('ip')).toBe('10.0.0.0/8');
-    expect(q.get('q')).toBe('union');
+    expect(q.get('path')).toBe('/pay');
     expect(q.get('page')).toBe('3');
     expect(new URLSearchParams(toQuery(EMPTY, 1, NOW)).has('page')).toBe(false);
+  });
+
+  it('includes the method and the path, and the report query drops the page', () => {
+    const paged = new URLSearchParams(toQuery({ ...EMPTY, method: 'GET', path: '/pay' }, 2, NOW));
+    expect([paged.get('method'), paged.get('path'), paged.get('page')]).toEqual(['GET', '/pay', '2']);
+    const report = new URLSearchParams(filterQuery({ ...EMPTY, method: 'GET', path: '/pay' }, NOW));
+    expect([report.get('method'), report.get('path'), report.has('page')]).toEqual(['GET', '/pay', false]);
   });
 });

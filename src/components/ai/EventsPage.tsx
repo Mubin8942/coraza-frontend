@@ -21,18 +21,20 @@ import { notifications } from '@mantine/notifications';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { REPORT_MAX, reportSubtitle } from '@/components/events/report';
+import { ReportMenu } from '@/components/events/ReportMenu';
 import fw from '@/components/firewall/Firewall.module.css';
 import { Fact } from '@/components/firewall/parts';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { ROLE_PERMISSIONS } from '@/config/access';
 import { aiApi, type AiEvent, CONFIDENCES, DECISIONS, type Preview } from '@/config/ai';
-import { clusterBase } from '@/config/cluster';
+import { APP_BASE,clusterBase  } from '@/config/cluster';
 import type { ManagedCluster } from '@/config/clusters';
 import { type Disposition, DISPOSITIONS } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
 
-import { EMPTY, type Filters, RANGES, type Scope, type Suppress, suppressFrom, suppressible, toQuery } from './aiShield';
+import { EMPTY, filterQuery, type Filters, METHODS, RANGES, type Scope, type Suppress, suppressFrom, suppressible, toQuery } from './aiShield';
 import { AiBanner, AiErrorBox, ConfidenceText, DecisionBadge } from './parts';
 import { aiError, refreshAiShield, useAiEvents } from './useAiShield';
 
@@ -183,7 +185,7 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
 const REFRESH_MS = 5000;
 const PAGE = 50;
 const MAX_PAGED = 10_000;
-const TEXT = ['type', 'route', 'policy', 'ip', 'q'] as const;
+const TEXT = ['path', 'type', 'route', 'policy', 'ip'] as const;
 
 export const EventsPage = () => {
   const { t } = useTranslation();
@@ -202,6 +204,12 @@ export const EventsPage = () => {
     setAsked({ filters: f, page: 1, now: Date.now() });
   };
   const refresh = () => setAsked((a) => ({ ...a, now: Date.now() }));
+  const gatherReport = async () => {
+    const res = await fetch(`${APP_BASE}/fw/ai/events?${filterQuery(asked.filters, asked.now)}&limit=${REPORT_MAX}`, { headers: { 'x-console-request': '1' }, credentials: 'same-origin' });
+    const events: unknown[] = res.ok ? ((await res.json())?.events ?? []) : [];
+    const extra = [asked.filters.method && `Method: ${asked.filters.method}`, asked.filters.path && `Path: ${asked.filters.path}`].filter(Boolean) as string[];
+    return { events, subtitle: reportSubtitle(t(`ai.range.${asked.filters.range}`), events.length, extra) };
+  };
   useEffect(() => {
     if (!live || open) return;
     const id = setInterval(() => {
@@ -219,6 +227,7 @@ export const EventsPage = () => {
         <Select label={t('ai.events.filter.time')} data={RANGES.map((k) => ({ value: k, label: t(`ai.range.${k}`) }))} value={f.range} allowDeselect={false} onChange={(v) => setF({ ...f, range: v as Filters['range'] })} />
         <MultiSelect label={t('ai.events.filter.decision')} data={DECISIONS.map((d) => ({ value: d, label: t(`ai.decision.${d}`) }))} value={f.decision} clearable onChange={(v) => setF({ ...f, decision: v as Filters['decision'] })} />
         <MultiSelect label={t('ai.events.filter.confidence')} data={CONFIDENCES.map((c) => ({ value: c, label: t(`ai.confidence.${c}`) }))} value={f.confidence} clearable onChange={(v) => setF({ ...f, confidence: v as Filters['confidence'] })} />
+        <Select label={t('ai.events.filter.method')} data={METHODS as unknown as string[]} value={f.method || null} clearable placeholder={t('ai.events.filter.anyMethod')} onChange={(method) => setF({ ...f, method: method ?? '' })} />
         {TEXT.map((k) => (
           <TextInput key={k} label={t(`ai.events.filter.${k}`)} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.currentTarget.value })} />
         ))}
@@ -232,6 +241,9 @@ export const EventsPage = () => {
           {t('ai.refresh')}
         </Button>
         {dataUpdatedAt > 0 && <span className={fw.liveAt}>{t('ai.events.updated', { time: new Date(dataUpdatedAt).toLocaleTimeString() })}</span>}
+        <div style={{ marginLeft: 'auto' }}>
+          <ReportMenu kind="ai" gather={gatherReport} fileBase="ai-shield-events" disabled={!data || data.total === 0} />
+        </div>
       </div>
       {error && <AiErrorBox error={error} />}
       {data && (

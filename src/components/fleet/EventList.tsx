@@ -47,9 +47,11 @@ type Props<E> = {
   detailTitle: string;
   /** the page of one cluster's events */
   page: string;
+  /** the Download menu, shown in the live bar */
+  report?: ReactNode;
 };
 
-export const EventList = <E extends Event>({ name, fields, query, ask, columns, detail, detailTitle, page }: Props<E>) => {
+export const EventList = <E extends Event>({ name, fields, query, ask, columns, detail, detailTitle, page, report }: Props<E>) => {
   const { t } = useTranslation();
   const { data: list } = useClusterList();
   const [only, setOnly] = useState('');
@@ -112,6 +114,7 @@ export const EventList = <E extends Event>({ name, fields, query, ask, columns, 
             {t('firewall.events.live.updated', { time: new Date(at).toLocaleTimeString() })}
           </span>
         )}
+        {report && <div style={{ marginLeft: 'auto' }}>{report}</div>}
       </div>
       <NotShown parts={parts} />
       <div className={table.scroll}>

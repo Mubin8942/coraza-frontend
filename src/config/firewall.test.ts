@@ -17,7 +17,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { wafCoverage } from '@/components/dashboard/useOverview';
-import { toQuery } from '@/components/firewall/eventFilters';
+import { EMPTY as FW_EMPTY, filterQuery, toQuery } from '@/components/firewall/eventFilters';
 import { accessOf, ROLE_PERMISSIONS } from '@/config/access';
 
 // @ts-expect-error the console server is plain JavaScript
@@ -60,11 +60,19 @@ describe('an exclusion from an event', () => {
 describe('event search', () => {
   it('sends only the filters that are set', () => {
     const q = new URLSearchParams(
-      toQuery({ range: 'h1', disposition: ['blocked'], incident: ' afw-f1dc48d265f35066 ', ip: '', route: '', rule: '', policy: '' }, 2, Date.parse('2026-12-12T10:00:00Z'))
+      toQuery({ range: 'h1', disposition: ['blocked'], method: '', path: '', incident: ' afw-f1dc48d265f35066 ', ip: '', route: '', rule: '', policy: '' }, 2, Date.parse('2026-12-12T10:00:00Z'))
     );
     expect(Object.fromEntries(q)).toEqual({
       from: '2026-12-12T09:00:00.000Z', to: '2026-12-12T10:00:00.000Z', page: '2', disposition: 'blocked', incident: 'AFW-F1DC48D265F35066',
     });
+  });
+
+  it('includes the method and the path, and the report query drops the page', () => {
+    const now = Date.parse('2026-12-12T10:00:00Z');
+    const paged = new URLSearchParams(toQuery({ ...FW_EMPTY, method: 'POST', path: '/api/v1' }, 1, now));
+    expect([paged.get('method'), paged.get('path'), paged.get('page')]).toEqual(['POST', '/api/v1', '1']);
+    const report = new URLSearchParams(filterQuery({ ...FW_EMPTY, method: 'POST', path: '/api/v1' }, now));
+    expect([report.get('method'), report.get('path'), report.has('page')]).toEqual(['POST', '/api/v1', false]);
   });
 });
 

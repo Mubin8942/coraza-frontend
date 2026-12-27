@@ -1437,7 +1437,11 @@
         "route": "Route ID",
         "rule": "Rule",
         "policy": "Policy",
-        "search": "Search"
+        "search": "Search",
+        "method": "Método",
+        "anyMethod": "Cualquiera",
+        "path": "Ruta",
+        "status": "Estado"
       },
       "table": {
         "time": "Time",
@@ -2015,7 +2019,10 @@
         "policy": "Política",
         "ip": "Dirección del cliente",
         "q": "Texto de búsqueda",
-        "search": "Buscar"
+        "search": "Buscar",
+        "method": "Método",
+        "anyMethod": "Cualquiera",
+        "path": "Ruta"
       },
       "table": {
         "time": "Hora",
@@ -2290,6 +2297,17 @@
         "events_unavailable": "Su almacén de eventos no responde.",
         "other": "No pudo responder."
       }
+    }
+  },
+  "events": {
+    "report": {
+      "download": "Descargar",
+      "label": "Descargar como",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "No se pudo generar el informe.",
+      "empty": "Ningún evento coincide con estos filtros."
     }
   }
 }

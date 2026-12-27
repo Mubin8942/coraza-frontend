@@ -1437,7 +1437,11 @@
         "route": "Route ID",
         "rule": "Rule",
         "policy": "Policy",
-        "search": "Search"
+        "search": "Search",
+        "method": "Yöntem",
+        "anyMethod": "Herhangi",
+        "path": "Yol",
+        "status": "Durum"
       },
       "table": {
         "time": "Time",
@@ -2015,7 +2019,10 @@
         "policy": "Politika",
         "ip": "İstemci adresi",
         "q": "Arama metni",
-        "search": "Ara"
+        "search": "Ara",
+        "method": "Yöntem",
+        "anyMethod": "Herhangi",
+        "path": "Yol"
       },
       "table": {
         "time": "Zaman",
@@ -2290,6 +2297,17 @@
         "events_unavailable": "Olay deposu yanıt vermiyor.",
         "other": "Yanıt veremedi."
       }
+    }
+  },
+  "events": {
+    "report": {
+      "download": "İndir",
+      "label": "Şu biçimde indir",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "Rapor oluşturulamadı.",
+      "empty": "Bu filtrelere uyan olay yok."
     }
   }
 }

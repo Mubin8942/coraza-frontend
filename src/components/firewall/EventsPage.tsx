@@ -20,10 +20,12 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RouteLinkBtn } from '@/components/Btn';
+import { REPORT_MAX, reportSubtitle } from '@/components/events/report';
+import { ReportMenu } from '@/components/events/ReportMenu';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { ROLE_PERMISSIONS } from '@/config/access';
-import { clusterBase } from '@/config/cluster';
+import { APP_BASE,clusterBase  } from '@/config/cluster';
 import type { ManagedCluster } from '@/config/clusters';
 import { DISPOSITIONS, type FwEvent, targetOf } from '@/config/firewall';
 import { splitScore } from '@/config/scoreSplit';
@@ -31,7 +33,7 @@ import { useAccess } from '@/hooks/useAccess';
 
 import { EventDelivery } from './EventDelivery';
 import { TimingBreakdown, TookCell, WhyBox } from './EventExplain';
-import { EMPTY, type Filters, HOURS, type Range, TEXT, toQuery } from './eventFilters';
+import { EMPTY, filterQuery, type Filters, HOURS, METHODS, type Range, TEXT, toQuery } from './eventFilters';
 import classes from './Firewall.module.css';
 import { DispositionBadge, Fact, FwErrorBox } from './parts';
 import { FindingPoints, ScoreBreakdown } from './ScoreBreakdown';
@@ -146,6 +148,13 @@ export const EventsPage = () => {
   };
   // the window ends at `now`: moving it forward is what brings new events in
   const refresh = () => setAsked((a) => ({ ...a, now: Date.now() }));
+  // Every event matching the current filters, for the report.
+  const gatherReport = async () => {
+    const res = await fetch(`${APP_BASE}/fw/events?${filterQuery(asked.filters, asked.now)}&limit=${REPORT_MAX}`, { headers: { 'x-console-request': '1' }, credentials: 'same-origin' });
+    const events: unknown[] = res.ok ? ((await res.json())?.events ?? []) : [];
+    const extra = [asked.filters.method && `Method: ${asked.filters.method}`, asked.filters.path && `Path: ${asked.filters.path}`].filter(Boolean) as string[];
+    return { events, subtitle: reportSubtitle(t(`firewall.events.filter.${asked.filters.range}`), events.length, extra) };
+  };
   useEffect(() => {
     // not while an event is open or the tab is in the background
     if (!live || open) return;
@@ -163,6 +172,7 @@ export const EventsPage = () => {
       <form className={classes.filters} onSubmit={search}>
         <Select label={t('firewall.events.filter.time')} data={(Object.keys(HOURS) as Range[]).map((k) => ({ value: k, label: t(`firewall.events.filter.${k}`) }))} value={f.range} allowDeselect={false} onChange={(v) => setF({ ...f, range: v as Range })} />
         <MultiSelect label={t('firewall.events.filter.result')} data={DISPOSITIONS.map((d) => ({ value: d, label: t(`firewall.disposition.${d}`) }))} value={f.disposition} clearable onChange={(disposition) => setF({ ...f, disposition })} />
+        <Select label={t('firewall.events.filter.method')} data={METHODS as unknown as string[]} value={f.method || null} clearable placeholder={t('firewall.events.filter.anyMethod')} onChange={(method) => setF({ ...f, method: method ?? '' })} />
         {TEXT.map((k) => (
           <TextInput key={k} label={t(`firewall.events.filter.${k}`)} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.currentTarget.value })} />
         ))}
@@ -181,6 +191,9 @@ export const EventsPage = () => {
             {t(live && open ? 'firewall.events.live.paused' : 'firewall.events.live.updated', { time: new Date(dataUpdatedAt).toLocaleTimeString() })}
           </span>
         )}
+        <div style={{ marginLeft: 'auto' }}>
+          <ReportMenu kind="firewall" gather={gatherReport} fileBase="coraza-events" disabled={!data || data.total === 0} />
+        </div>
       </div>
       {error && <FwErrorBox error={error} />}
       {(error || data?.total === 0) && <EventDelivery />}

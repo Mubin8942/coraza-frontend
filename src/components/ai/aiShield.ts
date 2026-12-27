@@ -72,29 +72,40 @@ export type Filters = {
   decision: Decision[];
   kind: Kind[];
   confidence: Confidence[];
+  method: string;
+  path: string;
   type: string;
   route: string;
   policy: string;
   ip: string;
-  q: string;
 };
-export const EMPTY: Filters = { range: '24h', decision: [], kind: [], confidence: [], type: '', route: '', policy: '', ip: '', q: '' };
+export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
+export const EMPTY: Filters = { range: '24h', decision: [], kind: [], confidence: [], method: '', path: '', type: '', route: '', policy: '', ip: '' };
 const HOURS: Record<Filters['range'], number> = { '1h': 1, '24h': 24, '7d': 168 };
 export const RANGES = Object.keys(HOURS) as Filters['range'][];
 
 /** The query string for the server's GET /ai/events; the window ends at now. */
-export const toQuery = (f: Filters, page: number, nowMs: number) => {
+const filterParams = (f: Filters, nowMs: number) => {
   const q = new URLSearchParams({ from: new Date(nowMs - HOURS[f.range] * 3_600_000).toISOString(), to: new Date(nowMs).toISOString() });
   for (const d of f.decision) q.append('decision', d);
   for (const k of f.kind) q.append('kind', k);
   for (const c of f.confidence) q.append('confidence', c);
-  for (const k of ['type', 'route', 'policy', 'ip', 'q'] as const) {
+  if (f.method) q.set('method', f.method);
+  for (const k of ['path', 'type', 'route', 'policy', 'ip'] as const) {
     const v = f[k].trim();
     if (v) q.set(k, v);
   }
+  return q;
+};
+
+export const toQuery = (f: Filters, page: number, nowMs: number) => {
+  const q = filterParams(f, nowMs);
   if (page > 1) q.set('page', String(page));
   return q.toString();
 };
+
+/** The same filters, no page: the report gathers every matching event with these. */
+export const filterQuery = (f: Filters, nowMs: number) => filterParams(f, nowMs).toString();
 
 /** The colour a decision is shown in: what was stopped, what would have been, what was only noted. */
 export const decisionColor = (d?: Decision) =>

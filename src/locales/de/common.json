@@ -1437,7 +1437,11 @@
         "route": "Route ID",
         "rule": "Rule",
         "policy": "Policy",
-        "search": "Search"
+        "search": "Search",
+        "method": "Methode",
+        "anyMethod": "Beliebig",
+        "path": "Pfad",
+        "status": "Status"
       },
       "table": {
         "time": "Time",
@@ -2015,7 +2019,10 @@
         "policy": "Richtlinie",
         "ip": "Client-Adresse",
         "q": "Suchtext",
-        "search": "Suchen"
+        "search": "Suchen",
+        "method": "Methode",
+        "anyMethod": "Beliebig",
+        "path": "Pfad"
       },
       "table": {
         "time": "Zeit",
@@ -2290,6 +2297,17 @@
         "events_unavailable": "Sein Ereignisspeicher antwortet nicht.",
         "other": "Er konnte nicht antworten."
       }
+    }
+  },
+  "events": {
+    "report": {
+      "download": "Herunterladen",
+      "label": "Herunterladen als",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "Der Bericht konnte nicht erstellt werden.",
+      "empty": "Keine Ereignisse passen zu diesen Filtern."
     }
   }
 }

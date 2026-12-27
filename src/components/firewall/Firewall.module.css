@@ -110,10 +110,24 @@
 }
 .filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   align-items: end;
   margin-bottom: 16px;
+}
+/* Search follows the boxes as the next cell on the last line, content width. */
+.filters button[type='submit'] {
+  justify-self: start;
+}
+@media (max-width: 1200px) {
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .row {
   cursor: pointer;

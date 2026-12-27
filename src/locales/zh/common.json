@@ -1437,7 +1437,11 @@
         "route": "Route ID",
         "rule": "Rule",
         "policy": "Policy",
-        "search": "Search"
+        "search": "Search",
+        "method": "方法",
+        "anyMethod": "任意",
+        "path": "路径",
+        "status": "状态"
       },
       "table": {
         "time": "Time",
@@ -2015,7 +2019,10 @@
         "policy": "策略",
         "ip": "客户端地址",
         "q": "搜索文本",
-        "search": "搜索"
+        "search": "搜索",
+        "method": "方法",
+        "anyMethod": "任意",
+        "path": "路径"
       },
       "table": {
         "time": "时间",
@@ -2290,6 +2297,17 @@
         "events_unavailable": "其事件存储无响应。",
         "other": "它无法应答。"
       }
+    }
+  },
+  "events": {
+    "report": {
+      "download": "下载",
+      "label": "下载为",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "无法生成报告。",
+      "empty": "没有符合这些筛选条件的事件。"
     }
   }
 }

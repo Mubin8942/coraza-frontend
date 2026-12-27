@@ -20,6 +20,7 @@
 import { adminSegments, editorRefusal, FIREWALL_RULE, redactFirewall, REFUSALS } from './admin-guard.mjs';
 import { createAppsec } from './appsec.mjs';
 import { createFirewall, FwError } from './firewall.mjs';
+import { createReports, ReportError } from './reports.mjs';
 import { createLogger } from './logger.mjs';
 import { checkPasswordPolicy, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword } from './password.mjs';
 import { proxyAdmin, readBody } from './proxy.mjs';
@@ -72,6 +73,7 @@ export const createApp = (cfg, deps) => {
   const base = cfg.basePath;
   const authBase = `${base}/auth`;
   const fwBase = `${base}/fw`;
+  const reportsBase = `${base}/reports`;
   const now = deps.now || (() => Date.now());
   const nowSec = () => Math.floor(now() / 1000);
   const sessionKey = deriveKey(cfg.sessionSecret, 'session');
@@ -82,6 +84,7 @@ export const createApp = (cfg, deps) => {
   const userCache = new Map();
   const firewall = createFirewall(cfg, { now, store: deps.store, ...deps.firewall });
   const appsec = createAppsec(cfg, { now, store: deps.store, admin: firewall.admin, events: firewall.events, ...deps.appsec });
+  const reports = deps.reports || createReports();
 
   const tokens = createTokens({ store: deps.store, now, log });
 
@@ -747,6 +750,35 @@ export const createApp = (cfg, deps) => {
     }
   };
 
+  // ---------- reports (events on view, as a file) ----------
+  // Works in both modes: it only formats events the caller sends, which they
+  // already fetched (their own on Edge, every cluster's merged on Central).
+  const handleReports = async (req, res, sub) => {
+    const s = await getSession(req);
+    if (!s) return json(res, 401, { error: 'unauthenticated' });
+    if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
+    if (!s.active || !s.role) return json(res, 403, { error: 'forbidden' });
+    if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+    try {
+      const out = await reports.handle({ method: req.method, sub, s, readJson: (max) => readJson(req, max) });
+      if (out && out._download) {
+        const { data, filename, contentType } = out._download;
+        res.writeHead(200, {
+          'content-type': contentType,
+          'content-disposition': `attachment; filename="${filename}"`,
+          'content-length': data.length,
+          'cache-control': 'no-store',
+          'x-content-type-options': 'nosniff',
+        });
+        return res.end(data);
+      }
+      return json(res, 200, out);
+    } catch (e) {
+      if (e instanceof ReportError) return json(res, e.status, { error: e.code });
+      throw e;
+    }
+  };
+
   // ---------- one cluster of a Central console ----------
   const relay = deps.relay || createEdgeRelay();
   const handleCluster = async (req, res, id, rest, search) => {
@@ -798,6 +830,7 @@ export const createApp = (cfg, deps) => {
       if (p.startsWith(`${authBase}/`)) return await handleAuth(req, res, p.slice(authBase.length), url);
       const inCluster = CLUSTER_API.exec(p.startsWith(`${base}/`) ? p.slice(base.length) : '');
       if (inCluster) return await handleCluster(req, res, inCluster[1], inCluster[2], url.search);
+      if (p === reportsBase || p.startsWith(`${reportsBase}/`)) return await handleReports(req, res, p.slice(reportsBase.length));
       if (p.startsWith(`${fwBase}/`)) return await handleFirewall(req, res, p.slice(fwBase.length), url);
       if (p.startsWith(`${base}/`)) {
         let rel;

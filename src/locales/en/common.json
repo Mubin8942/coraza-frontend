@@ -1437,7 +1437,11 @@
         "route": "Route ID",
         "rule": "Rule",
         "policy": "Policy",
-        "search": "Search"
+        "search": "Search",
+        "method": "Method",
+        "anyMethod": "Any",
+        "path": "Path",
+        "status": "Status"
       },
       "table": {
         "time": "Time",
@@ -2015,7 +2019,10 @@
         "policy": "Policy",
         "ip": "Client address",
         "q": "Search text",
-        "search": "Search"
+        "search": "Search",
+        "method": "Method",
+        "anyMethod": "Any",
+        "path": "Path"
       },
       "table": {
         "time": "Time",
@@ -2290,6 +2297,17 @@
         "events_unavailable": "Its event store does not answer.",
         "other": "It could not answer."
       }
+    }
+  },
+  "events": {
+    "report": {
+      "download": "Download",
+      "label": "Download as",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "Could not build the report.",
+      "empty": "No events match these filters."
     }
   }
 }

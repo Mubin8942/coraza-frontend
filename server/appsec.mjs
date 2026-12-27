@@ -54,6 +54,9 @@ const POLICY_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const EXCEPTION_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const COUNTRY_RE = /^[A-Z]{2}$/;
 const TEXT_RE = /^[\w .:/@+-]{1,128}$/;
+const REPORT_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
+const APPSEC_PATH_RE = /^[\x21-\x7e]{1,512}$/;
+const REPORT_MAX = 2000;
 const MAX_EXCEPTIONS = 500;
 const MAX_LIST = 100;
 const MAX_PATTERN = 512;
@@ -225,6 +228,16 @@ export const aiEventQuery = (q) => {
   if (!term('route', 'route.id', (v) => TEXT_RE.test(v))) return { error: 'route' };
   if (!term('policy', 'policy.id', (v) => POLICY_RE.test(v))) return { error: 'policy' };
   if (!term('incident', 'request.incident_id', (v) => /^AFW-[0-9A-F]{16}$/.test(v))) return { error: 'incident' };
+  const method = q.get('method')?.trim();
+  if (method) {
+    if (!REPORT_METHODS.includes(method.toUpperCase())) return { error: 'method' };
+    filter.push({ term: { 'request.method': method.toUpperCase() } });
+  }
+  const path = q.get('path')?.trim();
+  if (path) {
+    if (!APPSEC_PATH_RE.test(path)) return { error: 'path' };
+    filter.push({ prefix: { 'request.path': path } });
+  }
   const text = q.get('q')?.trim();
   const must = [];
   if (text) {
@@ -236,6 +249,12 @@ export const aiEventQuery = (q) => {
         default_operator: 'and',
       },
     });
+  }
+  const lim = q.get('limit');
+  if (lim !== null) {
+    const n = Math.trunc(Number(lim));
+    if (!(n >= 1 && n <= REPORT_MAX)) return { error: 'limit' };
+    return { query: { bool: { filter, must } }, from: 0, size: n };
   }
   const size = 50;
   const page = Math.trunc(Number(q.get('page') || 1));
