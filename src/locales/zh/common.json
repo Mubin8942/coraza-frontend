@@ -524,6 +524,9 @@
       "viewer": "Viewer",
       "none": "No role",
       "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE"
     }
   },
   "overview": {
@@ -676,7 +679,7 @@
       },
       "off": {
         "title": "Security events are not connected",
-        "text": "The charts read the gateway's events from the event store (OpenSearch). The console needs OPENSEARCH_URL, and the firewall's global rule an events address.",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
         "link": "See what is missing"
       }
     }
@@ -823,13 +826,15 @@
       "general": "General",
       "security": "Security",
       "users": "User Management",
-      "engine": "Coraza 引擎"
+      "engine": "Coraza 引擎",
+      "aiEngine": "AI Shield 引擎"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
-      "engine": "防火墙的状态与配置：每个引擎、其规则集及定时更新，以及引擎无法响应时如何处理请求。"
+      "engine": "此控制台在何处找到网关、事件存储和 Coraza 引擎，以及它们各自的状态。",
+      "aiEngine": "此控制台在何处找到 AI Shield 引擎（open-appsec），以及它们各自的状态。"
     },
     "general": {
       "consoleTitle": "Console",
@@ -969,6 +974,100 @@
         "load": "Couldn't load users.",
         "unknown": "Something went wrong. Try again."
       }
+    },
+    "connections": {
+      "title": "连接",
+      "lede": "每个连接在保存前都会经过测试。只有管理员可以查看和更改。",
+      "connection": "连接",
+      "address": "地址",
+      "stateHead": "状态",
+      "actions": "操作",
+      "kind": {
+        "gateway": "网关 Admin API",
+        "events": "事件存储（OpenSearch）",
+        "engine": "Coraza 引擎",
+        "appsec": "AI Shield 引擎"
+      },
+      "hint": {
+        "gateway": "此控制台所管理网关的 Admin API 及其密钥。",
+        "events": "网关保存安全事件的位置。事件和概览页面从这里读取。",
+        "engine": "引擎的状态地址。一个名称可以对应多个引擎：找到的每一个都会列出。",
+        "appsec": "AI Shield 引擎的状态地址。一个名称可以对应多个引擎：找到的每一个都会列出。未安装 AI Shield 的集群无需添加。"
+      },
+      "state": {
+        "none": "未添加",
+        "checking": "检查中",
+        "ok": "已连接",
+        "failed": "未连接",
+        "unreadable": "请重新输入密钥",
+        "ready": "{{total}} 个中 {{ready}} 个就绪"
+      },
+      "imported": "来自部署设置",
+      "savedBy": "由 {{by}} 保存，{{at}}",
+      "add": "添加",
+      "edit": "编辑",
+      "remove": "移除",
+      "cancel": "取消",
+      "save": "保存",
+      "saved": "已保存。",
+      "testButton": "测试连接",
+      "addTitle": "添加：{{name}}",
+      "editTitle": "编辑：{{name}}",
+      "removeTitle": "移除：{{name}}",
+      "removeText": {
+        "events": "在重新添加之前，事件和概览页面将为空。不会删除任何事件，网关继续提供保护。",
+        "engine": "此控制台不再显示引擎状态。引擎继续运行并提供保护。",
+        "appsec": "此控制台不再显示 AI Shield 引擎状态。AI Shield 继续运行：如需关闭，请使用 AI Shield > 调优。"
+      },
+      "key": "Admin API 密钥",
+      "user": "用户",
+      "password": "密码",
+      "keep": "已保存。留空则保持不变。",
+      "again": "此更改需要重新输入。",
+      "verify": "检查服务器证书",
+      "verifyHint": "仅对使用自签证书的测试集群关闭。",
+      "ca": "证书颁发机构（可选）",
+      "caHint": "如果证书来自您自己的颁发机构，请粘贴于此。",
+      "cluster": {
+        "title": "此集群",
+        "name": "集群名称",
+        "environment": "环境",
+        "environmentExample": "开发"
+      },
+      "test": {
+        "reached": "{{ms}} 毫秒内连通",
+        "routes": "密钥有效，找到 {{n}} 条路由",
+        "version": "OpenSearch {{version}}，已登录",
+        "engines_one": "找到 {{count}} 个引擎：{{list}}",
+        "engines_other": "找到 {{count}} 个引擎：{{list}}",
+        "coraza": "Coraza {{version}}，规则集 {{crs}}",
+        "notReady": "目前 {{total}} 个中 {{ready}} 个就绪",
+        "dns": "集群中不存在此名称。请检查地址。",
+        "refused": "此端口没有响应。请检查端口。",
+        "timeout": "未能及时响应。可能被网络策略阻止。",
+        "tls": "证书未被接受。请粘贴其颁发机构，或确认该地址是否需要 https。",
+        "http": "返回 HTTP {{status}}。请检查地址。",
+        "bad_key": "网关不接受此密钥。",
+        "bad_login": "用户名或密码未被接受。",
+        "wrong_service": "此地址响应的是其他服务。请确认服务是否正确。",
+        "forbidden_address": "不能使用此地址。",
+        "failed": "连接失败。"
+      },
+      "errors": {
+        "load": "无法读取连接。",
+        "generic": "操作未成功，请重试。",
+        "changed": "其间有人更改了连接。现已更新：请重新保存。",
+        "no_encryption_key": "无法保存连接：此控制台没有用于加密的 SESSION_SECRET。正在使用部署设置。",
+        "secret_key": "请输入密钥。已保存的密钥仅用于相同地址。",
+        "secret_password": "请输入密码。已保存的密码仅用于相同的地址、用户和证书检查设置。",
+        "url": "请输入不含密码和查询参数的 http:// 或 https:// 地址。",
+        "key": "密钥无效。",
+        "user": "用户名无效。",
+        "password": "密码无效。",
+        "ca": "请粘贴从 BEGIN CERTIFICATE 到 END CERTIFICATE 的证书。",
+        "name": "请使用字母、数字、空格、点、连字符和下划线（最多 64 个）。",
+        "environment": "环境名称无效。"
+      }
     }
   },
   "prefs": {
@@ -1078,7 +1177,8 @@
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
       "project_in_use": "该项目仍包含：",
-      "rename_failed": "重命名失败，所有更改均已撤销："
+      "rename_failed": "重命名失败，所有更改均已撤销：",
+      "gateway_not_configured": "此控制台尚未连接网关。请由管理员在管理区 > Coraza 引擎中添加。"
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1100,10 +1200,10 @@
       "eventsOff": "No event store is configured.",
       "engines": "Coraza engines",
       "enginesHint": "One runs beside each gateway pod.",
-      "enginesOff": "ENGINE_STATUS_URL is not set on the console.",
+      "enginesOff": "尚未添加 Coraza 引擎（管理区 > Coraza 引擎）。",
       "noEngines": "No engine was found:",
       "engine": {
-        "address": "Pod",
+        "address": "地址",
         "state": "State",
         "coraza": "Coraza",
         "crs": "Rule sets",
@@ -1293,8 +1393,8 @@
         "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
         "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
         "store": "This console reaches the event store",
-        "store_off": "No event store is set for this console (OPENSEARCH_URL).",
-        "store_error": "The event store refused or did not answer: {{error}}. Check OPENSEARCH_URL, the login and the network policy.",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
         "stream": "Events have arrived",
         "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
         "stream_count": "{{count}} stored, the newest at {{latest}}.",
@@ -1728,8 +1828,7 @@
     "nav": {
       "overview": "概览",
       "events": "AI Shield 事件",
-      "tuning": "调优",
-      "engine": "引擎"
+      "tuning": "调优"
     },
     "decision": {
       "blocked": "已拦截",
@@ -1785,7 +1884,8 @@
       "admin_api_refused": "网关拒绝了此更改。",
       "events_not_configured": "此控制台未配置事件存储。",
       "events_unavailable": "无法连接事件存储。",
-      "generic": "出了点问题。"
+      "generic": "出了点问题。",
+      "gateway_not_configured": "此控制台尚未连接网关。请由管理员在管理区 > Coraza 引擎中添加。"
     },
     "banner": {
       "monitor": "集群开关处于监控：AI Shield 不拦截任何请求，并记录本会拦截的请求。",
@@ -1938,35 +2038,43 @@
       "noHistory": "尚无更改。"
     },
     "engine": {
-      "lede": "每个 AI Shield 网桥及其后的 open-appsec 代理，按其管理端口的报告显示。",
       "unreachable": "无法访问",
-      "state": {
+      "running": "运行中",
+      "stopped": "已停止",
+      "emulated": "模拟运行：其耗时不是生产数据",
+      "pending": "正在加载 {{revision}}",
+      "behind": "控制台中为 {{revision}}",
+      "workers": "工作线程",
+      "minute": "最近一分钟",
+      "agent": "代理",
+      "stateName": {
         "ready": "就绪",
         "warming_up": "预热中",
         "registering": "注册中",
         "starting": "启动中",
         "agent_down": "代理已停止"
       },
-      "bridge": "网桥",
-      "agent": "代理",
-      "running": "运行中",
-      "stopped": "已停止",
-      "restarts_one": "重启 {{count}} 次",
-      "restarts_other": "重启 {{count}} 次",
-      "emulated": "模拟运行：其耗时不是生产数据",
-      "policy": "生效的设置",
-      "pending": "正在加载 {{revision}}",
-      "behind": "控制台中为 {{revision}}",
-      "problem": "问题",
-      "workers": "工作线程",
-      "workersValue": "拦截模式 {{blocking}} 个，监控模式 {{observe}} 个；{{capacity}} 个中有 {{depth}} 个在等待",
-      "minute": "最近一分钟",
-      "minuteValue": "已检测 {{inspected}} 个，本会拦截 {{drops}} 个，迟到 {{late}} 个",
-      "agentTime": "代理耗时",
-      "agentTimeValue": "中位数 {{p50}} ms，第 95 百分位 {{p95}} ms，第 99 百分位 {{p99}} ms",
-      "refused": "被拒绝",
-      "refusedValue": "繁忙 {{overloaded}} 个，不可用 {{unavailable}} 个，队列已满 {{queueFull}} 个",
-      "notConfigured": "未告知此控制台 AI Shield 网桥的位置（APPSEC_STATUS_URL）。"
+      "address": "地址",
+      "state": "状态",
+      "on": "开启",
+      "off": "关闭",
+      "mode": "模式",
+      "exceptions": "例外",
+      "engines": "引擎",
+      "enginesHint": "每个网关旁边都运行一个 AI Shield 引擎。",
+      "version": "版本",
+      "restarts": "重启次数",
+      "policy": "设置",
+      "upToDate": "最新",
+      "workersValue": "阻断 {{blocking}} 个，监控 {{observe}} 个",
+      "minuteHint": "每个引擎在最近一分钟内的工作情况，以及代理的耗时。",
+      "inspected": "已检查",
+      "drops": "将阻断",
+      "late": "延迟放行",
+      "turnedAway": "被拒收",
+      "p50": "中位数",
+      "p95": "第 95 百分位",
+      "ms": "{{n}} 毫秒"
     }
   }
 }

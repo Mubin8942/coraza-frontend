@@ -60,7 +60,7 @@ const CSP = [
  *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger, appVersion,
  *   firewall (see firewall.mjs)
  * }
- * deps: { store, files, azure (AzureOidc|null), now }
+ * deps: { store, files, azure (AzureOidc|null), now, connections (connections.mjs, which keeps adminUrl, adminKey and firewall up to date) }
  */
 export const createApp = (cfg, deps) => {
   const base = cfg.basePath;
@@ -530,11 +530,23 @@ export const createApp = (cfg, deps) => {
       }
     }
 
-    if (sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general') {
+    const connections = /^\/connections(\/|$)/.test(sub);
+    if (connections || sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general') {
       const s = await getSession(req);
       if (!s) return json(res, 401, { error: 'unauthenticated' });
       if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
       if (!s.active || s.role !== 'admin') return json(res, 403, { error: 'forbidden' });
+      if (connections) {
+        if (!deps.connections) return json(res, 404, { error: 'not_found' });
+        if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+        try {
+          const audit = (e) => log({ ...e, by: s.name, ip: clientIp(req) });
+          return json(res, 200, await deps.connections.handle({ method: req.method, sub: sub.slice('/connections'.length), s, readJson: (max) => readJson(req, max), audit }));
+        } catch (e) {
+          if (!(e instanceof FwError)) throw e;
+          return json(res, e.status, { error: e.code, detail: e.detail });
+        }
+      }
       if (sub === '/settings') {
         if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
         return json(res, 200, await settingsView());
@@ -559,6 +571,7 @@ export const createApp = (cfg, deps) => {
   // ---------- Admin API gateway ----------
   const handleAdmin = async (req, res, pathname, search) => {
     const s = await getSession(req);
+    const noGateway = () => json(res, 503, { error_msg: 'this console is not connected to a gateway yet: an administrator adds it under Admin Area > Coraza Engine' });
     if (s) {
       if (s.mustChangePassword) return json(res, 403, { error_msg: 'password change required' });
       if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error_msg: 'forbidden' });
@@ -568,6 +581,7 @@ export const createApp = (cfg, deps) => {
         log({ event: 'admin_api_denied', user: s.name, role: s.role, method: req.method, path: pathname, ip: clientIp(req) });
         return json(res, 403, { error_msg: `your role (${s.role}) cannot ${req.method === 'DELETE' ? 'delete' : 'change'} anything` });
       }
+      if (!cfg.adminUrl) return noGateway();
       const segs = adminSegments(pathname);
       if (!segs) return json(res, 400, { error_msg: 'bad path' });
       const opts = { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: cfg.adminKey, clientIp: clientIp(req) };
@@ -603,6 +617,7 @@ export const createApp = (cfg, deps) => {
     }
     const key = req.headers['x-api-key'];
     if (cfg.allowApiKeyPassthrough && typeof key === 'string' && key) {
+      if (!cfg.adminUrl) return noGateway();
       // scripts that already hold the admin key keep working; APISIX checks it
       return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: key, clientIp: clientIp(req) });
     }

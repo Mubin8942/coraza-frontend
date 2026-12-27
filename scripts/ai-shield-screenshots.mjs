@@ -89,7 +89,7 @@ await page.getByText('Exceptions', { exact: true }).first().waitFor();
 await settle();
 await shot('tuning', page, { fullPage: true });
 
-await page.goto(`${base}/ui/ai-shield/engine/`);
+await page.goto(`${base}/ui/admin/ai-shield-engine`);
 await page.getByText('Ready', { exact: true }).first().waitFor();
 await settle();
 await shot('engine', page, { fullPage: true });

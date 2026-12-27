@@ -37,7 +37,7 @@ export const useAiHistory = () => useQuery({ queryKey: [KEY, 'history'], queryFn
 
 const KNOWN = [
   'forbidden', 'reason_required', 'conflict', 'invalid_settings', 'invalid_request', 'not_found',
-  'admin_api_unavailable', 'admin_api_refused', 'events_not_configured', 'events_unavailable',
+  'gateway_not_configured', 'admin_api_unavailable', 'admin_api_refused', 'events_not_configured', 'events_unavailable',
 ] as const;
 export type AiErrorKey = (typeof KNOWN)[number] | 'generic';
 

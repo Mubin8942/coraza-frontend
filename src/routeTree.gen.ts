@@ -14,6 +14,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAiShieldEngineRouteImport } from './routes/admin/ai-shield-engine'
 import { Route as AdminEngineRouteImport } from './routes/admin/engine'
 import { Route as AdminGeneralRouteImport } from './routes/admin/general'
 import { Route as AdminSecurityRouteImport } from './routes/admin/security'
@@ -103,6 +104,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAiShieldEngineRoute = AdminAiShieldEngineRouteImport.update({
+  id: '/admin/ai-shield-engine',
+  path: '/admin/ai-shield-engine',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminEngineRoute = AdminEngineRouteImport.update({
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
+  '/admin/ai-shield-engine': typeof AdminAiShieldEngineRoute
   '/admin/engine': typeof AdminEngineRoute
   '/admin/general': typeof AdminGeneralRoute
   '/admin/security': typeof AdminSecurityRoute
@@ -519,6 +526,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
+  '/admin/ai-shield-engine': typeof AdminAiShieldEngineRoute
   '/admin/engine': typeof AdminEngineRoute
   '/admin/general': typeof AdminGeneralRoute
   '/admin/security': typeof AdminSecurityRoute
@@ -590,6 +598,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
+  '/admin/ai-shield-engine': typeof AdminAiShieldEngineRoute
   '/admin/engine': typeof AdminEngineRoute
   '/admin/general': typeof AdminGeneralRoute
   '/admin/security': typeof AdminSecurityRoute
@@ -664,6 +673,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/settings'
+    | '/admin/ai-shield-engine'
     | '/admin/engine'
     | '/admin/general'
     | '/admin/security'
@@ -736,6 +746,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/settings'
+    | '/admin/ai-shield-engine'
     | '/admin/engine'
     | '/admin/general'
     | '/admin/security'
@@ -806,6 +817,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/settings'
+    | '/admin/ai-shield-engine'
     | '/admin/engine'
     | '/admin/general'
     | '/admin/security'
@@ -879,6 +891,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
   SettingsRoute: typeof SettingsRoute
+  AdminAiShieldEngineRoute: typeof AdminAiShieldEngineRoute
   AdminEngineRoute: typeof AdminEngineRoute
   AdminGeneralRoute: typeof AdminGeneralRoute
   AdminSecurityRoute: typeof AdminSecurityRoute
@@ -971,6 +984,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/ai-shield-engine': {
+      id: '/admin/ai-shield-engine'
+      path: '/admin/ai-shield-engine'
+      fullPath: '/admin/ai-shield-engine'
+      preLoaderRoute: typeof AdminAiShieldEngineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/engine': {
@@ -1485,6 +1505,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
   SettingsRoute: SettingsRoute,
+  AdminAiShieldEngineRoute: AdminAiShieldEngineRoute,
   AdminEngineRoute: AdminEngineRoute,
   AdminGeneralRoute: AdminGeneralRoute,
   AdminSecurityRoute: AdminSecurityRoute,

@@ -16,10 +16,17 @@
  */
 // Entry point. All settings come from environment variables:
 //
-//   APISIX_ADMIN_URL      Admin API base URL            (required) e.g. http://coraza-backend:9180
-//   APISIX_ADMIN_KEY      Admin API key, never sent to browsers (required)
+// The connections marked (*) are entered by an administrator in the Admin
+// Area. When set here they are copied in at the first start, and followed
+// until an administrator changes them there (connections.mjs).
+//
+//   APISIX_ADMIN_URL      (*) Admin API base URL, e.g. http://coraza-backend:9180
+//   APISIX_ADMIN_KEY      (*) Admin API key, never sent to browsers
 //   SESSION_SECRET        >= 32 chars, same on every replica (required in production)
-//   ETCD_URL              etcd for local accounts, e.g. http://etcd:2379
+//   CONSOLE_ENCRYPTION_KEY  >= 32 chars, encrypts the saved connections' secrets, same on every
+//                         replica (default: derived from SESSION_SECRET). When it changes, the
+//                         Admin API key and the event store's password must be entered again
+//   ETCD_URL              etcd for local accounts and settings, e.g. http://etcd:2379
 //   USERS_FILE            JSON file for local accounts (if ETCD_URL is not set)
 //   LOCAL_LOGIN           "false" turns username/password sign-in off (default: on)
 //   AZURE_TENANT_ID / AZURE_CLIENT_ID / AZURE_CLIENT_SECRET / AZURE_REDIRECT_URI
@@ -28,9 +35,9 @@
 //   SESSION_TTL_HOURS     default 8
 //   COOKIE_SECURE         "false" only for plain-http local testing (default: true)
 //   API_KEY_PASSTHROUGH   "false" rejects X-API-KEY callers without a session (default: true)
-//   ENGINE_STATUS_URL     status port of the Coraza engines, e.g. http://coraza-engine:9465 (headless service)
-//   APPSEC_STATUS_URL     admin port of AI Shield's bridges, e.g. http://coraza-appsec:9467 (headless service)
-//   OPENSEARCH_URL        security events, e.g. https://coraza-opensearch:9200 (optional)
+//   ENGINE_STATUS_URL     (*) status port of the Coraza engines, e.g. http://coraza-engine:9465 (headless service)
+//   APPSEC_STATUS_URL     (*) admin port of AI Shield's bridges, e.g. http://coraza-appsec:9467 (headless service)
+//   OPENSEARCH_URL        (*) security events, e.g. https://coraza-opensearch:9200 (optional)
 //   OPENSEARCH_USER / OPENSEARCH_PASSWORD
 //   OPENSEARCH_CA_FILE    PEM file to verify OpenSearch with
 //   OPENSEARCH_TLS_VERIFY "false" accepts any certificate (test clusters only)
@@ -56,6 +63,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createApp } from './app.mjs';
+import { createConnections } from './connections.mjs';
 import { createCrsSync, crsSyncConfig } from './crssync.mjs';
 import { createLogger } from './logger.mjs';
 import { AzureOidc } from './oidc.mjs';
@@ -71,8 +79,8 @@ const die = (msg) => {
   process.exit(1);
 };
 
-const adminUrl = env.APISIX_ADMIN_URL || die('APISIX_ADMIN_URL is required');
-const adminKey = env.APISIX_ADMIN_KEY || die('APISIX_ADMIN_KEY is required');
+const encryptionKey = env.CONSOLE_ENCRYPTION_KEY || env.SESSION_SECRET || '';
+if (env.CONSOLE_ENCRYPTION_KEY && env.CONSOLE_ENCRYPTION_KEY.length < 32) die('CONSOLE_ENCRYPTION_KEY must be at least 32 characters');
 let sessionSecret = env.SESSION_SECRET;
 if (!sessionSecret) {
   sessionSecret = randomBytes(32).toString('hex');
@@ -140,38 +148,41 @@ try {
 const distDir = env.DIST_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const files = await loadStatic(distDir);
 
-if (localLogin) {
-  // etcd may come up after us; keep trying rather than crash-looping
+// etcd may come up after us; keep trying rather than crash-looping
+const untilStored = async (fn) => {
   for (let attempt = 1; ; attempt++) {
     try {
-      if (await ensureBootstrapUser(store)) log({ event: 'bootstrap', msg: 'created local account "admin" (password must be changed at first sign-in)' });
-      break;
+      return await fn();
     } catch (e) {
       if (attempt >= 30) die(`user store unavailable: ${e.message}`);
       log({ event: 'warning', msg: `user store unavailable, retrying: ${e.message}` });
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
+};
+if (localLogin && (await untilStored(() => ensureBootstrapUser(store)))) {
+  log({ event: 'bootstrap', msg: 'created local account "admin" (password must be changed at first sign-in)' });
 }
 
-const app = createApp(
-  {
-    basePath: '/ui',
-    adminUrl,
-    adminKey,
-    allowApiKeyPassthrough: flag(env.API_KEY_PASSTHROUGH, true),
-    sessionSecret,
-    sessionTtlSec: Math.round(Number(env.SESSION_TTL_HOURS || 8) * 3600),
-    cookieSecure: flag(env.COOKIE_SECURE, true),
-    localLogin,
-    trustProxy: flag(env.TRUST_PROXY, true),
-    logger: log,
-    httpLog: flag(env.LOG_HTTP, true),
-    appVersion: (env.APP_VERSION || '').slice(0, 40),
-    firewall,
-  },
-  { store, files, azure, firewall: { crsSync } }
-);
+const cfg = {
+  basePath: '/ui',
+  adminUrl: env.APISIX_ADMIN_URL || '',
+  adminKey: env.APISIX_ADMIN_KEY || '',
+  allowApiKeyPassthrough: flag(env.API_KEY_PASSTHROUGH, true),
+  sessionSecret,
+  sessionTtlSec: Math.round(Number(env.SESSION_TTL_HOURS || 8) * 3600),
+  cookieSecure: flag(env.COOKIE_SECURE, true),
+  localLogin,
+  trustProxy: flag(env.TRUST_PROXY, true),
+  logger: log,
+  httpLog: flag(env.LOG_HTTP, true),
+  appVersion: (env.APP_VERSION || '').slice(0, 40),
+  firewall,
+};
+const connections = createConnections(cfg, { store, secret: encryptionKey, log });
+if (!encryptionKey) log({ event: 'warning', msg: 'neither SESSION_SECRET nor CONSOLE_ENCRYPTION_KEY is set: connections cannot be saved in the Admin Area, only the environment\'s are used' });
+await untilStored(() => connections.start());
+const app = createApp(cfg, { store, files, azure, connections, firewall: { crsSync } });
 crsSync?.start();
 
 const server = http.createServer(app);

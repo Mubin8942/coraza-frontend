@@ -320,7 +320,7 @@ export const createAppsec = (cfg, deps) => {
   // ---------- bridges ----------
   const bridgeBase = (address) => {
     const u = new URL(fw.appsecUrl);
-    return `${u.protocol}//${isIP(address) === 6 ? `[${address}]` : address}:${u.port || 80}`;
+    return `${u.protocol}//${isIP(address) === 6 ? `[${address}]` : address}:${u.port || (u.protocol === 'https:' ? 443 : 80)}`;
   };
   /** One entry per bridge: the Service is headless, so its name resolves to every pod. */
   const bridges = async () => {
@@ -342,7 +342,6 @@ export const createAppsec = (cfg, deps) => {
           ready: !!d.ready,
           state: d.state || '',
           since: d.since || null,
-          pod: d.pod || '',
           version: d.version || '',
           agent: {
             running: !!d.agent?.running,

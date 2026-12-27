@@ -55,6 +55,7 @@ export const Header: FC<HeaderProps> = (props) => {
           <Text visibleFrom="sm" className={classes.product}>
             {t('auth.console')}
           </Text>
+          <span className={classes.mode}>{t('auth.mode.edge')}</span>
         </Group>
         <Group h="100%" gap="xs" wrap="nowrap">
           <SettingModalBtn />

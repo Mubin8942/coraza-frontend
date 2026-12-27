@@ -12,6 +12,20 @@
   white-space: nowrap;
 }
 
+/* what this console is: EDGE, one cluster */
+.mode {
+  padding: 4px 8px;
+  border: 1px solid #bfe0cc;
+  border-radius: 5px;
+  background: #eef6f1;
+  font-family: var(--c-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-indent: 0.1em;
+  color: #1d6b43;
+}
+
 /* settings: square button matching the account pill */
 .iconBtn {
   width: 40px;

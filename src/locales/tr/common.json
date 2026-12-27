@@ -524,6 +524,9 @@
       "viewer": "Viewer",
       "none": "No role",
       "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE"
     }
   },
   "overview": {
@@ -676,7 +679,7 @@
       },
       "off": {
         "title": "Security events are not connected",
-        "text": "The charts read the gateway's events from the event store (OpenSearch). The console needs OPENSEARCH_URL, and the firewall's global rule an events address.",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
         "link": "See what is missing"
       }
     }
@@ -823,13 +826,15 @@
       "general": "General",
       "security": "Security",
       "users": "User Management",
-      "engine": "Coraza Motoru"
+      "engine": "Coraza Motoru",
+      "aiEngine": "AI Shield Motoru"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
-      "engine": "Güvenlik duvarının durumu ve yapılandırması: her motor, kural setleri ve zamanlanmış güncellemeleri, ve bir motor yanıt veremediğinde isteklerin nasıl ele alındığı."
+      "engine": "Bu konsolun ağ geçidini, olay deposunu ve Coraza motorlarını nerede bulduğu ve her birinin durumu.",
+      "aiEngine": "Bu konsolun AI Shield motorlarını (open-appsec) nerede bulduğu ve her birinin durumu."
     },
     "general": {
       "consoleTitle": "Console",
@@ -969,6 +974,100 @@
         "load": "Couldn't load users.",
         "unknown": "Something went wrong. Try again."
       }
+    },
+    "connections": {
+      "title": "Bağlantılar",
+      "lede": "Her bağlantı kaydedilmeden önce test edilir. Yalnızca yöneticiler görebilir ve değiştirebilir.",
+      "connection": "Bağlantı",
+      "address": "Adres",
+      "stateHead": "Durum",
+      "actions": "İşlemler",
+      "kind": {
+        "gateway": "Ağ geçidi yönetim API’si",
+        "events": "Olay deposu (OpenSearch)",
+        "engine": "Coraza motoru",
+        "appsec": "AI Shield motoru"
+      },
+      "hint": {
+        "gateway": "Bu konsolun yönettiği ağ geçidinin yönetim API’si ve anahtarı.",
+        "events": "Ağ geçidinin güvenlik olaylarını tuttuğu yer. Olaylar ve Genel Bakış sayfaları buradan okur.",
+        "engine": "Motorların durum adresi. Bir ad birden çok motoru gösterebilir: bulunan her biri listelenir.",
+        "appsec": "AI Shield motorlarının durum adresi. Bir ad birden çok motoru gösterebilir: bulunan her biri listelenir. AI Shield kurulu olmayan bir kümede eklemeyin."
+      },
+      "state": {
+        "none": "Eklenmedi",
+        "checking": "Denetleniyor",
+        "ok": "Bağlı",
+        "failed": "Bağlı değil",
+        "unreadable": "Gizli değeri yeniden girin",
+        "ready": "{{total}} motordan {{ready}} hazır"
+      },
+      "imported": "Dağıtım ayarlarından",
+      "savedBy": "{{by}} kaydetti, {{at}}",
+      "add": "Ekle",
+      "edit": "Düzenle",
+      "remove": "Kaldır",
+      "cancel": "İptal",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "testButton": "Bağlantıyı test et",
+      "addTitle": "Ekle: {{name}}",
+      "editTitle": "Düzenle: {{name}}",
+      "removeTitle": "Kaldır: {{name}}",
+      "removeText": {
+        "events": "Yeniden eklenene kadar Olaylar ve Genel Bakış sayfaları boş kalır. Hiçbir olay silinmez ve ağ geçidi korumaya devam eder.",
+        "engine": "Bu konsol motorların durumunu artık göstermez. Motorlar çalışmaya ve korumaya devam eder.",
+        "appsec": "Bu konsol AI Shield motorlarının durumunu artık göstermez. AI Shield çalışmaya devam eder: kapatmak için AI Shield > Ayarlama sayfasını kullanın."
+      },
+      "key": "Yönetim API anahtarı",
+      "user": "Kullanıcı",
+      "password": "Parola",
+      "keep": "Kayıtlı. Korumak için boş bırakın.",
+      "again": "Bu değişiklik için yeniden girin.",
+      "verify": "Sunucunun sertifikasını denetle",
+      "verifyHint": "Yalnızca kendi sertifikası olan bir test kümesi için kapatın.",
+      "ca": "Sertifika yetkilisi (isteğe bağlı)",
+      "caHint": "Sertifika kendi yetkilinizden geliyorsa yapıştırın.",
+      "cluster": {
+        "title": "Bu küme",
+        "name": "Küme adı",
+        "environment": "Ortam",
+        "environmentExample": "Geliştirme"
+      },
+      "test": {
+        "reached": "{{ms}} ms içinde ulaşıldı",
+        "routes": "Anahtar kabul edildi, {{n}} rota bulundu",
+        "version": "OpenSearch {{version}}, oturum açıldı",
+        "engines_one": "{{count}} motor bulundu: {{list}}",
+        "engines_other": "{{count}} motor bulundu: {{list}}",
+        "coraza": "Coraza {{version}}, kural kümeleri {{crs}}",
+        "notReady": "Şu anda {{total}} motordan {{ready}} hazır",
+        "dns": "Bu ad kümede bilinmiyor. Adresi denetleyin.",
+        "refused": "Bu bağlantı noktasında yanıt yok. Bağlantı noktasını denetleyin.",
+        "timeout": "Zamanında yanıt yok. Bir ağ ilkesi engelliyor olabilir.",
+        "tls": "Sertifika kabul edilmedi. Yetkilisini yapıştırın ya da adresin https gerektirip gerektirmediğini denetleyin.",
+        "http": "HTTP {{status}} yanıtı verdi. Adresi denetleyin.",
+        "bad_key": "Ağ geçidi bu anahtarı kabul etmedi.",
+        "bad_login": "Kullanıcı veya parola kabul edilmedi.",
+        "wrong_service": "Bu adreste başka bir şey yanıt veriyor. Doğru hizmet olduğunu denetleyin.",
+        "forbidden_address": "Bu adres kullanılamaz.",
+        "failed": "Bağlantı başarısız oldu."
+      },
+      "errors": {
+        "load": "Bağlantılar okunamadı.",
+        "generic": "İşlem başarısız oldu. Yeniden deneyin.",
+        "changed": "Bu arada başka biri bağlantıları değiştirdi. Artık güncel: yeniden kaydedin.",
+        "no_encryption_key": "Bağlantılar kaydedilemez: bu konsolda şifrelemek için SESSION_SECRET yok. Dağıtım ayarları kullanılıyor.",
+        "secret_key": "Anahtarı girin. Kayıtlı anahtar yalnızca aynı adres için yeniden kullanılır.",
+        "secret_password": "Parolayı girin. Kayıtlı parola yalnızca aynı adres, kullanıcı ve sertifika denetimi için yeniden kullanılır.",
+        "url": "Parola veya sorgu içermeyen bir http:// ya da https:// adresi girin.",
+        "key": "Bu geçerli bir anahtar değil.",
+        "user": "Bu geçerli bir kullanıcı adı değil.",
+        "password": "Bu geçerli bir parola değil.",
+        "ca": "BEGIN CERTIFICATE ile END CERTIFICATE arasında bir sertifika yapıştırın.",
+        "name": "Harf, rakam, boşluk, nokta, tire ve alt çizgi kullanın (en çok 64).",
+        "environment": "Bu geçerli bir ortam adı değil."
+      }
     }
   },
   "prefs": {
@@ -1078,7 +1177,8 @@
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
       "project_in_use": "Projede hâlâ şunlar var:",
-      "rename_failed": "Yeniden adlandırma başarısız oldu ve tüm değişiklikler geri alındı:"
+      "rename_failed": "Yeniden adlandırma başarısız oldu ve tüm değişiklikler geri alındı:",
+      "gateway_not_configured": "Bu konsol henüz bir ağ geçidine bağlı değil. Bir yönetici Yönetim Alanı > Coraza Motoru altında ekler."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1100,10 +1200,10 @@
       "eventsOff": "No event store is configured.",
       "engines": "Coraza engines",
       "enginesHint": "One runs beside each gateway pod.",
-      "enginesOff": "ENGINE_STATUS_URL is not set on the console.",
+      "enginesOff": "Coraza motoru henüz eklenmedi (Yönetim Alanı > Coraza Motoru).",
       "noEngines": "No engine was found:",
       "engine": {
-        "address": "Pod",
+        "address": "Adres",
         "state": "State",
         "coraza": "Coraza",
         "crs": "Rule sets",
@@ -1293,8 +1393,8 @@
         "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
         "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
         "store": "This console reaches the event store",
-        "store_off": "No event store is set for this console (OPENSEARCH_URL).",
-        "store_error": "The event store refused or did not answer: {{error}}. Check OPENSEARCH_URL, the login and the network policy.",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
         "stream": "Events have arrived",
         "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
         "stream_count": "{{count}} stored, the newest at {{latest}}.",
@@ -1728,8 +1828,7 @@
     "nav": {
       "overview": "Genel bakış",
       "events": "AI Shield olayları",
-      "tuning": "Ayarlama",
-      "engine": "Motor"
+      "tuning": "Ayarlama"
     },
     "decision": {
       "blocked": "Engellendi",
@@ -1785,7 +1884,8 @@
       "admin_api_refused": "Ağ geçidi değişikliği reddetti.",
       "events_not_configured": "Bu konsol için bir olay deposu yapılandırılmamış.",
       "events_unavailable": "Olay deposuna ulaşılamıyor.",
-      "generic": "Bir şeyler ters gitti."
+      "generic": "Bir şeyler ters gitti.",
+      "gateway_not_configured": "Bu konsol henüz bir ağ geçidine bağlı değil. Bir yönetici Yönetim Alanı > Coraza Motoru altında ekler."
     },
     "banner": {
       "monitor": "Küme genelindeki anahtar izlemede: AI Shield hiçbir şeyi engellemiyor ve engelleyeceklerini kaydediyor.",
@@ -1938,35 +2038,43 @@
       "noHistory": "Henüz değişiklik yok."
     },
     "engine": {
-      "lede": "Her AI Shield köprüsü ve arkasındaki open-appsec ajanı, yönetim bağlantı noktasının bildirdiği şekliyle.",
       "unreachable": "Ulaşılamıyor",
-      "state": {
+      "running": "çalışıyor",
+      "stopped": "durdu",
+      "emulated": "öykünülüyor: süreleri üretim değerleri değildir",
+      "pending": "{{revision}} yükleniyor",
+      "behind": "konsolda {{revision}} var",
+      "workers": "İşçiler",
+      "minute": "Son dakika",
+      "agent": "Ajan",
+      "stateName": {
         "ready": "Hazır",
         "warming_up": "Isınıyor",
         "registering": "Kaydoluyor",
         "starting": "Başlıyor",
         "agent_down": "Ajan çalışmıyor"
       },
-      "bridge": "Köprü",
-      "agent": "Ajan",
-      "running": "çalışıyor",
-      "stopped": "durdu",
-      "restarts_one": "{{count}} yeniden başlatma",
-      "restarts_other": "{{count}} yeniden başlatma",
-      "emulated": "öykünülüyor: süreleri üretim değerleri değildir",
-      "policy": "Geçerli ayarlar",
-      "pending": "{{revision}} yükleniyor",
-      "behind": "konsolda {{revision}} var",
-      "problem": "Sorun",
-      "workers": "İşçiler",
-      "workersValue": "engelleme modu için {{blocking}}, izleme modu için {{observe}}; {{capacity}} yerin {{depth}} tanesi bekliyor",
-      "minute": "Son dakika",
-      "minuteValue": "{{inspected}} incelendi, {{drops}} engellenirdi, {{late}} geç",
-      "agentTime": "Ajan süresi",
-      "agentTimeValue": "medyan {{p50}} ms, 95. {{p95}} ms, 99. {{p99}} ms",
-      "refused": "Reddedilen",
-      "refusedValue": "{{overloaded}} meşgul, {{unavailable}} erişilemez, {{queueFull}} kuyruk dolu",
-      "notConfigured": "Bu konsola AI Shield köprülerinin nerede olduğu bildirilmedi (APPSEC_STATUS_URL)."
+      "address": "Adres",
+      "state": "Durum",
+      "on": "Açık",
+      "off": "Kapalı",
+      "mode": "Mod",
+      "exceptions": "İstisnalar",
+      "engines": "Motorlar",
+      "enginesHint": "Her ağ geçidinin yanında bir AI Shield motoru çalışır.",
+      "version": "Sürüm",
+      "restarts": "Yeniden başlatma",
+      "policy": "Ayarlar",
+      "upToDate": "Güncel",
+      "workersValue": "{{blocking}} engelleme, {{observe}} izleme için",
+      "minuteHint": "Her motorun son bir dakikada yaptıkları ve aracısının ne kadar sürdüğü.",
+      "inspected": "İncelenen",
+      "drops": "Engellerdi",
+      "late": "Geç geçen",
+      "turnedAway": "Geri çevrilen",
+      "p50": "Ortanca",
+      "p95": "95. yüzdelik",
+      "ms": "{{n}} ms"
     }
   }
 }

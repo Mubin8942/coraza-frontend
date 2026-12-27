@@ -458,6 +458,7 @@ export const createFirewall = (cfg, deps = {}) => {
 
   // ---------- Admin API ----------
   const admin = async (method, path, body) => {
+    if (!cfg.adminUrl) throw new FwError(503, 'gateway_not_configured');
     let r;
     try {
       r = await request(`${cfg.adminUrl.replace(/\/+$/, '')}/apisix/admin${path}`, {
@@ -620,7 +621,7 @@ export const createFirewall = (cfg, deps = {}) => {
 
   const engineBase = (address) => {
     const u = new URL(fw.engineUrl);
-    return `${u.protocol}//${isIP(address) === 6 ? `[${address}]` : address}:${u.port || 80}`;
+    return `${u.protocol}//${isIP(address) === 6 ? `[${address}]` : address}:${u.port || (u.protocol === 'https:' ? 443 : 80)}`;
   };
   /** One entry per engine: the Service is headless, so its name resolves to every pod. */
   const engines = async () => {

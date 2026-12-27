@@ -14,10 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { EnginePage } from '@/components/ai/EnginePage';
-
+// the page moved to the Admin Area; old links still find it
 export const Route = createFileRoute('/ai-shield/engine/')({
-  component: EnginePage,
+  beforeLoad: () => {
+    throw redirect({ to: '/admin/ai-shield-engine' });
+  },
 });

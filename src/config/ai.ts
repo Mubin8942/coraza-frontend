@@ -71,7 +71,6 @@ export type Bridge = {
   error?: string;
   state?: string;
   since?: string | null;
-  pod?: string;
   version?: string;
   agent?: {
     running: boolean;

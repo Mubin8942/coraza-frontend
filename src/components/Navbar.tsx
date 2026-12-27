@@ -27,7 +27,6 @@ import { navRoutes } from '@/config/navRoutes';
 import { useAccess } from '@/hooks/useAccess';
 import IconTuning from '~icons/tabler/adjustments';
 import IconAiShield from '~icons/tabler/brain';
-import IconEngine from '~icons/tabler/cpu';
 import IconEvents from '~icons/tabler/list-search';
 import IconAccess from '~icons/tabler/map-pin-off';
 import IconSwitch from '~icons/tabler/power';
@@ -132,7 +131,6 @@ const AI_SHIELD = [
   { key: 'overview', to: '/ai-shield', icon: IconAiShield },
   { key: 'events', to: '/ai-shield/events', icon: IconEvents },
   { key: 'tuning', to: '/ai-shield/tuning', icon: IconTuning },
-  { key: 'engine', to: '/ai-shield/engine', icon: IconEngine },
 ] as const;
 
 /** AI Shield, the second engine: a group of its own, below the firewall's. */

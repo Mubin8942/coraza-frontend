@@ -524,6 +524,9 @@
       "viewer": "Viewer",
       "none": "No role",
       "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE"
     }
   },
   "overview": {
@@ -676,7 +679,7 @@
       },
       "off": {
         "title": "Security events are not connected",
-        "text": "The charts read the gateway's events from the event store (OpenSearch). The console needs OPENSEARCH_URL, and the firewall's global rule an events address.",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
         "link": "See what is missing"
       }
     }
@@ -823,13 +826,15 @@
       "general": "General",
       "security": "Security",
       "users": "User Management",
-      "engine": "Coraza-Engine"
+      "engine": "Coraza-Engine",
+      "aiEngine": "AI-Shield-Engine"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
-      "engine": "Zustand und Konfiguration der Firewall: jede Engine, ihre Regelsätze und deren geplante Aktualisierungen, und wie Anfragen behandelt werden, wenn eine Engine nicht antwortet."
+      "engine": "Wo diese Konsole das Gateway, den Ereignisspeicher und die Coraza-Engines findet, und deren Zustand.",
+      "aiEngine": "Wo diese Konsole die AI-Shield-Engines (open-appsec) findet, und deren Zustand."
     },
     "general": {
       "consoleTitle": "Console",
@@ -969,6 +974,100 @@
         "load": "Couldn't load users.",
         "unknown": "Something went wrong. Try again."
       }
+    },
+    "connections": {
+      "title": "Verbindungen",
+      "lede": "Jede Verbindung wird vor dem Speichern getestet. Nur Administratoren können sie sehen und ändern.",
+      "connection": "Verbindung",
+      "address": "Adresse",
+      "stateHead": "Zustand",
+      "actions": "Aktionen",
+      "kind": {
+        "gateway": "Gateway-Admin-API",
+        "events": "Ereignisspeicher (OpenSearch)",
+        "engine": "Coraza-Engine",
+        "appsec": "AI-Shield-Engine"
+      },
+      "hint": {
+        "gateway": "Die Admin-API des Gateways, das diese Konsole verwaltet, und ihr Schlüssel.",
+        "events": "Wo das Gateway seine Sicherheitsereignisse ablegt. Die Seiten Ereignisse und Übersicht lesen daraus.",
+        "engine": "Die Statusadresse der Engines. Ein Name kann für mehrere Engines stehen: jede gefundene wird aufgeführt.",
+        "appsec": "Die Statusadresse der AI-Shield-Engines. Ein Name kann für mehrere Engines stehen: jede gefundene wird aufgeführt. In einem Cluster ohne AI Shield bleibt sie leer."
+      },
+      "state": {
+        "none": "Nicht hinzugefügt",
+        "checking": "Wird geprüft",
+        "ok": "Verbunden",
+        "failed": "Nicht verbunden",
+        "unreadable": "Geheimnis erneut eingeben",
+        "ready": "{{ready}} von {{total}} bereit"
+      },
+      "imported": "Aus den Deployment-Einstellungen",
+      "savedBy": "Gespeichert von {{by}}, {{at}}",
+      "add": "Hinzufügen",
+      "edit": "Bearbeiten",
+      "remove": "Entfernen",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "testButton": "Verbindung testen",
+      "addTitle": "Hinzufügen: {{name}}",
+      "editTitle": "Bearbeiten: {{name}}",
+      "removeTitle": "Entfernen: {{name}}",
+      "removeText": {
+        "events": "Die Seiten Ereignisse und Übersicht bleiben leer, bis er wieder hinzugefügt wird. Kein Ereignis wird gelöscht, und das Gateway schützt weiter.",
+        "engine": "Diese Konsole zeigt den Zustand der Engines nicht mehr an. Die Engines laufen und schützen weiter.",
+        "appsec": "Diese Konsole zeigt den Zustand der AI-Shield-Engines nicht mehr an. AI Shield läuft weiter: zum Ausschalten AI Shield > Feinabstimmung verwenden."
+      },
+      "key": "Admin-API-Schlüssel",
+      "user": "Benutzer",
+      "password": "Passwort",
+      "keep": "Gespeichert. Leer lassen, um es zu behalten.",
+      "again": "Für diese Änderung erneut eingeben.",
+      "verify": "Zertifikat des Servers prüfen",
+      "verifyHint": "Nur für einen Testcluster mit eigenem Zertifikat ausschalten.",
+      "ca": "Zertifizierungsstelle (optional)",
+      "caHint": "Einfügen, wenn das Zertifikat von einer eigenen Stelle stammt.",
+      "cluster": {
+        "title": "Dieser Cluster",
+        "name": "Clustername",
+        "environment": "Umgebung",
+        "environmentExample": "Entwicklung"
+      },
+      "test": {
+        "reached": "In {{ms}} ms erreicht",
+        "routes": "Schlüssel akzeptiert, {{n}} Routen gefunden",
+        "version": "OpenSearch {{version}}, angemeldet",
+        "engines_one": "{{count}} Engine gefunden: {{list}}",
+        "engines_other": "{{count}} Engines gefunden: {{list}}",
+        "coraza": "Coraza {{version}}, Regelsätze {{crs}}",
+        "notReady": "{{ready}} von {{total}} derzeit bereit",
+        "dns": "Dieser Name ist im Cluster nicht bekannt. Prüfen Sie die Adresse.",
+        "refused": "An diesem Port antwortet nichts. Prüfen Sie den Port.",
+        "timeout": "Keine rechtzeitige Antwort. Eine Netzwerkrichtlinie blockiert sie möglicherweise.",
+        "tls": "Das Zertifikat wurde nicht akzeptiert. Fügen Sie die Zertifizierungsstelle ein oder prüfen Sie, ob die Adresse https braucht.",
+        "http": "Antwort: HTTP {{status}}. Prüfen Sie die Adresse.",
+        "bad_key": "Das Gateway hat diesen Schlüssel nicht akzeptiert.",
+        "bad_login": "Benutzer oder Passwort wurde nicht akzeptiert.",
+        "wrong_service": "Unter dieser Adresse antwortet etwas anderes. Prüfen Sie, ob es der richtige Dienst ist.",
+        "forbidden_address": "Diese Adresse kann nicht verwendet werden.",
+        "failed": "Die Verbindung ist fehlgeschlagen."
+      },
+      "errors": {
+        "load": "Die Verbindungen konnten nicht gelesen werden.",
+        "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+        "changed": "Jemand anderes hat die Verbindungen inzwischen geändert. Sie sind jetzt aktuell: speichern Sie erneut.",
+        "no_encryption_key": "Verbindungen können nicht gespeichert werden: Dieser Konsole fehlt SESSION_SECRET zum Verschlüsseln. Es gelten die Deployment-Einstellungen.",
+        "secret_key": "Geben Sie den Schlüssel ein. Ein gespeicherter Schlüssel gilt nur für dieselbe Adresse.",
+        "secret_password": "Geben Sie das Passwort ein. Ein gespeichertes Passwort gilt nur für dieselbe Adresse, denselben Benutzer und dieselbe Zertifikatsprüfung.",
+        "url": "Geben Sie eine http://- oder https://-Adresse ohne Passwort und Abfrage ein.",
+        "key": "Das ist kein gültiger Schlüssel.",
+        "user": "Das ist kein gültiger Benutzername.",
+        "password": "Das ist kein gültiges Passwort.",
+        "ca": "Fügen Sie ein Zertifikat ein, von BEGIN CERTIFICATE bis END CERTIFICATE.",
+        "name": "Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 64).",
+        "environment": "Das ist kein gültiger Umgebungsname."
+      }
     }
   },
   "prefs": {
@@ -1078,7 +1177,8 @@
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
       "project_in_use": "Das Projekt enthält noch:",
-      "rename_failed": "Die Umbenennung ist fehlgeschlagen; alle Änderungen wurden zurückgenommen:"
+      "rename_failed": "Die Umbenennung ist fehlgeschlagen; alle Änderungen wurden zurückgenommen:",
+      "gateway_not_configured": "Diese Konsole ist noch mit keinem Gateway verbunden. Ein Administrator fügt es unter Adminbereich > Coraza-Engine hinzu."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1100,10 +1200,10 @@
       "eventsOff": "No event store is configured.",
       "engines": "Coraza engines",
       "enginesHint": "One runs beside each gateway pod.",
-      "enginesOff": "ENGINE_STATUS_URL is not set on the console.",
+      "enginesOff": "Die Coraza-Engine wurde noch nicht hinzugefügt (Adminbereich > Coraza-Engine).",
       "noEngines": "No engine was found:",
       "engine": {
-        "address": "Pod",
+        "address": "Adresse",
         "state": "State",
         "coraza": "Coraza",
         "crs": "Rule sets",
@@ -1293,8 +1393,8 @@
         "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
         "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
         "store": "This console reaches the event store",
-        "store_off": "No event store is set for this console (OPENSEARCH_URL).",
-        "store_error": "The event store refused or did not answer: {{error}}. Check OPENSEARCH_URL, the login and the network policy.",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
         "stream": "Events have arrived",
         "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
         "stream_count": "{{count}} stored, the newest at {{latest}}.",
@@ -1728,8 +1828,7 @@
     "nav": {
       "overview": "Übersicht",
       "events": "AI-Shield-Ereignisse",
-      "tuning": "Feinabstimmung",
-      "engine": "Engine"
+      "tuning": "Feinabstimmung"
     },
     "decision": {
       "blocked": "Blockiert",
@@ -1785,7 +1884,8 @@
       "admin_api_refused": "Das Gateway hat die Änderung abgelehnt.",
       "events_not_configured": "Für diese Konsole ist kein Ereignisspeicher eingerichtet.",
       "events_unavailable": "Der Ereignisspeicher ist nicht erreichbar.",
-      "generic": "Etwas ist schiefgelaufen."
+      "generic": "Etwas ist schiefgelaufen.",
+      "gateway_not_configured": "Diese Konsole ist noch mit keinem Gateway verbunden. Ein Administrator fügt es unter Adminbereich > Coraza-Engine hinzu."
     },
     "banner": {
       "monitor": "Der clusterweite Schalter steht auf Überwachen: AI Shield blockiert nichts und zeichnet auf, was es blockiert hätte.",
@@ -1938,35 +2038,43 @@
       "noHistory": "Noch keine Änderungen."
     },
     "engine": {
-      "lede": "Jede AI-Shield-Bridge und der open-appsec-Agent dahinter, wie ihr Admin-Port sie meldet.",
       "unreachable": "Nicht erreichbar",
-      "state": {
+      "running": "läuft",
+      "stopped": "gestoppt",
+      "emulated": "emuliert: seine Zeiten sind keine Produktionswerte",
+      "pending": "lädt {{revision}}",
+      "behind": "die Konsole hat {{revision}}",
+      "workers": "Worker",
+      "minute": "Letzte Minute",
+      "agent": "Agent",
+      "stateName": {
         "ready": "Bereit",
         "warming_up": "Wärmt sich auf",
         "registering": "Registriert sich",
         "starting": "Startet",
         "agent_down": "Agent ausgefallen"
       },
-      "bridge": "Bridge",
-      "agent": "Agent",
-      "running": "läuft",
-      "stopped": "gestoppt",
-      "restarts_one": "{{count}} Neustart",
-      "restarts_other": "{{count}} Neustarts",
-      "emulated": "emuliert: seine Zeiten sind keine Produktionswerte",
-      "policy": "Geltende Einstellungen",
-      "pending": "lädt {{revision}}",
-      "behind": "die Konsole hat {{revision}}",
-      "problem": "Problem",
-      "workers": "Worker",
-      "workersValue": "{{blocking}} für den Blockiermodus, {{observe}} für den Überwachungsmodus; {{depth}} von {{capacity}} warten",
-      "minute": "Letzte Minute",
-      "minuteValue": "{{inspected}} geprüft, {{drops}} würden blockiert, {{late}} verspätet",
-      "agentTime": "Agent-Zeit",
-      "agentTimeValue": "Median {{p50}} ms, 95. {{p95}} ms, 99. {{p99}} ms",
-      "refused": "Abgewiesen",
-      "refusedValue": "{{overloaded}} ausgelastet, {{unavailable}} nicht verfügbar, {{queueFull}} bei voller Warteschlange",
-      "notConfigured": "Dieser Konsole wurde nicht mitgeteilt, wo die Bridges von AI Shield sind (APPSEC_STATUS_URL)."
+      "address": "Adresse",
+      "state": "Zustand",
+      "on": "Ein",
+      "off": "Aus",
+      "mode": "Modus",
+      "exceptions": "Ausnahmen",
+      "engines": "Engines",
+      "enginesHint": "Neben jedem Gateway läuft eine AI-Shield-Engine.",
+      "version": "Version",
+      "restarts": "Neustarts",
+      "policy": "Einstellungen",
+      "upToDate": "Aktuell",
+      "workersValue": "{{blocking}} zum Blockieren, {{observe}} zum Beobachten",
+      "minuteHint": "Was jede Engine in der letzten Minute getan hat und wie lange ihr Agent brauchte.",
+      "inspected": "Geprüft",
+      "drops": "Würde blockieren",
+      "late": "Verspätet durchgelassen",
+      "turnedAway": "Abgewiesen",
+      "p50": "Median",
+      "p95": "95. Perzentil",
+      "ms": "{{n}} ms"
     }
   }
 }

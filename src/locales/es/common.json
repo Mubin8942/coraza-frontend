@@ -524,6 +524,9 @@
       "viewer": "Viewer",
       "none": "No role",
       "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE"
     }
   },
   "overview": {
@@ -676,7 +679,7 @@
       },
       "off": {
         "title": "Security events are not connected",
-        "text": "The charts read the gateway's events from the event store (OpenSearch). The console needs OPENSEARCH_URL, and the firewall's global rule an events address.",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
         "link": "See what is missing"
       }
     }
@@ -823,13 +826,15 @@
       "general": "General",
       "security": "Security",
       "users": "User Management",
-      "engine": "Motor Coraza"
+      "engine": "Motor Coraza",
+      "aiEngine": "Motor AI Shield"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
-      "engine": "Estado y configuración del firewall: cada motor, sus conjuntos de reglas y sus actualizaciones programadas, y cómo se tratan las solicitudes cuando un motor no responde."
+      "engine": "Dónde encuentra esta consola la pasarela, el almacén de eventos y los motores Coraza, y el estado de cada uno.",
+      "aiEngine": "Dónde encuentra esta consola los motores AI Shield (open-appsec), y el estado de cada uno."
     },
     "general": {
       "consoleTitle": "Console",
@@ -969,6 +974,100 @@
         "load": "Couldn't load users.",
         "unknown": "Something went wrong. Try again."
       }
+    },
+    "connections": {
+      "title": "Conexiones",
+      "lede": "Cada conexión se prueba antes de guardarla. Solo los administradores pueden verlas y cambiarlas.",
+      "connection": "Conexión",
+      "address": "Dirección",
+      "stateHead": "Estado",
+      "actions": "Acciones",
+      "kind": {
+        "gateway": "API de administración de la pasarela",
+        "events": "Almacén de eventos (OpenSearch)",
+        "engine": "Motor Coraza",
+        "appsec": "Motor AI Shield"
+      },
+      "hint": {
+        "gateway": "La API de administración de la pasarela que gestiona esta consola, y su clave.",
+        "events": "Donde la pasarela guarda sus eventos de seguridad. Las páginas Eventos y Resumen leen de ahí.",
+        "engine": "La dirección de estado de los motores. Un nombre puede representar varios motores: se muestra cada uno que se encuentra.",
+        "appsec": "La dirección de estado de los motores AI Shield. Un nombre puede representar varios motores: se muestra cada uno que se encuentra. No la añada en un clúster sin AI Shield."
+      },
+      "state": {
+        "none": "Sin añadir",
+        "checking": "Comprobando",
+        "ok": "Conectado",
+        "failed": "Sin conexión",
+        "unreadable": "Introduzca de nuevo el secreto",
+        "ready": "{{ready}} de {{total}} listos"
+      },
+      "imported": "De los ajustes del despliegue",
+      "savedBy": "Guardado por {{by}}, {{at}}",
+      "add": "Añadir",
+      "edit": "Editar",
+      "remove": "Quitar",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "testButton": "Probar conexión",
+      "addTitle": "Añadir: {{name}}",
+      "editTitle": "Editar: {{name}}",
+      "removeTitle": "Quitar: {{name}}",
+      "removeText": {
+        "events": "Las páginas Eventos y Resumen quedan vacías hasta que se añada de nuevo. No se borra ningún evento y la pasarela sigue protegiendo.",
+        "engine": "Esta consola deja de mostrar el estado de los motores. Los motores siguen funcionando y protegiendo.",
+        "appsec": "Esta consola deja de mostrar el estado de los motores AI Shield. AI Shield sigue funcionando: para apagarlo, use AI Shield > Ajuste."
+      },
+      "key": "Clave de la API de administración",
+      "user": "Usuario",
+      "password": "Contraseña",
+      "keep": "Guardado. Déjelo vacío para conservarlo.",
+      "again": "Introdúzcalo de nuevo para este cambio.",
+      "verify": "Comprobar el certificado del servidor",
+      "verifyHint": "Desactívelo solo en un clúster de pruebas con certificado propio.",
+      "ca": "Autoridad certificadora (opcional)",
+      "caHint": "Péguela si el certificado procede de su propia autoridad.",
+      "cluster": {
+        "title": "Este clúster",
+        "name": "Nombre del clúster",
+        "environment": "Entorno",
+        "environmentExample": "Desarrollo"
+      },
+      "test": {
+        "reached": "Alcanzado en {{ms}} ms",
+        "routes": "Clave aceptada, {{n}} rutas encontradas",
+        "version": "OpenSearch {{version}}, sesión iniciada",
+        "engines_one": "{{count}} motor encontrado: {{list}}",
+        "engines_other": "{{count}} motores encontrados: {{list}}",
+        "coraza": "Coraza {{version}}, conjuntos de reglas {{crs}}",
+        "notReady": "{{ready}} de {{total}} listos ahora mismo",
+        "dns": "Este nombre no se conoce en el clúster. Compruebe la dirección.",
+        "refused": "Nada responde en este puerto. Compruebe el puerto.",
+        "timeout": "Sin respuesta a tiempo. Puede que una política de red la bloquee.",
+        "tls": "No se aceptó el certificado. Pegue su autoridad o compruebe si la dirección necesita https.",
+        "http": "Respondió con HTTP {{status}}. Compruebe la dirección.",
+        "bad_key": "La pasarela no aceptó esta clave.",
+        "bad_login": "No se aceptó el usuario o la contraseña.",
+        "wrong_service": "En esta dirección responde otra cosa. Compruebe que es el servicio correcto.",
+        "forbidden_address": "Esta dirección no se puede usar.",
+        "failed": "La conexión falló."
+      },
+      "errors": {
+        "load": "No se pudieron leer las conexiones.",
+        "generic": "No funcionó. Inténtelo de nuevo.",
+        "changed": "Otra persona cambió las conexiones entretanto. Ya están actualizadas: guarde de nuevo.",
+        "no_encryption_key": "No se pueden guardar conexiones: esta consola no tiene SESSION_SECRET para cifrarlas. Se usan los ajustes del despliegue.",
+        "secret_key": "Introduzca la clave. Una clave guardada solo se reutiliza para la misma dirección.",
+        "secret_password": "Introduzca la contraseña. Una contraseña guardada solo se reutiliza con la misma dirección, usuario y comprobación de certificado.",
+        "url": "Introduzca una dirección http:// o https://, sin contraseña ni consulta.",
+        "key": "No es una clave válida.",
+        "user": "No es un nombre de usuario válido.",
+        "password": "No es una contraseña válida.",
+        "ca": "Pegue un certificado, de BEGIN CERTIFICATE a END CERTIFICATE.",
+        "name": "Use letras, cifras, espacios, puntos, guiones y guiones bajos (hasta 64).",
+        "environment": "No es un nombre de entorno válido."
+      }
     }
   },
   "prefs": {
@@ -1078,7 +1177,8 @@
       "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
       "project_exists": "A project with this name exists already.",
       "project_in_use": "El proyecto aún contiene:",
-      "rename_failed": "El cambio de nombre falló y se deshicieron todos los cambios:"
+      "rename_failed": "El cambio de nombre falló y se deshicieron todos los cambios:",
+      "gateway_not_configured": "Esta consola aún no está conectada a una pasarela. Un administrador la añade en Administración > Motor Coraza."
     },
     "banner": {
       "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
@@ -1100,10 +1200,10 @@
       "eventsOff": "No event store is configured.",
       "engines": "Coraza engines",
       "enginesHint": "One runs beside each gateway pod.",
-      "enginesOff": "ENGINE_STATUS_URL is not set on the console.",
+      "enginesOff": "El motor Coraza aún no se ha añadido, en Administración > Motor Coraza.",
       "noEngines": "No engine was found:",
       "engine": {
-        "address": "Pod",
+        "address": "Dirección",
         "state": "State",
         "coraza": "Coraza",
         "crs": "Rule sets",
@@ -1293,8 +1393,8 @@
         "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
         "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
         "store": "This console reaches the event store",
-        "store_off": "No event store is set for this console (OPENSEARCH_URL).",
-        "store_error": "The event store refused or did not answer: {{error}}. Check OPENSEARCH_URL, the login and the network policy.",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
         "stream": "Events have arrived",
         "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
         "stream_count": "{{count}} stored, the newest at {{latest}}.",
@@ -1728,8 +1828,7 @@
     "nav": {
       "overview": "Resumen",
       "events": "Eventos de AI Shield",
-      "tuning": "Ajuste",
-      "engine": "Motor"
+      "tuning": "Ajuste"
     },
     "decision": {
       "blocked": "Bloqueada",
@@ -1785,7 +1884,8 @@
       "admin_api_refused": "La pasarela rechazó el cambio.",
       "events_not_configured": "Esta consola no tiene un almacén de eventos configurado.",
       "events_unavailable": "No se puede contactar con el almacén de eventos.",
-      "generic": "Algo salió mal."
+      "generic": "Algo salió mal.",
+      "gateway_not_configured": "Esta consola aún no está conectada a una pasarela. Un administrador la añade en Administración > Motor Coraza."
     },
     "banner": {
       "monitor": "El interruptor del clúster está en supervisión: AI Shield no bloquea nada y registra lo que habría bloqueado.",
@@ -1938,35 +2038,43 @@
       "noHistory": "Aún no hay cambios."
     },
     "engine": {
-      "lede": "Cada puente de AI Shield y el agente open-appsec que tiene detrás, según informa su puerto de administración.",
       "unreachable": "Inalcanzable",
-      "state": {
+      "running": "en ejecución",
+      "stopped": "detenido",
+      "emulated": "emulado: sus tiempos no son cifras de producción",
+      "pending": "cargando {{revision}}",
+      "behind": "la consola tiene {{revision}}",
+      "workers": "Trabajadores",
+      "minute": "Último minuto",
+      "agent": "Agente",
+      "stateName": {
         "ready": "Listo",
         "warming_up": "Calentando",
         "registering": "Registrándose",
         "starting": "Iniciando",
         "agent_down": "Agente caído"
       },
-      "bridge": "Puente",
-      "agent": "Agente",
-      "running": "en ejecución",
-      "stopped": "detenido",
-      "restarts_one": "{{count}} reinicio",
-      "restarts_other": "{{count}} reinicios",
-      "emulated": "emulado: sus tiempos no son cifras de producción",
-      "policy": "Ajustes en vigor",
-      "pending": "cargando {{revision}}",
-      "behind": "la consola tiene {{revision}}",
-      "problem": "Problema",
-      "workers": "Trabajadores",
-      "workersValue": "{{blocking}} para el modo de bloqueo, {{observe}} para el de supervisión; {{depth}} de {{capacity}} en espera",
-      "minute": "Último minuto",
-      "minuteValue": "{{inspected}} inspeccionadas, {{drops}} bloquearía, {{late}} tarde",
-      "agentTime": "Tiempo del agente",
-      "agentTimeValue": "mediana {{p50}} ms, p95 {{p95}} ms, p99 {{p99}} ms",
-      "refused": "Rechazadas",
-      "refusedValue": "{{overloaded}} por ocupado, {{unavailable}} no disponible, {{queueFull}} con la cola llena",
-      "notConfigured": "A esta consola no se le indicó dónde están los puentes de AI Shield (APPSEC_STATUS_URL)."
+      "address": "Dirección",
+      "state": "Estado",
+      "on": "Activado",
+      "off": "Desactivado",
+      "mode": "Modo",
+      "exceptions": "Excepciones",
+      "engines": "Motores",
+      "enginesHint": "Junto a cada pasarela funciona un motor AI Shield.",
+      "version": "Versión",
+      "restarts": "Reinicios",
+      "policy": "Ajustes",
+      "upToDate": "Al día",
+      "workersValue": "{{blocking}} para bloqueo, {{observe}} para supervisión",
+      "minuteHint": "Qué hizo cada motor en el último minuto y cuánto tardó su agente.",
+      "inspected": "Inspeccionadas",
+      "drops": "Bloquearía",
+      "late": "Pasaron tarde",
+      "turnedAway": "Rechazadas",
+      "p50": "Mediana",
+      "p95": "Percentil 95",
+      "ms": "{{n}} ms"
     }
   }
 }

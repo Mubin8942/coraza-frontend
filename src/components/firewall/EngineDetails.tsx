@@ -21,7 +21,7 @@ import { type CrsSync, type Engine, type FwStatus } from '@/config/firewall';
 
 import classes from './Firewall.module.css';
 import { Fact, FwErrorBox, ModeBadge } from './parts';
-import { useFwStatus } from './useFirewall';
+import { fwError, useFwStatus } from './useFirewall';
 
 const EngineRow = ({ e }: { e: Engine }) => {
   const { t } = useTranslation();
@@ -131,6 +131,8 @@ export const EngineDetails = () => {
   const { t } = useTranslation();
   const { data, error } = useFwStatus();
   const s = data?.settings;
+  // no gateway yet: the connections above this already say so
+  if (error && fwError(error).key === 'gateway_not_configured') return null;
   return (
     <>
       {error && <FwErrorBox error={error} fallback={t('firewall.errors.load')} />}

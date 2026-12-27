@@ -17,12 +17,17 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { ConnectionsCard } from '@/components/admin/Connections';
 import { EngineDetails } from '@/components/firewall/EngineDetails';
+import fw from '@/components/firewall/Firewall.module.css';
 
 const RouteComponent = () => (
   <>
     <AdminHeader active="engine" />
-    <EngineDetails />
+    <div className={fw.stack}>
+      <ConnectionsCard kinds={['gateway', 'events', 'engine']} cluster />
+      <EngineDetails />
+    </div>
   </>
 );
 
