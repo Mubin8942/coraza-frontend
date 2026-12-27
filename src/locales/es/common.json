@@ -2248,6 +2248,44 @@
       "awayTitle": "No se puede acceder a este clúster ahora.",
       "goneTitle": "Este clúster ya no está aquí.",
       "goneText": "Un administrador lo quitó de Central. El propio clúster sigue en marcha."
+    },
+    "every": {
+      "title": "Flota",
+      "lede": "Todos los clústeres, uno junto a otro. El que no responde se muestra así; los demás se cargan igualmente.",
+      "answering": "responden",
+      "counted": "de {{n}} de {{total}} clústeres",
+      "requests": "Solicitudes",
+      "blocked": "Bloqueadas",
+      "engines": "Motores",
+      "enginesSub": "listos, donde se sabe",
+      "routes": "Rutas",
+      "top": "Principales",
+      "monitorOnly": "{{n}} rutas solo supervisan",
+      "tokenSoon": "el token caduca en {{n}} días",
+      "notInstalled": "No instalado",
+      "noAnswer": "Sin respuesta",
+      "open": "Abrir clúster →",
+      "notShown": "no está incluido.",
+      "eventsLede": "Primero los más recientes, de cada clúster que responde.",
+      "aiEventsLede": "Lo que AI Shield encontró en todos los clústeres, primero lo más reciente.",
+      "aiLede": "El segundo motor, open-appsec, en cada clúster. Sus eventos son propios: no están en la página de eventos del firewall.",
+      "engine": "Motor",
+      "engineLede": "Cada motor de AI Shield, por su dirección, en cada clúster.",
+      "ready": "{{n}} de {{total}} listos",
+      "showing": "{{from}}–{{to}} de {{total}}",
+      "newer": "Más recientes",
+      "older": "Más antiguos",
+      "eventsOf": "Todos los eventos de {{name}} →",
+      "exception": "Crear una excepción en {{name}}",
+      "why": {
+        "cluster_unavailable": "Central no puede acceder a él ahora, o su token ya no sirve.",
+        "cluster_gone": "Se quitó de Central.",
+        "forbidden": "Su permiso allí no incluye esto.",
+        "gateway_not_configured": "Su Edge aún no está conectado a un gateway.",
+        "events_not_configured": "Su Edge no tiene almacén de eventos.",
+        "events_unavailable": "Su almacén de eventos no responde.",
+        "other": "No pudo responder."
+      }
     }
   }
 }

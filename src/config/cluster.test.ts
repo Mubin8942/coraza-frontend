@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { clusterOf, samePage } from './cluster';
+import { allClustersPage, clusterOf, samePage } from './cluster';
 
 describe('clusterOf', () => {
   it('reads the cluster from the address, and only from a whole one', () => {
@@ -36,5 +36,13 @@ describe('samePage', () => {
   });
   it('opens the start page from pages that belong to Central', () => {
     for (const p of ['/', '/settings', '/admin/users', '/clusters', '/login']) expect(samePage(p)).toBe('/');
+  });
+});
+
+describe('allClustersPage', () => {
+  it('keeps the pages Central has for all clusters, and opens the dashboard for the rest', () => {
+    for (const p of ['/firewall/events', '/ai-shield', '/ai-shield/events', '/ai-shield/engine']) expect(allClustersPage(p)).toBe(p);
+    expect(allClustersPage('/ai-shield/')).toBe('/ai-shield');
+    for (const p of ['/', '/routes', '/firewall', '/ai-shield/tuning', '/firewall/events/x']) expect(allClustersPage(p)).toBe('/dashboard');
   });
 });

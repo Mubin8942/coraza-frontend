@@ -17,6 +17,7 @@
 import { useAtomValue } from 'jotai';
 
 import type { ConsoleMode } from '@/config/auth';
+import { CLUSTER_ID } from '@/config/cluster';
 import { authAtom } from '@/stores/global';
 
 /** What this console is: an Edge, Central, or not chosen yet. Known before anyone signs in. */
@@ -24,3 +25,6 @@ export const useConsoleMode = (): ConsoleMode => {
   const auth = useAtomValue(authAtom);
   return ('config' in auth && auth.config.console) || 'edge';
 };
+
+/** On Central, outside a cluster: its pages are about all clusters together. */
+export const useAllClusters = () => useConsoleMode() === 'central' && CLUSTER_ID === null;

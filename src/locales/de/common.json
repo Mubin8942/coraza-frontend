@@ -2248,6 +2248,44 @@
       "awayTitle": "Dieser Cluster ist gerade nicht erreichbar.",
       "goneTitle": "Diesen Cluster gibt es hier nicht mehr.",
       "goneText": "Ein Administrator hat ihn aus Central entfernt. Der Cluster selbst läuft weiter."
+    },
+    "every": {
+      "title": "Flotte",
+      "lede": "Alle Cluster nebeneinander. Ein Cluster, der nicht antwortet, wird so angezeigt; die anderen laden trotzdem.",
+      "answering": "antworten",
+      "counted": "aus {{n}} von {{total}} Clustern",
+      "requests": "Anfragen",
+      "blocked": "Blockiert",
+      "engines": "Engines",
+      "enginesSub": "bereit, soweit bekannt",
+      "routes": "Routen",
+      "top": "Häufigste",
+      "monitorOnly": "{{n}} Routen überwachen nur",
+      "tokenSoon": "Token läuft in {{n}} Tagen ab",
+      "notInstalled": "Nicht installiert",
+      "noAnswer": "Keine Antwort",
+      "open": "Cluster öffnen →",
+      "notShown": "ist nicht dabei.",
+      "eventsLede": "Neueste zuerst, aus jedem Cluster, der antwortet.",
+      "aiEventsLede": "Was AI Shield in allen Clustern gefunden hat, neueste zuerst.",
+      "aiLede": "Die zweite Engine, open-appsec, in jedem Cluster. Ihre Ereignisse sind eigene: Sie stehen nicht auf der Ereignisseite der Firewall.",
+      "engine": "Engine",
+      "engineLede": "Jede AI-Shield-Engine mit ihrer Adresse, in jedem Cluster.",
+      "ready": "{{n}} von {{total}} bereit",
+      "showing": "{{from}}–{{to}} von {{total}}",
+      "newer": "Neuere",
+      "older": "Ältere",
+      "eventsOf": "Alle Ereignisse von {{name}} →",
+      "exception": "Ausnahme in {{name}} anlegen",
+      "why": {
+        "cluster_unavailable": "Central erreicht ihn gerade nicht, oder sein Token gilt nicht mehr.",
+        "cluster_gone": "Er wurde aus Central entfernt.",
+        "forbidden": "Ihre Berechtigung dort umfasst das nicht.",
+        "gateway_not_configured": "Sein Edge ist noch mit keinem Gateway verbunden.",
+        "events_not_configured": "Sein Edge hat keinen Ereignisspeicher.",
+        "events_unavailable": "Sein Ereignisspeicher antwortet nicht.",
+        "other": "Er konnte nicht antworten."
+      }
     }
   }
 }

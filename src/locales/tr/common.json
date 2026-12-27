@@ -2248,6 +2248,44 @@
       "awayTitle": "Bu kümeye şu anda erişilemiyor.",
       "goneTitle": "Bu küme artık burada değil.",
       "goneText": "Bir yönetici onu Central’dan kaldırdı. Kümenin kendisi çalışmaya devam ediyor."
+    },
+    "every": {
+      "title": "Filo",
+      "lede": "Tüm kümeler yan yana. Yanıt vermeyen küme öyle gösterilir; diğerleri yine yüklenir.",
+      "answering": "yanıt veriyor",
+      "counted": "{{total}} kümeden {{n}} tanesi",
+      "requests": "İstekler",
+      "blocked": "Engellenen",
+      "engines": "Motorlar",
+      "enginesSub": "hazır, bilindiği kadarıyla",
+      "routes": "Rotalar",
+      "top": "En çok",
+      "monitorOnly": "{{n}} rota yalnızca izliyor",
+      "tokenSoon": "belirtecin süresi {{n}} gün içinde doluyor",
+      "notInstalled": "Kurulu değil",
+      "noAnswer": "Yanıt yok",
+      "open": "Kümeyi aç →",
+      "notShown": "dahil değil.",
+      "eventsLede": "Yanıt veren her kümeden, en yeniler önce.",
+      "aiEventsLede": "AI Shield’in tüm kümelerde buldukları, en yeniler önce.",
+      "aiLede": "İkinci motor open-appsec, her kümede. Olayları kendine aittir: güvenlik duvarının Olaylar sayfasında yer almaz.",
+      "engine": "Motor",
+      "engineLede": "Her kümedeki her AI Shield motoru, adresiyle.",
+      "ready": "{{total}} motordan {{n}} hazır",
+      "showing": "{{from}}–{{to}} / {{total}}",
+      "newer": "Daha yeni",
+      "older": "Daha eski",
+      "eventsOf": "{{name}} kümesinin tüm olayları →",
+      "exception": "{{name}} içinde istisna oluştur",
+      "why": {
+        "cluster_unavailable": "Central şu anda ona erişemiyor ya da belirteci artık geçerli değil.",
+        "cluster_gone": "Central’dan kaldırıldı.",
+        "forbidden": "Oradaki izniniz bunu kapsamıyor.",
+        "gateway_not_configured": "Edge’i henüz bir ağ geçidine bağlı değil.",
+        "events_not_configured": "Edge’inin olay deposu yok.",
+        "events_unavailable": "Olay deposu yanıt vermiyor.",
+        "other": "Yanıt veremedi."
+      }
     }
   }
 }

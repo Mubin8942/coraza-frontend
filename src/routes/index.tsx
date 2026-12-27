@@ -39,7 +39,7 @@ const authReady = () =>
 /** The start page from Settings, or the dashboard. */
 const startPage = () => {
   const auth = getDefaultStore().get(authAtom);
-  if ('config' in auth && auth.config.console === 'central' && !CLUSTER_ID) return '/clusters';
+  if ('config' in auth && auth.config.console === 'central' && !CLUSTER_ID) return '/dashboard';
   const p = auth.status === 'authenticated' ? auth.user.prefs?.startPage : auth.status === 'legacy' ? readLocalPrefs().startPage : undefined;
   return p && START_PAGES.includes(p) ? p : navRoutes[0].to;
 };

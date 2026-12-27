@@ -14,11 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute, Navigate } from '@tanstack/react-router';
 
-// the page moved to the Admin Area; old links still find it
+import { AllAiEnginesPage } from '@/components/fleet/AiShield';
+import { useAllClusters } from '@/hooks/useConsoleMode';
+
+// Central's page of all engines. On an Edge it is in the Admin Area; old links still find it
+const RouteComponent = () => (useAllClusters() ? <AllAiEnginesPage /> : <Navigate to="/admin/ai-shield-engine" replace />);
+
 export const Route = createFileRoute('/ai-shield/engine/')({
-  beforeLoad: () => {
-    throw redirect({ to: '/admin/ai-shield-engine' });
-  },
+  component: RouteComponent,
 });

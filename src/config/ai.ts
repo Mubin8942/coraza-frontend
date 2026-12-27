@@ -16,7 +16,7 @@
  */
 // Client for AI Shield's endpoints in the console server (server/appsec.mjs):
 // the second inspection engine, open-appsec behind its bridge.
-import { APP_BASE } from './cluster';
+import { APP_BASE, clusterBase } from './cluster';
 import { CONSOLE_REQUEST_HEADER } from './constant';
 import { type ChartRange, type EventWindow, FwRequestError, type Ranked, type SwitchState } from './firewall';
 
@@ -173,8 +173,8 @@ export type AiOverview = {
 export type AiHistoryEntry = { reason: string; by: string; at: string; revision: string; summary: string };
 export type Preview = { days: number; examined: number; total: number; matched: number; unsupported: string[] };
 
-const call = async <T>(path: string, init?: { method: string; body?: unknown }): Promise<T> => {
-  const res = await fetch(`${APP_BASE}/fw/ai${path}`, {
+const call = async <T>(path: string, init?: { method: string; body?: unknown }, base = APP_BASE): Promise<T> => {
+  const res = await fetch(`${base}/fw/ai${path}`, {
     credentials: 'same-origin',
     method: init?.method,
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
@@ -200,6 +200,25 @@ export const aiApi = {
   preview: (match: ExceptionMatch, policies?: string[]) =>
     call<Preview>('/exceptions/preview', { method: 'POST', body: { match, policies } }),
   events: (q: URLSearchParams) => call<{ total: number; events: AiEvent[] }>(`/events?${q}`),
+  event: (id: string) => call<{ event: AiEvent }>(`/events/${encodeURIComponent(id)}`),
   overview: (range: ChartRange) => call<AiOverview>(`/overview?range=${range}`),
   history: () => call<{ list: AiHistoryEntry[] }>('/history'),
+};
+
+/** What Central's own pages read from one cluster, whichever page is open. */
+export const aiAt = (cluster: string) => {
+  const get = <T>(path: string) => call<T>(path, undefined, clusterBase(cluster));
+  return {
+    status: () => get<AiStatus>('/status'),
+    events: (q: URLSearchParams) => get<{ total: number; events: AiEvent[] }>(`/events?${q}`),
+    overview: (range: ChartRange) => get<AiOverview>(`/overview?range=${range}`),
+  };
+};
+
+/** The mode a cluster really inspects in, with its emergency switch applied; null where AI Shield is not installed. */
+export const aiModeOf = (s: Pick<AiStatus, 'settings' | 'switch' | 'bridges'>): AiMode | null => {
+  if (!s.bridges.configured) return null;
+  if (!s.settings?.enabled || s.switch.mode === 'off') return 'off';
+  const mode = s.settings.mode ?? 'monitor';
+  return s.switch.mode === 'monitor' && mode === 'blocking' ? 'monitor' : mode;
 };

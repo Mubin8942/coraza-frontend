@@ -17,7 +17,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { EventsPage } from '@/components/firewall/EventsPage';
+import { AllEventsPage } from '@/components/fleet/AllEvents';
+import { useAllClusters } from '@/hooks/useConsoleMode';
+
+const RouteComponent = () => (useAllClusters() ? <AllEventsPage /> : <EventsPage />);
 
 export const Route = createFileRoute('/firewall/events/')({
-  component: EventsPage,
+  component: RouteComponent,
 });

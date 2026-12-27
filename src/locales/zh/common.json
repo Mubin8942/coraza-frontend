@@ -2248,6 +2248,44 @@
       "awayTitle": "当前无法访问此集群。",
       "goneTitle": "此集群已不存在。",
       "goneText": "管理员已将其从 Central 中移除。集群本身仍在运行。"
+    },
+    "every": {
+      "title": "集群总览",
+      "lede": "并排显示所有集群。无响应的集群会如实标出，其他集群照常加载。",
+      "answering": "有响应",
+      "counted": "来自 {{total}} 个集群中的 {{n}} 个",
+      "requests": "请求",
+      "blocked": "已拦截",
+      "engines": "引擎",
+      "enginesSub": "就绪（已知范围内）",
+      "routes": "路由",
+      "top": "最多",
+      "monitorOnly": "{{n}} 条路由仅监控",
+      "tokenSoon": "令牌将在 {{n}} 天后过期",
+      "notInstalled": "未安装",
+      "noAnswer": "无响应",
+      "open": "打开集群 →",
+      "notShown": "未包含在内。",
+      "eventsLede": "来自每个有响应的集群，最新的在前。",
+      "aiEventsLede": "AI Shield 在所有集群中的发现，最新的在前。",
+      "aiLede": "每个集群中的第二个引擎 open-appsec。其事件独立存放，不在防火墙的事件页面中。",
+      "engine": "引擎",
+      "engineLede": "每个集群中的每个 AI Shield 引擎，按地址列出。",
+      "ready": "{{total}} 个中 {{n}} 个就绪",
+      "showing": "第 {{from}}–{{to}} 条，共 {{total}} 条",
+      "newer": "较新",
+      "older": "较旧",
+      "eventsOf": "{{name}} 的全部事件 →",
+      "exception": "在 {{name}} 中创建例外",
+      "why": {
+        "cluster_unavailable": "Central 目前无法访问它，或其令牌已失效。",
+        "cluster_gone": "它已从 Central 中移除。",
+        "forbidden": "您在那里的权限不包含此项。",
+        "gateway_not_configured": "其 Edge 尚未连接网关。",
+        "events_not_configured": "其 Edge 没有事件存储。",
+        "events_unavailable": "其事件存储无响应。",
+        "other": "它无法应答。"
+      }
     }
   }
 }

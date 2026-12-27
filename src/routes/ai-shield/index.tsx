@@ -17,7 +17,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { OverviewPage } from '@/components/ai/OverviewPage';
+import { AllAiOverviewPage } from '@/components/fleet/AiShield';
+import { useAllClusters } from '@/hooks/useConsoleMode';
+
+const RouteComponent = () => (useAllClusters() ? <AllAiOverviewPage /> : <OverviewPage />);
 
 export const Route = createFileRoute('/ai-shield/')({
-  component: OverviewPage,
+  component: RouteComponent,
 });

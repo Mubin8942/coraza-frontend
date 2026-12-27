@@ -24,11 +24,13 @@ import { useConsoleUsers } from '@/components/admin/useConsoleUsers';
 import { useFwStatus, useHasFirewall } from '@/components/firewall/useFirewall';
 import { CLUSTER_ID, pagePath } from '@/config/cluster';
 import { BASE_PATH } from '@/config/constant';
-import { navRoutes } from '@/config/navRoutes';
+import { type NavIcon, navRoutes } from '@/config/navRoutes';
 import { useAccess } from '@/hooks/useAccess';
-import { useConsoleMode } from '@/hooks/useConsoleMode';
+import { useAllClusters } from '@/hooks/useConsoleMode';
 import IconTuning from '~icons/tabler/adjustments';
 import IconAiShield from '~icons/tabler/brain';
+import IconEngine from '~icons/tabler/cpu';
+import IconDashboard from '~icons/tabler/layout-dashboard';
 import IconEvents from '~icons/tabler/list-search';
 import IconAccess from '~icons/tabler/map-pin-off';
 import IconSwitch from '~icons/tabler/power';
@@ -157,17 +159,40 @@ const AiShieldLinks = ({ path, events }: { path: string; events: boolean }) => {
   );
 };
 
+/** Central's own pages of one kind, about all clusters. */
+const LinkGroup = ({ title, path, links }: { title: string; path: string; links: { to: string; label: string; icon: NavIcon }[] }) => (
+  <div className={classes.firewall}>
+    <p className={classes.group}>{title}</p>
+    {links.map(({ to, label, icon: Icon }) => (
+      <NavbarLink key={to} to={to} activeOptions={{ exact: true }} active={path.replace(/\/$/, '') === to} label={label} classNames={linkClasses} leftSection={<Icon aria-hidden focusable="false" />} />
+    ))}
+  </div>
+);
+
 export const Navbar = () => {
   const { t } = useTranslation();
   const path = useRouterState({ select: (st) => pagePath(st.location.pathname) });
   const isUnder = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
   const access = useAccess();
   const hasFirewall = useHasFirewall();
-  const central = useConsoleMode() === 'central' && !CLUSTER_ID;
+  const central = useAllClusters();
   return (
     <AppShellNavbar style={{ overflowY: 'auto' }}>
       {central && (
-        <NavbarLink to="/clusters" active={isUnder('/clusters')} label={t('clusters.title')} classNames={linkClasses} leftSection={<IconClusters aria-hidden focusable="false" />} />
+        <>
+          <NavbarLink to="/dashboard" active={isUnder('/dashboard')} label={t('sources.dashboard')} classNames={linkClasses} leftSection={<IconDashboard aria-hidden focusable="false" />} />
+          <NavbarLink to="/clusters" active={isUnder('/clusters')} label={t('clusters.title')} classNames={linkClasses} leftSection={<IconClusters aria-hidden focusable="false" />} />
+          {access.events && <LinkGroup title={t('firewall.navGroup')} path={path} links={[{ to: '/firewall/events', label: t('firewall.nav.events'), icon: IconEvents }]} />}
+          <LinkGroup
+            title={t('ai.navGroup')}
+            path={path}
+            links={[
+              { to: '/ai-shield', label: t('ai.nav.overview'), icon: IconAiShield },
+              ...(access.events ? [{ to: '/ai-shield/events', label: t('ai.nav.events'), icon: IconEvents }] : []),
+              ...(access.manageUsers ? [{ to: '/ai-shield/engine', label: t('clusters.every.engine'), icon: IconEngine }] : []),
+            ]}
+          />
+        </>
       )}
       {!central && navRoutes
         .filter((r) => !r.needsConsole || hasFirewall)

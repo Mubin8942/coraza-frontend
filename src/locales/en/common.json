@@ -2248,6 +2248,44 @@
       "awayTitle": "This cluster cannot be reached now.",
       "goneTitle": "This cluster is not here any more.",
       "goneText": "An administrator removed it from Central. The cluster itself still runs."
+    },
+    "every": {
+      "title": "Fleet",
+      "lede": "Every cluster side by side. A cluster that does not answer is shown as such; the others still load.",
+      "answering": "answering",
+      "counted": "from {{n}} of {{total}} clusters",
+      "requests": "Requests",
+      "blocked": "Blocked",
+      "engines": "Engines",
+      "enginesSub": "ready, where known",
+      "routes": "Routes",
+      "top": "Top",
+      "monitorOnly": "{{n}} routes only monitor",
+      "tokenSoon": "token runs out in {{n}} days",
+      "notInstalled": "Not installed",
+      "noAnswer": "No answer",
+      "open": "Open cluster →",
+      "notShown": "is left out.",
+      "eventsLede": "Newest first, from every cluster that answers.",
+      "aiEventsLede": "What AI Shield found in every cluster, newest first.",
+      "aiLede": "The second engine, open-appsec, in every cluster. Its events are its own: they are not on the firewall’s Events page.",
+      "engine": "Engine",
+      "engineLede": "Every AI Shield engine, by its address, in every cluster.",
+      "ready": "{{n}} of {{total}} ready",
+      "showing": "{{from}}–{{to}} of {{total}}",
+      "newer": "Newer",
+      "older": "Older",
+      "eventsOf": "All events of {{name}} →",
+      "exception": "Make an exception in {{name}}",
+      "why": {
+        "cluster_unavailable": "Central cannot reach it now, or its token no longer works.",
+        "cluster_gone": "It was removed from Central.",
+        "forbidden": "Your permission there does not include this.",
+        "gateway_not_configured": "Its Edge is not connected to a gateway yet.",
+        "events_not_configured": "Its Edge has no event store.",
+        "events_unavailable": "Its event store does not answer.",
+        "other": "It could not answer."
+      }
     }
   }
 }

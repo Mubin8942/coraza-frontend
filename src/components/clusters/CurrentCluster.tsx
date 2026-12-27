@@ -24,7 +24,7 @@ import { useTranslation } from 'react-i18next';
 
 import noAccess from '@/components/access/NoAccess.module.css';
 import { PagePending } from '@/components/page/PageError';
-import { CLUSTER_ID, clusterBase, currentClusterAtom, pagePath, samePage } from '@/config/cluster';
+import { allClustersPage, CLUSTER_ID, clusterBase, currentClusterAtom, pagePath, samePage } from '@/config/cluster';
 import type { ClusterStatus } from '@/config/clusters';
 import { BASE_PATH } from '@/config/constant';
 import { useAccess } from '@/hooks/useAccess';
@@ -93,7 +93,8 @@ export const ClusterSwitcher = () => {
   const on = useConsoleMode() === 'central' && !blocked;
   const { data } = useClusterList(on);
   const { data: live } = useClusterStatus(on && !!data?.clusters.length);
-  const page = useRouterState({ select: (s) => samePage(pagePath(s.location.pathname)) });
+  const path = useRouterState({ select: (s) => pagePath(s.location.pathname) });
+  const page = samePage(path);
   if (!on || !data?.clusters.length) return null;
   const cur = data.clusters.find((c) => c.id === CLUSTER_ID);
   return (
@@ -110,7 +111,7 @@ export const ClusterSwitcher = () => {
       <Menu.Dropdown>
         <Menu.Label>{t('clusters.open.choose')}</Menu.Label>
         {/* a full page load: nothing of one cluster may be left in the next */}
-        <Menu.Item component="a" href={`${BASE_PATH}/clusters`} data-current={!cur || undefined} className={classes.option}>
+        <Menu.Item component="a" href={`${BASE_PATH}${allClustersPage(path)}`} data-current={!cur || undefined} className={classes.option}>
           <span className={classes.state}>{t('clusters.open.all')}</span>
         </Menu.Item>
         {data.clusters.map((c) => {

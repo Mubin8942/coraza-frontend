@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Client for the console server's firewall endpoints (server/firewall.mjs).
-import { APP_BASE } from './cluster';
+import { APP_BASE, clusterBase } from './cluster';
 import { CONSOLE_REQUEST_HEADER } from './constant';
 
 export type Mode = 'monitor' | 'staging' | 'blocking';
@@ -306,8 +306,8 @@ export class FwRequestError extends Error {
   }
 }
 
-const call = async <T>(path: string, init?: { method: string; body?: unknown }): Promise<T> => {
-  const res = await fetch(`${APP_BASE}/fw${path}`, {
+const call = async <T>(path: string, init?: { method: string; body?: unknown }, base = APP_BASE): Promise<T> => {
+  const res = await fetch(`${base}/fw${path}`, {
     credentials: 'same-origin',
     method: init?.method,
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
@@ -356,6 +356,17 @@ export const fwApi = {
   renameProject: (name: string, to: string) =>
     call<{ name: string; moved: Record<string, number> }>(`/projects/${encodeURIComponent(name)}`, { method: 'PATCH', body: { name: to } }),
   deleteProject: (name: string) => call<object>(`/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),
+};
+
+/** What Central's own pages read from one cluster, whichever page is open. */
+export const fwAt = (cluster: string) => {
+  const get = <T>(path: string) => call<T>(path, undefined, clusterBase(cluster));
+  return {
+    status: () => get<FwStatus>('/status'),
+    bindings: () => get<Bindings>('/bindings'),
+    events: (q: URLSearchParams) => get<{ total: number; events: FwEvent[] }>(`/events?${q}`),
+    overview: (range: ChartRange) => get<EventsOverview>(`/events/overview?range=${range}`),
+  };
 };
 
 /** The periods the Dashboard and Projects pages chart. */

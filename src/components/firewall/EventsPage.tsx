@@ -15,12 +15,16 @@
  * limitations under the License.
  */
 import { Button, Drawer, MultiSelect, Pagination, Select, Switch, TextInput } from '@mantine/core';
+import { defaultStringifySearch } from '@tanstack/react-router';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RouteLinkBtn } from '@/components/Btn';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
+import { ROLE_PERMISSIONS } from '@/config/access';
+import { clusterBase } from '@/config/cluster';
+import type { ManagedCluster } from '@/config/clusters';
 import { DISPOSITIONS, type FwEvent, targetOf } from '@/config/firewall';
 import { splitScore } from '@/config/scoreSplit';
 import { useAccess } from '@/hooks/useAccess';
@@ -35,9 +39,11 @@ import { useFwEvents } from './useFirewall';
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { hour12: false });
 
-const EventDetail = ({ e }: { e: FwEvent }) => {
+/** cluster: on Central's page of all clusters, the one the event is from; its policy is changed there. */
+export const EventDetail = ({ e, cluster }: { e: FwEvent; cluster?: ManagedCluster }) => {
   const { t } = useTranslation();
-  const access = useAccess();
+  const own = useAccess().edit;
+  const edit = cluster ? !!cluster.role && ROLE_PERMISSIONS[cluster.role].edit : own;
   const a = e.apifw;
   const score = splitScore(e);
   return (
@@ -83,7 +89,16 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
               </span>
               <span className={classes.itemSide}>
               {score && f.control === 'waf' && <FindingPoints s={score.findings[i]} exact={score.exact} />}
-              {f.control === 'waf' && f.rule_id && a.policy && access.edit && (
+              {f.control === 'waf' && f.rule_id && a.policy && edit && (cluster ? (
+                <Button
+                  size="compact-xs"
+                  variant="light"
+                  component="a"
+                  href={`${clusterBase(cluster.id)}/firewall/policies/detail/${encodeURIComponent(a.policy.id)}${defaultStringifySearch({ rule: f.rule_id, target: targetOf(f), path: e.url?.path, method: e.http?.request?.method })}`}
+                >
+                  {t('firewall.events.detail.exclude')}
+                </Button>
+              ) : (
                 <RouteLinkBtn
                   size="compact-xs"
                   variant="light"
@@ -93,7 +108,7 @@ const EventDetail = ({ e }: { e: FwEvent }) => {
                 >
                   {t('firewall.events.detail.exclude')}
                 </RouteLinkBtn>
-              )}
+              ))}
               </span>
             </div>
             {f.targets?.map((x, j) => (

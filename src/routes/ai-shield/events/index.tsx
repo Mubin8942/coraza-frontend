@@ -17,7 +17,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { EventsPage } from '@/components/ai/EventsPage';
+import { AllAiEventsPage } from '@/components/fleet/AllEvents';
+import { useAllClusters } from '@/hooks/useConsoleMode';
+
+const RouteComponent = () => (useAllClusters() ? <AllAiEventsPage /> : <EventsPage />);
 
 export const Route = createFileRoute('/ai-shield/events/')({
-  component: EventsPage,
+  component: RouteComponent,
 });

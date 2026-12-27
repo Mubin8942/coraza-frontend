@@ -18,7 +18,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { Overview } from '@/components/dashboard/Overview';
+import { FleetPage } from '@/components/fleet/FleetPage';
+import { useAllClusters } from '@/hooks/useConsoleMode';
+
+const RouteComponent = () => (useAllClusters() ? <FleetPage /> : <Overview />);
 
 export const Route = createFileRoute('/dashboard')({
-  component: Overview,
+  component: RouteComponent,
 });

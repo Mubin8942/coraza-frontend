@@ -226,7 +226,7 @@
 }
 /* on a phone the cluster's name says as much, and there is no room for both */
 @media (max-width: 30em) {
-  .mode[data-in-cluster] {
+  .mode[data-mode='central'] {
     display: none;
   }
 }

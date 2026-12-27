@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 // Admin Area > AI Shield Engine: each engine by its address, like Coraza's.
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import fw from '@/components/firewall/Firewall.module.css';
@@ -30,11 +31,14 @@ const STATE_TONE: Record<(typeof STATES)[number], string> = { ready: 'ok', warmi
 const COLUMNS = ['address', 'state', 'agent', 'version', 'restarts', 'policy'] as const;
 const MINUTE = ['address', 'inspected', 'drops', 'late', 'turnedAway', 'p50', 'p95'] as const;
 
-const EngineRow = ({ b, revision }: { b: Bridge; revision: string }) => {
+/** lead: what tells the engines of several clusters apart, in a column of its own */
+type EngineRowProps = { key: string; b: Bridge; revision: string; lead?: ReactNode };
+const EngineRow = ({ b, revision, lead }: Omit<EngineRowProps, 'key'>) => {
   const { t } = useTranslation();
   if (!b.reachable) {
     return (
       <tr>
+        {lead && <td>{lead}</td>}
         <td className={table.mono}>{b.address}</td>
         <td>
           <span className={fw.badge} data-tone="bad">
@@ -56,6 +60,7 @@ const EngineRow = ({ b, revision }: { b: Bridge; revision: string }) => {
   return (
     <>
       <tr>
+        {lead && <td>{lead}</td>}
         <td className={table.mono}>{b.address}</td>
         <td>
           <span className={fw.badge} data-tone={state ? STATE_TONE[state] : 'info'}>
@@ -72,7 +77,7 @@ const EngineRow = ({ b, revision }: { b: Bridge; revision: string }) => {
       </tr>
       {problem && (
         <tr>
-          <td colSpan={COLUMNS.length}>
+          <td colSpan={COLUMNS.length + (lead ? 1 : 0)}>
             <div className={table.error}>{problem}</div>
           </td>
         </tr>
@@ -102,35 +107,34 @@ const State = ({ data }: { data: AiStatus }) => {
   );
 };
 
-export const AiEngineDetails = () => {
+/** lead: the head of the column that tells the clusters apart */
+export const AiEngineTables = ({ rows, problems, lead }: { rows: EngineRowProps[]; problems: string[]; lead?: string }) => {
   const { t } = useTranslation();
-  const { data, error } = useAiStatus();
-  // no gateway yet: that is said, and added, on the Coraza Engine tab
-  if (error && aiError(error).key === 'gateway_not_configured') return null;
-  if (error) return <AiErrorBox error={error} />;
-  if (!data?.bridges.configured) return null;
-  const { list } = data.bridges;
-  const active = list.filter((b) => b.window);
+  const active = rows.filter((r) => r.b.window);
   return (
     <>
-      <State data={data} />
       <section className={table.card}>
         <h2 className={table.cardHead}>{t('ai.engine.engines')}</h2>
         <p className={fw.text}>{t('ai.engine.enginesHint')}</p>
-        {data.bridges.error && <div className={table.error}>{data.bridges.error}</div>}
-        {list.length > 0 && (
+        {problems.map((p) => (
+          <div key={p} className={table.error}>
+            {p}
+          </div>
+        ))}
+        {rows.length > 0 && (
           <div className={table.scroll} style={{ marginTop: 12 }}>
             <table className={table.table}>
               <thead>
                 <tr>
+                  {lead && <th>{lead}</th>}
                   {COLUMNS.map((k) => (
                     <th key={k}>{t(`ai.engine.${k}`)}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {list.map((b) => (
-                  <EngineRow key={b.address} b={b} revision={data.revision} />
+                {rows.map(({ key, ...r }) => (
+                  <EngineRow key={key} {...r} />
                 ))}
               </tbody>
             </table>
@@ -145,14 +149,16 @@ export const AiEngineDetails = () => {
             <table className={table.table}>
               <thead>
                 <tr>
+                  {lead && <th>{lead}</th>}
                   {MINUTE.map((k) => (
                     <th key={k}>{t(`ai.engine.${k}`)}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {active.map(({ address, window: w }) => (
-                  <tr key={address}>
+                {active.map(({ key, lead: of, b: { address, window: w } }) => (
+                  <tr key={key}>
+                    {of && <td>{of}</td>}
                     <td className={table.mono}>{address}</td>
                     <td>{w!.inspected}</td>
                     <td>{w!.drops}</td>
@@ -167,6 +173,21 @@ export const AiEngineDetails = () => {
           </div>
         </section>
       )}
+    </>
+  );
+};
+
+export const AiEngineDetails = () => {
+  const { data, error } = useAiStatus();
+  // no gateway yet: that is said, and added, on the Coraza Engine tab
+  if (error && aiError(error).key === 'gateway_not_configured') return null;
+  if (error) return <AiErrorBox error={error} />;
+  if (!data?.bridges.configured) return null;
+  const { list } = data.bridges;
+  return (
+    <>
+      <State data={data} />
+      <AiEngineTables rows={list.map((b) => ({ key: b.address, b, revision: data.revision }))} problems={data.bridges.error ? [data.bridges.error] : []} />
     </>
   );
 };

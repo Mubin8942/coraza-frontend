@@ -25,7 +25,10 @@ import fw from '@/components/firewall/Firewall.module.css';
 import { Fact } from '@/components/firewall/parts';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
+import { ROLE_PERMISSIONS } from '@/config/access';
 import { aiApi, type AiEvent, CONFIDENCES, DECISIONS, type Preview } from '@/config/ai';
+import { clusterBase } from '@/config/cluster';
+import type { ManagedCluster } from '@/config/clusters';
 import { type Disposition, DISPOSITIONS } from '@/config/firewall';
 import { useAccess } from '@/hooks/useAccess';
 
@@ -36,7 +39,7 @@ import { aiError, refreshAiShield, useAiEvents } from './useAiShield';
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { hour12: false });
 const EXPIRY = [0, 1, 7, 30];
 // what Coraza made of the same request, in the firewall pages' own words
-const CorazaView = ({ d }: { d?: string }) => {
+export const CorazaView = ({ d }: { d?: string }) => {
   const { t } = useTranslation();
   const known = DISPOSITIONS.find((x): x is Disposition => x === d);
   return <>{known ? t(`firewall.disposition.${known}`) : (d ?? '-')}</>;
@@ -111,9 +114,11 @@ const SuppressForm = ({ e }: { e: AiEvent }) => {
   );
 };
 
-const EventDetail = ({ e }: { e: AiEvent }) => {
+/** cluster: on Central's page of all clusters, the one the event is from; exceptions are made there. */
+export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedCluster }) => {
   const { t } = useTranslation();
-  const access = useAccess();
+  const own = useAccess().edit;
+  const edit = cluster ? !!cluster.role && ROLE_PERMISSIONS[cluster.role].edit : own;
   const a = e.ai;
   return (
     <div className={fw.stack}>
@@ -155,7 +160,13 @@ const EventDetail = ({ e }: { e: AiEvent }) => {
         {a.wait_ms !== undefined && <Fact label={t('ai.events.detail.wait')}>{t('ai.events.detail.waitValue', { ms: a.wait_ms.toFixed(2) })}</Fact>}
         {a.details === 'unavailable' && <Fact label={t('ai.events.detail.details')}>{t('ai.events.detail.unavailable')}</Fact>}
       </dl>
-      {access.edit && a.decision !== 'passed_late' && <SuppressForm e={e} />}
+      {edit && a.decision !== 'passed_late' && (cluster ? (
+        <Button variant="light" component="a" href={`${clusterBase(cluster.id)}/ai-shield/events?event=${encodeURIComponent(e.event_id)}`}>
+          {t('clusters.every.exception', { name: cluster.name })}
+        </Button>
+      ) : (
+        <SuppressForm e={e} />
+      ))}
       <details>
         <summary>{t('ai.events.detail.raw')}</summary>
         <pre className={fw.raw}>{JSON.stringify(e, null, 2)}</pre>
@@ -175,6 +186,11 @@ export const EventsPage = () => {
   const [asked, setAsked] = useState(() => ({ filters: EMPTY, page: 1, now: Date.now() }));
   const [open, setOpen] = useState<AiEvent | null>(null);
   const [live, setLive] = useState(true);
+  // a link from Central's page of all clusters opens its event here
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('event');
+    if (id) aiApi.event(id).then((d) => setOpen(d.event), () => undefined);
+  }, []);
   const { data, error, isFetching, dataUpdatedAt } = useAiEvents(toQuery(asked.filters, asked.page, asked.now));
   const search = (e: FormEvent) => {
     e.preventDefault();
