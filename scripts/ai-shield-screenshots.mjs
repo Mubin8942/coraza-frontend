@@ -64,7 +64,8 @@ await settle();
 await shot('overview', page, { fullPage: true });
 
 await page.goto(`${base}/ui/ai-shield/events/`);
-const blocked = page.locator('tbody tr', { hasText: 'Blocked' }).first();
+// a row AI Shield blocked: its decision, the second column, says so
+const blocked = page.locator('tbody tr').filter({ has: page.locator('td:nth-child(2)', { hasText: /^Blocked$/ }) }).first();
 await blocked.waitFor();
 await settle();
 await shot('events');
@@ -73,7 +74,8 @@ await blocked.click();
 const drawer = page.locator('.mantine-Drawer-content');
 await page.getByRole('dialog', { name: 'AI Shield finding' }).waitFor();
 await settle();
-await shot('event', drawer);
+// the window, drawer open: the drawer alone is too tall for a printed page
+await shot('event');
 
 const form = drawer.locator('section', { hasText: 'Make an exception' });
 await form.scrollIntoViewIfNeeded();
