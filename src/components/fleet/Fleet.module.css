@@ -114,3 +114,29 @@
   gap: 12px;
   margin-bottom: 14px;
 }
+
+.panel {
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--c-rule);
+  border-radius: 12px;
+  background: var(--c-paper);
+}
+.panelHead {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+
+.insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.legendRow {
+  margin-top: 12px;
+}

@@ -41,7 +41,7 @@ export const samePage = (path: string) => {
 };
 
 /** Central's own page of the same kind, for all clusters together. */
-export const allClustersPage = (path: string) => /^\/(firewall\/events|ai-shield(?:\/(?:events|engine))?)\/?$/.exec(path)?.[0].replace(/\/$/, '') ?? '/dashboard';
+export const allClustersPage = (path: string) => /^\/(firewall(?:\/events)?|ai-shield(?:\/(?:events|engine))?)\/?$/.exec(path)?.[0].replace(/\/$/, '') ?? '/dashboard';
 
 export type CurrentCluster = { id: string; name: string; role: Role; gatewayUrl: string };
 /** null on an Edge, and on Central's own pages */

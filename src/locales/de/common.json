@@ -2296,7 +2296,15 @@
         "events_not_configured": "Sein Edge hat keinen Ereignisspeicher.",
         "events_unavailable": "Sein Ereignisspeicher antwortet nicht.",
         "other": "Er konnte nicht antworten."
-      }
+      },
+      "monitored": "Würde blockieren",
+      "monitoredSub": "Monitor-Modus",
+      "topThreats": "Top-Bedrohungen",
+      "noThreats": "Keine",
+      "fwLede": "Die Firewall über alle Cluster. Wählen Sie einen Cluster, um ihn zu öffnen.",
+      "traffic": "Verkehr & Bedrohungen",
+      "topCountries": "Top-Länder",
+      "topReasons": "Warum blockiert"
     }
   },
   "events": {

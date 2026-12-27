@@ -53,7 +53,7 @@ import { usePrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
 
 /** What a Central console has pages for; the rest needs a gateway. */
-const CENTRAL_PAGES = /^\/(dashboard|clusters|settings|firewall\/events|ai-shield(\/(events|engine))?|admin(\/(general|security|user-management|clusters))?)?\/?$/;
+const CENTRAL_PAGES = /^\/(dashboard|clusters|settings|firewall(\/events)?|ai-shield(\/(events|engine))?|admin(\/(general|security|user-management|clusters))?)?\/?$/;
 
 const LeaveCluster = ({ to }: { to: string }) => {
   useEffect(() => window.location.replace(`${BASE_PATH}${to}`), [to]);

@@ -17,7 +17,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { EngineMonitor } from '@/components/firewall/EngineMonitor';
+import { AllFirewallOverviewPage } from '@/components/fleet/FirewallOverview';
+import { useAllClusters } from '@/hooks/useConsoleMode';
+
+const RouteComponent = () => (useAllClusters() ? <AllFirewallOverviewPage /> : <EngineMonitor />);
 
 export const Route = createFileRoute('/firewall/')({
-  component: EngineMonitor,
+  component: RouteComponent,
 });

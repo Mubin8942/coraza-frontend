@@ -2296,7 +2296,15 @@
         "events_not_configured": "Its Edge has no event store.",
         "events_unavailable": "Its event store does not answer.",
         "other": "It could not answer."
-      }
+      },
+      "monitored": "Would block",
+      "monitoredSub": "monitor mode",
+      "topThreats": "Top threats",
+      "noThreats": "None",
+      "fwLede": "The firewall across every cluster. Pick a cluster to open it.",
+      "traffic": "Traffic & threats",
+      "topCountries": "Top countries",
+      "topReasons": "Why blocked"
     }
   },
   "events": {

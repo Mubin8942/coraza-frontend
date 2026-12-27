@@ -18,17 +18,18 @@
 import { Button } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 
-import { RangePicker, StatTile } from '@/components/charts/parts';
-import { compact, full, percent } from '@/components/charts/scale';
+import { BarList, Columns, Delta, Legend, RangePicker, Sparkline, StatTile } from '@/components/charts/parts';
+import { change, compact, full, percent } from '@/components/charts/scale';
+import { TimeChart } from '@/components/charts/TimeChart';
 import cluster from '@/components/clusters/Clusters.module.css';
 import { useClusterStatus } from '@/components/clusters/useClusters';
 import { useClusterWhy } from '@/components/clusters/useClusterWhy';
 import { type Part, useEveryCluster } from '@/components/clusters/useEveryCluster';
-import { isCategory, postureOf, sumOf } from '@/components/dashboard/groups';
+import { countryName, isCategory, isReason, postureOf, sumOf, THREAT_COLOR, THREAT_KEYS, threatsOf } from '@/components/dashboard/groups';
 import PageHeader from '@/components/page/PageHeader';
 import { aiAt, aiModeOf, type AiOverview, type AiStatus } from '@/config/ai';
 import type { ClusterStatus } from '@/config/clusters';
-import { type Bindings, type EventsOverview, fwAt, type FwStatus } from '@/config/firewall';
+import { type Bindings, type Counts, type EventsOverview, fwAt, type FwStatus, type Ranked } from '@/config/firewall';
 import { daysLeft } from '@/config/tokens';
 import { useChartRange } from '@/stores/chartRange';
 import { timeAgo } from '@/utils/relativeTime';
@@ -42,6 +43,20 @@ const SOON_DAYS = 14;
 const NONE = '–';
 const stoppedOf = (o: EventsOverview) => (o.dispositions.blocked ?? 0) + (o.dispositions.rejected ?? 0);
 const engines = (s?: FwStatus) => (s?.engines.configured ? { up: s.engines.list.filter((e) => e.reachable && e.ready).length, all: s.engines.list.length } : null);
+/** add one cluster's counts into a running fleet total */
+const addCounts = (a: Counts, b: Counts): Counts => {
+  const out: Counts = { ...a };
+  for (const k of Object.keys(b) as (keyof Counts)[]) out[k] = (out[k] ?? 0) + (b[k] ?? 0);
+  return out;
+};
+/** merge each cluster's ranked list into one, summed by key, biggest first */
+const mergeRanked = (lists: Ranked[][]): Ranked[] => {
+  const m: Record<string, number> = {};
+  for (const l of lists) for (const r of l) m[r.key] = (m[r.key] ?? 0) + r.n;
+  return Object.entries(m)
+    .map(([key, n]) => ({ key, n }))
+    .sort((x, y) => y.n - x.n);
+};
 
 type CardProps = { events: Part<EventsOverview>; fw: Part<FwStatus>; routes: Part<Bindings>; ai: Part<AiStatus>; found: Part<AiOverview>; st?: ClusterStatus; again: () => void };
 const ClusterCard = ({ events, fw, routes, ai, found, st, again }: CardProps) => {
@@ -142,9 +157,43 @@ const Cards = () => {
   const ok = live && events.filter((p) => live[p.c.id]?.ok).length;
   const counted = events.filter((p) => p.data);
   const requests = counted.reduce((n, p) => n + sumOf(p.data!.dispositions), 0);
-  const stopped = counted.reduce((n, p) => n + stoppedOf(p.data!), 0);
   const known = fw.map((p) => engines(p.data)).filter((e) => e !== null);
   const some = counted.length > 0;
+  const period = t(`charts.period.${range}`);
+  // everything the fleet saw, summed across the clusters that answered
+  const disp = counted.reduce<Counts>((a, p) => addCounts(a, p.data!.dispositions), {});
+  const prev = counted.reduce<Counts>((a, p) => addCounts(a, p.data!.previous), {});
+  const before = sumOf(prev);
+  const now = threatsOf(disp);
+  const monitored = disp.monitored ?? 0;
+  // AI Shield across the fleet, and the attack types / sources seen everywhere
+  const aiCounted = found.filter((p) => p.data);
+  const aiWould = aiCounted.reduce((n, p) => n + (p.data!.decisions.would_block ?? 0) + (p.data!.decisions.blocked ?? 0), 0);
+  const topCats = mergeRanked(counted.map((p) => p.data!.categories)).slice(0, 6);
+  const topCountries = mergeRanked(counted.map((p) => p.data!.countries)).slice(0, 6);
+  const topReasons = mergeRanked(counted.map((p) => p.data!.reasons)).slice(0, 6);
+  // one shared timeline: the clusters share the range, so align their last buckets
+  const tls = counted.map((p) => p.data!.timeline);
+  const len = tls.length ? Math.min(...tls.map((x) => x.length)) : 0;
+  const step = counted[0]?.data!.window.step ?? 0;
+  const tail = <T,>(a: T[]) => a.slice(a.length - len);
+  const times = len ? tail(tls[0]).map((x) => x.t) : [];
+  const series = Array.from({ length: len }, (_, i) => {
+    const th = { blocked: 0, allowed: 0, flagged: 0 };
+    let requestsAt = 0;
+    for (const tl of tls) {
+      const d = tail(tl)[i]?.d;
+      if (!d) continue;
+      requestsAt += sumOf(d);
+      const x = threatsOf(d);
+      th.blocked += x.blocked;
+      th.allowed += x.allowed;
+      th.flagged += x.flagged;
+    }
+    return { requests: requestsAt, ...th };
+  });
+  const threatSeries = THREAT_KEYS.map((k) => ({ key: k, label: t(`overview.security.threat.${k}`), color: THREAT_COLOR[k] }));
+  const fetching = events.some((p) => p.fetching);
   return (
     <>
       <div className={classes.bar}>
@@ -152,10 +201,72 @@ const Cards = () => {
       </div>
       <div className={classes.kpis}>
         <StatTile label={t('clusters.title')} value={ok === undefined ? '·' : `${ok} / ${events.length}`} sub={t('clusters.every.answering')} />
-        <StatTile label={t('clusters.every.requests')} value={some ? compact(requests) : NONE} sub={t('clusters.every.counted', { n: counted.length, total: events.length })} />
-        <StatTile label={t('clusters.every.blocked')} value={some ? full(stopped) : NONE} dot="var(--viz-blocked)" sub={some && t('overview.security.kpi.blockedSub', { pct: percent(stopped, requests) })} />
+        <StatTile
+          label={t('clusters.every.requests')}
+          value={some ? compact(requests) : NONE}
+          sub={some ? <Delta value={change(requests, before)} upIsGood={null} period={period} /> : t('clusters.every.counted', { n: counted.length, total: events.length })}
+          foot={some && <Sparkline values={series.map((x) => x.requests)} />}
+        />
+        <StatTile
+          label={t('clusters.every.blocked')}
+          value={some ? full(now.blocked) : NONE}
+          dot="var(--viz-blocked)"
+          sub={some && t('overview.security.kpi.blockedSub', { pct: percent(now.blocked, requests) })}
+          foot={some && <Columns values={series.map((x) => x.blocked)} color="var(--viz-blocked)" />}
+        />
+        <StatTile label={t('clusters.every.monitored')} value={some ? full(monitored) : NONE} dot="var(--viz-flagged)" sub={t('clusters.every.monitoredSub')} />
+        <StatTile label={t('ai.navGroup')} value={aiCounted.length ? full(aiWould) : NONE} dot="var(--viz-allowed)" sub={t('ai.overview.kpi.wouldBlock')} />
         <StatTile label={t('clusters.every.engines')} value={known.length ? `${known.reduce((n, e) => n + e.up, 0)} / ${known.reduce((n, e) => n + e.all, 0)}` : NONE} sub={t('clusters.every.enginesSub')} />
       </div>
+      {some && (
+        <section className={classes.panel}>
+          <h2 className={classes.panelHead}>{t('clusters.every.traffic')}</h2>
+          <TimeChart
+            times={times}
+            values={series}
+            step={step}
+            range={range}
+            label={t('overview.security.timeline.label')}
+            empty={t('overview.security.timeline.empty')}
+            fetching={fetching}
+            panels={[
+              { label: t('overview.security.timeline.requests'), kind: 'area', height: 84, series: [{ key: 'requests', label: t('overview.security.timeline.requests'), color: 'var(--viz-traffic)' }] },
+              { label: t('overview.security.timeline.threats'), kind: 'stack', height: 120, series: threatSeries },
+            ]}
+          />
+          <div className={classes.legendRow}>
+            <Legend items={threatSeries.map((s) => ({ ...s, value: full(now[s.key]) }))} />
+          </div>
+        </section>
+      )}
+      {some && (
+        <div className={classes.insights}>
+          <section className={classes.panel}>
+            <h2 className={classes.panelHead}>{t('clusters.every.topThreats')}</h2>
+            {topCats.length ? (
+              <BarList rows={topCats.map((x) => ({ key: x.key, label: isCategory(x.key) ? t(`overview.security.category.${x.key}`) : x.key, value: x.n }))} />
+            ) : (
+              <p className={classes.quiet}>{t('clusters.every.noThreats')}</p>
+            )}
+          </section>
+          <section className={classes.panel}>
+            <h2 className={classes.panelHead}>{t('clusters.every.topReasons')}</h2>
+            {topReasons.length ? (
+              <BarList rows={topReasons.map((x) => ({ key: x.key, label: isReason(x.key) ? t(`overview.security.reason.${x.key}`) : x.key, value: x.n }))} color="var(--viz-flagged)" />
+            ) : (
+              <p className={classes.quiet}>{t('clusters.every.noThreats')}</p>
+            )}
+          </section>
+          <section className={classes.panel}>
+            <h2 className={classes.panelHead}>{t('clusters.every.topCountries')}</h2>
+            {topCountries.length ? (
+              <BarList rows={topCountries.map((x) => ({ key: x.key, label: countryName(x.key), value: x.n }))} color="var(--viz-traffic)" />
+            ) : (
+              <p className={classes.quiet}>{t('clusters.every.noThreats')}</p>
+            )}
+          </section>
+        </div>
+      )}
       <div className={classes.cards}>
         {events.map((p, i) => (
           <ClusterCard

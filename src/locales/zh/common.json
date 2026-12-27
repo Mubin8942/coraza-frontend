@@ -2296,7 +2296,15 @@
         "events_not_configured": "其 Edge 没有事件存储。",
         "events_unavailable": "其事件存储无响应。",
         "other": "它无法应答。"
-      }
+      },
+      "monitored": "将会拦截",
+      "monitoredSub": "监控模式",
+      "topThreats": "主要威胁",
+      "noThreats": "无",
+      "fwLede": "所有集群的防火墙。选择一个集群以打开。",
+      "traffic": "流量与威胁",
+      "topCountries": "主要国家/地区",
+      "topReasons": "拦截原因"
     }
   },
   "events": {

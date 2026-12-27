@@ -2296,7 +2296,15 @@
         "events_not_configured": "Edge’inin olay deposu yok.",
         "events_unavailable": "Olay deposu yanıt vermiyor.",
         "other": "Yanıt veremedi."
-      }
+      },
+      "monitored": "Engellerdi",
+      "monitoredSub": "izleme modu",
+      "topThreats": "Başlıca tehditler",
+      "noThreats": "Yok",
+      "fwLede": "Tüm kümelerde güvenlik duvarı. Açmak için bir küme seçin.",
+      "traffic": "Trafik ve tehditler",
+      "topCountries": "Başlıca ülkeler",
+      "topReasons": "Engelleme nedeni"
     }
   },
   "events": {

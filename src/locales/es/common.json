@@ -2296,7 +2296,15 @@
         "events_not_configured": "Su Edge no tiene almacén de eventos.",
         "events_unavailable": "Su almacén de eventos no responde.",
         "other": "No pudo responder."
-      }
+      },
+      "monitored": "Bloquearía",
+      "monitoredSub": "modo monitor",
+      "topThreats": "Principales amenazas",
+      "noThreats": "Ninguna",
+      "fwLede": "El firewall en todos los clústeres. Elija un clúster para abrirlo.",
+      "traffic": "Tráfico y amenazas",
+      "topCountries": "Principales países",
+      "topReasons": "Motivo del bloqueo"
     }
   },
   "events": {

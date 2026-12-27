@@ -29,7 +29,6 @@ import { useAccess } from '@/hooks/useAccess';
 import { useAllClusters } from '@/hooks/useConsoleMode';
 import IconTuning from '~icons/tabler/adjustments';
 import IconAiShield from '~icons/tabler/brain';
-import IconEngine from '~icons/tabler/cpu';
 import IconDashboard from '~icons/tabler/layout-dashboard';
 import IconEvents from '~icons/tabler/list-search';
 import IconAccess from '~icons/tabler/map-pin-off';
@@ -182,14 +181,20 @@ export const Navbar = () => {
         <>
           <NavbarLink to="/dashboard" active={isUnder('/dashboard')} label={t('sources.dashboard')} classNames={linkClasses} leftSection={<IconDashboard aria-hidden focusable="false" />} />
           <NavbarLink to="/clusters" active={isUnder('/clusters')} label={t('clusters.title')} classNames={linkClasses} leftSection={<IconClusters aria-hidden focusable="false" />} />
-          {access.events && <LinkGroup title={t('firewall.navGroup')} path={path} links={[{ to: '/firewall/events', label: t('firewall.nav.events'), icon: IconEvents }]} />}
+          <LinkGroup
+            title={t('firewall.navGroup')}
+            path={path}
+            links={[
+              { to: '/firewall', label: t('firewall.nav.overview'), icon: IconFirewall },
+              ...(access.events ? [{ to: '/firewall/events', label: t('firewall.nav.events'), icon: IconEvents }] : []),
+            ]}
+          />
           <LinkGroup
             title={t('ai.navGroup')}
             path={path}
             links={[
               { to: '/ai-shield', label: t('ai.nav.overview'), icon: IconAiShield },
               ...(access.events ? [{ to: '/ai-shield/events', label: t('ai.nav.events'), icon: IconEvents }] : []),
-              ...(access.manageUsers ? [{ to: '/ai-shield/engine', label: t('clusters.every.engine'), icon: IconEngine }] : []),
             ]}
           />
         </>

@@ -41,8 +41,8 @@ describe('samePage', () => {
 
 describe('allClustersPage', () => {
   it('keeps the pages Central has for all clusters, and opens the dashboard for the rest', () => {
-    for (const p of ['/firewall/events', '/ai-shield', '/ai-shield/events', '/ai-shield/engine']) expect(allClustersPage(p)).toBe(p);
+    for (const p of ['/firewall', '/firewall/events', '/ai-shield', '/ai-shield/events', '/ai-shield/engine']) expect(allClustersPage(p)).toBe(p);
     expect(allClustersPage('/ai-shield/')).toBe('/ai-shield');
-    for (const p of ['/', '/routes', '/firewall', '/ai-shield/tuning', '/firewall/events/x']) expect(allClustersPage(p)).toBe('/dashboard');
+    for (const p of ['/', '/routes', '/ai-shield/tuning', '/firewall/events/x']) expect(allClustersPage(p)).toBe('/dashboard');
   });
 });
