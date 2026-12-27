@@ -827,14 +827,16 @@
       "security": "Security",
       "users": "User Management",
       "engine": "Coraza 引擎",
-      "aiEngine": "AI Shield 引擎"
+      "aiEngine": "AI Shield 引擎",
+      "central": "Central 访问"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "此控制台在何处找到网关、事件存储和 Coraza 引擎，以及它们各自的状态。",
-      "aiEngine": "此控制台在何处找到 AI Shield 引擎（open-appsec），以及它们各自的状态。"
+      "aiEngine": "此控制台在何处找到 AI Shield 引擎（open-appsec），以及它们各自的状态。",
+      "central": "哪些 Central 控制台可以访问此集群，以及各自的权限范围。"
     },
     "general": {
       "consoleTitle": "Console",
@@ -1068,6 +1070,61 @@
         "name": "请使用字母、数字、空格、点、连字符和下划线（最多 64 个）。",
         "environment": "环境名称无效。"
       }
+    },
+    "central": {
+      "title": "令牌",
+      "lede": "Central 只能通过此控制台并使用此列表中的令牌访问该集群。网关、etcd 和 OpenSearch 均保留在集群内部。每个请求都会记录使用 Central 的人员姓名。",
+      "empty": "尚无令牌。创建一个以将此集群添加到 Central 控制台。",
+      "create": "创建令牌",
+      "editTitle": "编辑令牌：{{name}}",
+      "name": "名称",
+      "permission": "权限：Central 在此集群中的最高权限",
+      "roleHint": {
+        "viewer": "仅查看。不能更改，也看不到事件详情。",
+        "editor": "添加和更改路由、服务、上游、策略规则和 AI Shield 例外；读取事件。不能删除、更改模式、使用紧急开关或保存 Lua 代码。",
+        "admin": "此集群中的所有操作：删除、阻断或监控模式、访问列表、紧急开关、开启或关闭 AI Shield。"
+      },
+      "expires": "到期",
+      "inDays": "{{count}} 天后",
+      "sources": "仅允许来自（可选）",
+      "sourcesHint": "此控制台所看到的地址或网段。",
+      "never": "无论何种权限，Central 都不能更改此控制台自身的用户、连接或令牌。这些只能在此处更改。",
+      "created": {
+        "title": "令牌已创建",
+        "text": "请立即复制：仅显示一次。然后在 Central 中使用这两个值添加此集群。",
+        "token": "{{name}} 的令牌 · {{role}} · {{date}} 到期",
+        "address": "此控制台的地址（供 Central 使用）",
+        "done": "完成",
+        "tokenNever": "{{name}} 的令牌 · {{role}} · 永不过期"
+      },
+      "changed": "{{name}} 已更改。令牌本身保持不变。",
+      "token": "令牌",
+      "most": "最高权限",
+      "createdHead": "创建时间",
+      "lastUsed": "上次使用",
+      "from": "仅来自 {{list}}",
+      "left_one": "剩余 {{count}} 天",
+      "left_other": "剩余 {{count}} 天",
+      "expired": "已于 {{date}} 过期",
+      "revoked": "已于 {{date}} 吊销",
+      "revoke": "吊销",
+      "revokeTitle": "吊销令牌：{{name}}",
+      "revokeText": "Central 将在数秒内失去对此集群的访问权限。此操作无法撤销；您可以创建新令牌。网关继续运行并提供保护。",
+      "revokedDone": "{{name}} 已吊销。",
+      "lower": "使用 Central 的人员将获得自身角色与令牌角色中较低的权限：管理员使用查看者令牌时只能查看。",
+      "errors": {
+        "load": "无法读取令牌。",
+        "generic": "操作未成功，请重试。",
+        "name": "以字母或数字开头，其后可用字母、数字、空格、点、连字符和下划线（最多 40 个）。",
+        "expiresAt": "请选择新的到期日期。",
+        "sources": "请输入类似 10.20.4.11 的地址或 10.20.0.0/16 的网段。",
+        "exists": "已存在同名令牌。",
+        "too_many": "已有 20 个令牌。请先吊销一个。",
+        "token_revoked": "此令牌已被吊销。",
+        "not_found": "此令牌已不存在。"
+      },
+      "neverExpires": "永不",
+      "neverHint": "在被吊销之前一直有效。请限制其使用来源。"
     }
   },
   "prefs": {

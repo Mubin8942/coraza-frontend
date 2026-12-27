@@ -827,14 +827,16 @@
       "security": "Security",
       "users": "User Management",
       "engine": "Motor Coraza",
-      "aiEngine": "Motor AI Shield"
+      "aiEngine": "Motor AI Shield",
+      "central": "Acceso de Central"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Dónde encuentra esta consola la pasarela, el almacén de eventos y los motores Coraza, y el estado de cada uno.",
-      "aiEngine": "Dónde encuentra esta consola los motores AI Shield (open-appsec), y el estado de cada uno."
+      "aiEngine": "Dónde encuentra esta consola los motores AI Shield (open-appsec), y el estado de cada uno.",
+      "central": "Qué consolas Central pueden acceder a este clúster y cuánto puede hacer cada una."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1068,6 +1070,61 @@
         "name": "Use letras, cifras, espacios, puntos, guiones y guiones bajos (hasta 64).",
         "environment": "No es un nombre de entorno válido."
       }
+    },
+    "central": {
+      "title": "Tokens",
+      "lede": "Central accede a este clúster solo a través de esta consola, con un token de esta lista. La pasarela, etcd y OpenSearch permanecen dentro del clúster. Cada solicitud se registra con el nombre de quien usa Central.",
+      "empty": "Aún no hay tokens. Cree uno para añadir este clúster a una consola Central.",
+      "create": "Crear token",
+      "editTitle": "Editar token: {{name}}",
+      "name": "Nombre",
+      "permission": "Permiso: lo máximo que Central puede hacer en este clúster",
+      "roleHint": {
+        "viewer": "Solo ver. Sin cambios ni detalles de eventos.",
+        "editor": "Añadir y cambiar rutas, servicios, upstreams, reglas de políticas y excepciones de AI Shield; leer eventos. No puede borrar, cambiar un modo, usar el interruptor de emergencia ni guardar código Lua.",
+        "admin": "Todo en este clúster: borrar, modo de bloqueo o supervisión, listas de acceso, interruptor de emergencia, AI Shield activado o no."
+      },
+      "expires": "Caduca",
+      "inDays": "En {{count}} días",
+      "sources": "Permitir solo desde (opcional)",
+      "sourcesHint": "Direcciones o redes, tal como las ve esta consola.",
+      "never": "Sea cual sea el permiso, Central nunca puede cambiar los usuarios, conexiones o tokens de esta consola. Eso solo se cambia aquí.",
+      "created": {
+        "title": "Token creado",
+        "text": "Cópielo ahora: solo se muestra una vez. Después añada este clúster en Central con ambos valores.",
+        "token": "Token para {{name}} · {{role}} · caduca el {{date}}",
+        "address": "Dirección de esta consola, para Central",
+        "done": "Listo",
+        "tokenNever": "Token para {{name}} · {{role}} · no caduca"
+      },
+      "changed": "{{name}} se ha cambiado. El token en sí sigue siendo el mismo.",
+      "token": "Token",
+      "most": "Máximo que permite",
+      "createdHead": "Creado",
+      "lastUsed": "Último uso",
+      "from": "Solo desde {{list}}",
+      "left_one": "Queda {{count}} día",
+      "left_other": "Quedan {{count}} días",
+      "expired": "Caducó el {{date}}",
+      "revoked": "Revocado el {{date}}",
+      "revoke": "Revocar",
+      "revokeTitle": "Revocar token: {{name}}",
+      "revokeText": "Central pierde el acceso a este clúster en segundos. No se puede deshacer; puede crear un token nuevo. La pasarela sigue funcionando y protegiendo.",
+      "revokedDone": "{{name}} se ha revocado.",
+      "lower": "Quien usa Central obtiene el menor entre su propio rol y el del token: un administrador con un token de solo lectura solo puede ver.",
+      "errors": {
+        "load": "No se pudieron leer los tokens.",
+        "generic": "No funcionó. Inténtelo de nuevo.",
+        "name": "Empiece con letra o cifra; después letras, cifras, espacios, puntos, guiones y guiones bajos (hasta 40).",
+        "expiresAt": "Elija una nueva fecha de caducidad.",
+        "sources": "Introduzca direcciones como 10.20.4.11 o redes como 10.20.0.0/16.",
+        "exists": "Ya existe un token con este nombre.",
+        "too_many": "Ya hay 20 tokens. Revoque uno primero.",
+        "token_revoked": "Este token se revocó entretanto.",
+        "not_found": "Este token ya no existe."
+      },
+      "neverExpires": "Nunca",
+      "neverHint": "Funciona hasta que alguien lo revoque. Limite desde dónde puede usarse."
     }
   },
   "prefs": {

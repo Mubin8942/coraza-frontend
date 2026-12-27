@@ -24,14 +24,15 @@ import tabs from '@/components/plugins/PluginManagement.module.css';
 
 import { useConsoleUsers } from './useConsoleUsers';
 
-export type AdminTab = 'general' | 'security' | 'users' | 'engine' | 'aiEngine';
+export type AdminTab = 'general' | 'security' | 'users' | 'engine' | 'aiEngine' | 'central';
 
-const TABS: { key: AdminTab; to: '/admin/general' | '/admin/security' | '/admin/user-management' | '/admin/engine' | '/admin/ai-shield-engine' }[] = [
+const TABS: { key: AdminTab; to: '/admin/general' | '/admin/security' | '/admin/user-management' | '/admin/engine' | '/admin/ai-shield-engine' | '/admin/central' }[] = [
   { key: 'general', to: '/admin/general' },
   { key: 'security', to: '/admin/security' },
   { key: 'users', to: '/admin/user-management' },
   { key: 'engine', to: '/admin/engine' },
   { key: 'aiEngine', to: '/admin/ai-shield-engine' },
+  { key: 'central', to: '/admin/central' },
 ];
 
 export const AdminHeader = ({ active }: { active: AdminTab }) => {

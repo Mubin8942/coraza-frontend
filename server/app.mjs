@@ -30,6 +30,7 @@ import { isRole, PERMISSIONS, roleAllows, ROLES, temporaryPassword, withAccess }
 import { defaultSettings, domainAllowed, readPrefs, SETTINGS_KEY, validatePrefs, validateSettings } from './settings.mjs';
 import { isValidId, isValidUsername, StoreUnavailableError } from './store.mjs';
 import { OidcError, randomToken } from './oidc.mjs';
+import { bearsToken, createTokens } from './tokens.mjs';
 
 const ADMIN_PREFIX = '/apisix/admin';
 const SESSION_COOKIE = 'console_session';
@@ -76,6 +77,8 @@ export const createApp = (cfg, deps) => {
   const userCache = new Map();
   const firewall = createFirewall(cfg, { now, store: deps.store, ...deps.firewall });
   const appsec = createAppsec(cfg, { now, store: deps.store, admin: firewall.admin, events: firewall.events, ...deps.appsec });
+
+  const tokens = createTokens({ store: deps.store, now, log });
 
   // ---------- helpers ----------
   const securityHeaders = (res) => {
@@ -191,6 +194,17 @@ export const createApp = (cfg, deps) => {
     const s = await readSession(req);
     // named in the request's log line
     if (s) req.consoleUser = s.name;
+    return s;
+  };
+  /**
+   * Who is calling an endpoint that a Central console may use as well: the
+   * holder of a token, or the person signed in here. A request that bears a
+   * token is judged by the token alone, whatever cookie comes with it.
+   */
+  const getCaller = async (req) => {
+    if (!bearsToken(req)) return getSession(req);
+    const s = await tokens.authenticate(req, clientIp(req));
+    req.consoleUser = s.name;
     return s;
   };
   const readSession = async (req) => {
@@ -530,18 +544,31 @@ export const createApp = (cfg, deps) => {
       }
     }
 
+    // what a Central console asks first: which cluster this is, and what its token may do here
+    if (sub === '/edge') {
+      if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
+      if (!bearsToken(req)) return json(res, 401, { error: 'token_invalid' });
+      const s = await getCaller(req);
+      return json(res, 200, { mode: 'edge', api: 1, version: cfg.appVersion || '', cluster: deps.connections?.view().cluster || { name: '', environment: '' }, role: s.role, appsec: !!cfg.firewall?.appsecUrl });
+    }
+
     const connections = /^\/connections(\/|$)/.test(sub);
-    if (connections || sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general') {
+    const tokenAdmin = /^\/tokens(\/|$)/.test(sub);
+    if (connections || tokenAdmin || sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general') {
       const s = await getSession(req);
       if (!s) return json(res, 401, { error: 'unauthenticated' });
       if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
       if (!s.active || s.role !== 'admin') return json(res, 403, { error: 'forbidden' });
-      if (connections) {
-        if (!deps.connections) return json(res, 404, { error: 'not_found' });
+      if (connections || tokenAdmin) {
+        if (connections && !deps.connections) return json(res, 404, { error: 'not_found' });
         if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
         try {
           const audit = (e) => log({ ...e, by: s.name, ip: clientIp(req) });
-          return json(res, 200, await deps.connections.handle({ method: req.method, sub: sub.slice('/connections'.length), s, readJson: (max) => readJson(req, max), audit }));
+          const ctx = { method: req.method, s, readJson: (max) => readJson(req, max), audit };
+          const body = connections
+            ? await deps.connections.handle({ ...ctx, sub: sub.slice('/connections'.length) })
+            : await tokens.handle({ ...ctx, sub: sub.slice('/tokens'.length) });
+          return json(res, 200, body);
         } catch (e) {
           if (!(e instanceof FwError)) throw e;
           return json(res, e.status, { error: e.code, detail: e.detail });
@@ -570,7 +597,7 @@ export const createApp = (cfg, deps) => {
 
   // ---------- Admin API gateway ----------
   const handleAdmin = async (req, res, pathname, search) => {
-    const s = await getSession(req);
+    const s = await getCaller(req);
     const noGateway = () => json(res, 503, { error_msg: 'this console is not connected to a gateway yet: an administrator adds it under Admin Area > Coraza Engine' });
     if (s) {
       if (s.mustChangePassword) return json(res, 403, { error_msg: 'password change required' });
@@ -626,7 +653,7 @@ export const createApp = (cfg, deps) => {
 
   // ---------- API firewall ----------
   const handleFirewall = async (req, res, sub, url) => {
-    const s = await getSession(req);
+    const s = await getCaller(req);
     if (!s) return json(res, 401, { error: 'unauthenticated' });
     if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
     if (!s.active || !s.role) return json(res, 403, { error: 'forbidden' });
@@ -694,8 +721,8 @@ export const createApp = (cfg, deps) => {
       }
       return json(res, 404, { error: 'not_found' });
     } catch (e) {
-      // the guard could not ask the gateway whether an object is a policy
-      if (e instanceof FwError) return json(res, e.status, { error: e.code, error_msg: 'admin API unavailable' });
+      // a token that is not accepted, or the guard could not ask the gateway whether an object is a policy
+      if (e instanceof FwError) return json(res, e.status, { error: e.code, detail: bearsToken(req) ? e.detail : undefined, error_msg: /^(token|source)_/.test(e.code) ? 'this token is not accepted' : 'admin API unavailable' });
       if (e instanceof StoreUnavailableError) {
         log({ event: 'store_error', error: e.message });
         if (!res.headersSent) return json(res, 503, { error: 'store_unavailable', error_msg: 'user store unavailable' });

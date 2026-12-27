@@ -827,14 +827,16 @@
       "security": "Security",
       "users": "User Management",
       "engine": "Coraza-Engine",
-      "aiEngine": "AI-Shield-Engine"
+      "aiEngine": "AI-Shield-Engine",
+      "central": "Central-Zugang"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Wo diese Konsole das Gateway, den Ereignisspeicher und die Coraza-Engines findet, und deren Zustand.",
-      "aiEngine": "Wo diese Konsole die AI-Shield-Engines (open-appsec) findet, und deren Zustand."
+      "aiEngine": "Wo diese Konsole die AI-Shield-Engines (open-appsec) findet, und deren Zustand.",
+      "central": "Welche Central-Konsolen diesen Cluster erreichen dürfen und wie viel sie hier dürfen."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1068,6 +1070,61 @@
         "name": "Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 64).",
         "environment": "Das ist kein gültiger Umgebungsname."
       }
+    },
+    "central": {
+      "title": "Token",
+      "lede": "Central erreicht diesen Cluster nur über diese Konsole, mit einem Token aus dieser Liste. Gateway, etcd und OpenSearch bleiben im Cluster. Jede Anfrage wird mit dem Namen der Person protokolliert, die Central benutzt.",
+      "empty": "Noch keine Token. Erstellen Sie eines, um diesen Cluster in Central hinzuzufügen.",
+      "create": "Token erstellen",
+      "editTitle": "Token bearbeiten: {{name}}",
+      "name": "Name",
+      "permission": "Berechtigung: das Höchste, was Central in diesem Cluster darf",
+      "roleHint": {
+        "viewer": "Nur ansehen. Keine Änderungen und keine Ereignisdetails.",
+        "editor": "Routen, Services, Upstreams, Richtlinienregeln und AI-Shield-Ausnahmen hinzufügen und ändern; Ereignisse lesen. Kein Löschen, kein Moduswechsel, kein Notschalter, kein Lua-Code.",
+        "admin": "Alles in diesem Cluster: löschen, Blockier- oder Beobachtungsmodus, Zugriffslisten, Notschalter, AI Shield ein oder aus."
+      },
+      "expires": "Läuft ab",
+      "inDays": "In {{count}} Tagen",
+      "sources": "Nur zulassen von (optional)",
+      "sourcesHint": "Adressen oder Netze, wie diese Konsole sie sieht.",
+      "never": "Unabhängig von der Berechtigung kann Central nie die Benutzer, Verbindungen oder Token dieser Konsole ändern. Das geht nur hier.",
+      "created": {
+        "title": "Token erstellt",
+        "text": "Jetzt kopieren: Es wird nur einmal angezeigt. Fügen Sie dann diesen Cluster in Central mit beiden Werten hinzu.",
+        "token": "Token für {{name}} · {{role}} · läuft ab am {{date}}",
+        "address": "Adresse dieser Konsole, für Central",
+        "done": "Fertig",
+        "tokenNever": "Token für {{name}} · {{role}} · läuft nie ab"
+      },
+      "changed": "{{name}} wurde geändert. Das Token selbst bleibt gleich.",
+      "token": "Token",
+      "most": "Erlaubt höchstens",
+      "createdHead": "Erstellt",
+      "lastUsed": "Zuletzt benutzt",
+      "from": "Nur von {{list}}",
+      "left_one": "Noch {{count}} Tag",
+      "left_other": "Noch {{count}} Tage",
+      "expired": "Abgelaufen am {{date}}",
+      "revoked": "Widerrufen am {{date}}",
+      "revoke": "Widerrufen",
+      "revokeTitle": "Token widerrufen: {{name}}",
+      "revokeText": "Central verliert innerhalb von Sekunden den Zugang zu diesem Cluster. Das lässt sich nicht rückgängig machen; Sie können ein neues Token erstellen. Das Gateway läuft und schützt weiter.",
+      "revokedDone": "{{name}} wurde widerrufen.",
+      "lower": "Wer Central benutzt, erhält die niedrigere aus eigener Rolle und Token: Ein Administrator mit einem Betrachter-Token kann nur ansehen.",
+      "errors": {
+        "load": "Die Token konnten nicht gelesen werden.",
+        "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+        "name": "Mit Buchstabe oder Ziffer beginnen; danach Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 40).",
+        "expiresAt": "Wählen Sie ein neues Ablaufdatum.",
+        "sources": "Geben Sie Adressen wie 10.20.4.11 oder Netze wie 10.20.0.0/16 ein.",
+        "exists": "Ein Token mit diesem Namen gibt es bereits.",
+        "too_many": "Es gibt bereits 20 Token. Widerrufen Sie zuerst eines.",
+        "token_revoked": "Dieses Token wurde inzwischen widerrufen.",
+        "not_found": "Dieses Token existiert nicht mehr."
+      },
+      "neverExpires": "Nie",
+      "neverHint": "Es gilt, bis es widerrufen wird. Schränken Sie ein, von wo es benutzt werden darf."
     }
   },
   "prefs": {

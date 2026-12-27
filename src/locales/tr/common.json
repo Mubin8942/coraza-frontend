@@ -827,14 +827,16 @@
       "security": "Security",
       "users": "User Management",
       "engine": "Coraza Motoru",
-      "aiEngine": "AI Shield Motoru"
+      "aiEngine": "AI Shield Motoru",
+      "central": "Central erişimi"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Bu konsolun ağ geçidini, olay deposunu ve Coraza motorlarını nerede bulduğu ve her birinin durumu.",
-      "aiEngine": "Bu konsolun AI Shield motorlarını (open-appsec) nerede bulduğu ve her birinin durumu."
+      "aiEngine": "Bu konsolun AI Shield motorlarını (open-appsec) nerede bulduğu ve her birinin durumu.",
+      "central": "Hangi Central konsollarının bu kümeye erişebileceği ve burada ne kadarını yapabileceği."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1068,6 +1070,61 @@
         "name": "Harf, rakam, boşluk, nokta, tire ve alt çizgi kullanın (en çok 64).",
         "environment": "Bu geçerli bir ortam adı değil."
       }
+    },
+    "central": {
+      "title": "Belirteçler",
+      "lede": "Central bu kümeye yalnızca bu konsol üzerinden, bu listedeki bir belirteçle erişir. Ağ geçidi, etcd ve OpenSearch küme içinde kalır. Her istek, Central’ı kullanan kişinin adıyla günlüğe yazılır.",
+      "empty": "Henüz belirteç yok. Bu kümeyi bir Central konsoluna eklemek için bir tane oluşturun.",
+      "create": "Belirteç oluştur",
+      "editTitle": "Belirteci düzenle: {{name}}",
+      "name": "Ad",
+      "permission": "İzin: Central’ın bu kümede en fazla yapabileceği",
+      "roleHint": {
+        "viewer": "Yalnızca görüntüleme. Değişiklik ve olay ayrıntısı yok.",
+        "editor": "Rota, servis, upstream, ilke kuralı ve AI Shield istisnası ekleyip değiştirir; olayları okur. Silemez, mod değiştiremez, acil durum anahtarını kullanamaz, Lua kodu kaydedemez.",
+        "admin": "Bu kümede her şey: silme, engelleme veya izleme modu, erişim listeleri, acil durum anahtarı, AI Shield’i açıp kapatma."
+      },
+      "expires": "Sona erer",
+      "inDays": "{{count}} gün içinde",
+      "sources": "Yalnızca şuradan izin ver (isteğe bağlı)",
+      "sourcesHint": "Bu konsolun gördüğü şekliyle adresler veya ağlar.",
+      "never": "İzin ne olursa olsun Central, bu konsolun kendi kullanıcılarını, bağlantılarını veya belirteçlerini değiştiremez. Bunlar yalnızca burada değiştirilir.",
+      "created": {
+        "title": "Belirteç oluşturuldu",
+        "text": "Şimdi kopyalayın: yalnızca bir kez gösterilir. Ardından bu kümeyi Central’da iki değerle ekleyin.",
+        "token": "{{name}} belirteci · {{role}} · bitiş {{date}}",
+        "address": "Central için bu konsolun adresi",
+        "done": "Bitti",
+        "tokenNever": "{{name}} belirteci · {{role}} · süresi dolmaz"
+      },
+      "changed": "{{name}} değiştirildi. Belirtecin kendisi aynı kalır.",
+      "token": "Belirteç",
+      "most": "En fazla izin",
+      "createdHead": "Oluşturulma",
+      "lastUsed": "Son kullanım",
+      "from": "Yalnızca {{list}}",
+      "left_one": "{{count}} gün kaldı",
+      "left_other": "{{count}} gün kaldı",
+      "expired": "Süresi doldu: {{date}}",
+      "revoked": "İptal edildi: {{date}}",
+      "revoke": "İptal et",
+      "revokeTitle": "Belirteci iptal et: {{name}}",
+      "revokeText": "Central saniyeler içinde bu kümeye erişimi kaybeder. Geri alınamaz; yeni bir belirteç oluşturabilirsiniz. Ağ geçidi çalışmaya ve korumaya devam eder.",
+      "revokedDone": "{{name}} iptal edildi.",
+      "lower": "Central’ı kullanan kişi, kendi rolü ile belirtecin rolünden düşük olanını alır: görüntüleyici belirteci kullanan bir yönetici yalnızca bakabilir.",
+      "errors": {
+        "load": "Belirteçler okunamadı.",
+        "generic": "İşlem başarısız oldu. Yeniden deneyin.",
+        "name": "Harf veya rakamla başlayın; ardından harf, rakam, boşluk, nokta, tire ve alt çizgi (en çok 40).",
+        "expiresAt": "Yeni bir bitiş tarihi seçin.",
+        "sources": "10.20.4.11 gibi adresler veya 10.20.0.0/16 gibi ağlar girin.",
+        "exists": "Bu ada sahip bir belirteç zaten var.",
+        "too_many": "Zaten 20 belirteç var. Önce birini iptal edin.",
+        "token_revoked": "Bu belirteç bu arada iptal edildi.",
+        "not_found": "Bu belirteç artık yok."
+      },
+      "neverExpires": "Hiçbir zaman",
+      "neverHint": "Biri iptal edene kadar çalışır. Nereden kullanılabileceğini sınırlayın."
     }
   },
   "prefs": {

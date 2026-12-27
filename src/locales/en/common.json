@@ -827,14 +827,16 @@
       "security": "Security",
       "users": "User Management",
       "engine": "Coraza Engine",
-      "aiEngine": "AI Shield Engine"
+      "aiEngine": "AI Shield Engine",
+      "central": "Central access"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
       "security": "What each role may do. The console checks this on every request.",
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Where this console finds the gateway, the event store and the Coraza engines, and the state of each.",
-      "aiEngine": "Where this console finds the AI Shield engines (open-appsec), and the state of each."
+      "aiEngine": "Where this console finds the AI Shield engines (open-appsec), and the state of each.",
+      "central": "Which Central consoles may reach this cluster, and how much each may do here."
     },
     "general": {
       "consoleTitle": "Console",
@@ -1068,6 +1070,61 @@
         "name": "Use letters, digits, spaces, dots, dashes and underscores (up to 64).",
         "environment": "This is not a valid environment name."
       }
+    },
+    "central": {
+      "title": "Tokens",
+      "lede": "Central reaches this cluster only through this console, with a token from this list. The gateway, etcd and OpenSearch stay inside the cluster. Every request is logged with the name of the person using Central.",
+      "empty": "No tokens yet. Create one to add this cluster to a Central console.",
+      "create": "Create token",
+      "editTitle": "Edit token: {{name}}",
+      "name": "Name",
+      "permission": "Permission: the most Central may do in this cluster",
+      "roleHint": {
+        "viewer": "Look only. No changes, and no event details.",
+        "editor": "Add and change routes, services, upstreams, policy rules and AI Shield exceptions; read events. Cannot delete, change a mode, use the emergency switch or save Lua code.",
+        "admin": "Everything in this cluster: deleting, blocking or monitor mode, access lists, the emergency switch, AI Shield on or off."
+      },
+      "expires": "Expires",
+      "inDays": "In {{count}} days",
+      "sources": "Allow only from (optional)",
+      "sourcesHint": "Addresses or networks, as this console sees them.",
+      "never": "Whatever the permission, Central can never change this console’s own users, connections or tokens. Those are changed here only.",
+      "created": {
+        "title": "Token created",
+        "text": "Copy it now: it is shown only once. Then add this cluster in Central with both values.",
+        "token": "Token for {{name}} · {{role}} · expires {{date}}",
+        "address": "This console’s address, for Central",
+        "done": "Done",
+        "tokenNever": "Token for {{name}} · {{role}} · never expires"
+      },
+      "changed": "{{name}} is changed. The token itself stays the same.",
+      "token": "Token",
+      "most": "Most it allows",
+      "createdHead": "Created",
+      "lastUsed": "Last used",
+      "from": "Only from {{list}}",
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left",
+      "expired": "Expired {{date}}",
+      "revoked": "Revoked {{date}}",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke token: {{name}}",
+      "revokeText": "Central loses access to this cluster within seconds. This cannot be undone; you can create a new token. The gateway keeps running and protecting.",
+      "revokedDone": "{{name}} is revoked.",
+      "lower": "Someone using Central gets the lower of their own role and the token’s: an administrator using a Viewer token can only look.",
+      "errors": {
+        "load": "The tokens could not be read.",
+        "generic": "That did not work. Try again.",
+        "name": "Start with a letter or digit; then letters, digits, spaces, dots, dashes and underscores (up to 40).",
+        "expiresAt": "Choose a new expiry date.",
+        "sources": "Enter addresses like 10.20.4.11 or networks like 10.20.0.0/16.",
+        "exists": "A token with this name exists already.",
+        "too_many": "There are 20 tokens already. Revoke one first.",
+        "token_revoked": "This token was revoked in the meantime.",
+        "not_found": "This token no longer exists."
+      },
+      "neverExpires": "Never",
+      "neverHint": "It works until someone revokes it. Limit where it may be used from."
     }
   },
   "prefs": {

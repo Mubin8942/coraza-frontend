@@ -21,7 +21,7 @@ import https from 'node:https';
 const HOP_BY_HOP = new Set([
   'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te',
   'trailer', 'transfer-encoding', 'upgrade', 'host', 'cookie', 'x-api-key',
-  'x-console-request', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip',
+  'x-central-user', 'x-central-role', 'x-console-request', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip',
 ]);
 const MAX_BODY = 10 * 1024 * 1024;
 const TIMEOUT_MS = 60_000;
@@ -48,6 +48,8 @@ export const proxyAdmin = (req, res, { target, pathAndQuery, apiKey, clientIp, b
   const headers = {};
   for (const [k, v] of Object.entries(req.headers)) if (!HOP_BY_HOP.has(k)) headers[k] = v;
   headers['x-api-key'] = apiKey;
+  // a Central console's token is for this console, not for the gateway
+  if (/^Bearer edge_/i.test(headers.authorization || '')) delete headers.authorization;
   if (clientIp) headers['x-forwarded-for'] = clientIp;
   if (body !== undefined) headers['content-length'] = Buffer.byteLength(body);
   // a compressed answer could not be read here
