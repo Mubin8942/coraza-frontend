@@ -63,6 +63,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createApp } from './app.mjs';
+import { createClusters } from './clusters.mjs';
 import { createConnections } from './connections.mjs';
 import { createCrsSync, crsSyncConfig } from './crssync.mjs';
 import { createLogger } from './logger.mjs';
@@ -182,7 +183,8 @@ const cfg = {
 const connections = createConnections(cfg, { store, secret: encryptionKey, log });
 if (!encryptionKey) log({ event: 'warning', msg: 'neither SESSION_SECRET nor CONSOLE_ENCRYPTION_KEY is set: connections cannot be saved in the Admin Area, only the environment\'s are used' });
 await untilStored(() => connections.start());
-const app = createApp(cfg, { store, files, azure, connections, firewall: { crsSync } });
+const clusters = createClusters({ store, secret: encryptionKey, log });
+const app = createApp(cfg, { store, files, azure, connections, clusters, firewall: { crsSync } });
 crsSync?.start();
 
 const server = http.createServer(app);

@@ -23,7 +23,8 @@
 //  - MemoryStore: tests
 // getUser/putUser keep working for local accounts (kind 'local').
 // Kind 'meta' holds console settings ({ username: 'general', ... }), kind
-// 'token' the tokens of Central consoles (tokens.mjs).
+// 'token' the tokens of Central consoles (tokens.mjs), kind 'cluster' the
+// clusters of a Central console (clusters.mjs).
 import { readFile, rename, writeFile } from 'node:fs/promises';
 
 import { hashPassword } from './password.mjs';
@@ -65,7 +66,7 @@ class UserStore {
 }
 
 export class MemoryStore extends UserStore {
-  #users = { local: new Map(), azure: new Map(), meta: new Map(), token: new Map() };
+  #users = { local: new Map(), azure: new Map(), meta: new Map(), token: new Map(), cluster: new Map() };
   async get(kind, id) {
     const u = this.#users[kind].get(id);
     return u ? structuredClone(u) : null;
@@ -83,7 +84,7 @@ export class MemoryStore extends UserStore {
   }
 }
 
-// File layout: { "_format": 2, "local": { name: rec }, "azure": { id: rec }, "meta": { key: rec }, "token": { key: rec } }.
+// File layout: { "_format": 2, "local": { name: rec }, "azure": { id: rec }, "meta": { key: rec }, "token": { key: rec }, "cluster": { key: rec } }.
 // A file from before Microsoft accounts were stored (a flat map of local
 // accounts) is read as-is and rewritten in the new layout on the next write.
 export class FileStore extends UserStore {
@@ -98,11 +99,11 @@ export class FileStore extends UserStore {
     try {
       all = JSON.parse(await readFile(this.#file, 'utf8'));
     } catch (e) {
-      if (e.code === 'ENOENT') return { local: {}, azure: {}, meta: {}, token: {} };
+      if (e.code === 'ENOENT') return { local: {}, azure: {}, meta: {}, token: {}, cluster: {} };
       throw new StoreUnavailableError(`cannot read user file: ${e.message}`);
     }
-    if (all && all._format === 2) return { local: all.local || {}, azure: all.azure || {}, meta: all.meta || {}, token: all.token || {} };
-    return { local: all || {}, azure: {}, meta: {}, token: {} };
+    if (all && all._format === 2) return { local: all.local || {}, azure: all.azure || {}, meta: all.meta || {}, token: all.token || {}, cluster: all.cluster || {} };
+    return { local: all || {}, azure: {}, meta: {}, token: {}, cluster: {} };
   }
   #write(fn) {
     const run = this.#lock.then(async () => {
@@ -160,7 +161,7 @@ export class EtcdStore extends UserStore {
   }
   // local accounts stay where they always were
   #dir(kind) {
-    const dir = { azure: 'azure_users', meta: 'meta', token: 'tokens' }[kind] || 'users';
+    const dir = { azure: 'azure_users', meta: 'meta', token: 'tokens', cluster: 'clusters' }[kind] || 'users';
     return `${this.#prefix}/${dir}/`;
   }
   #key(kind, id) {

@@ -526,7 +526,8 @@
       "pending": "Pending"
     },
     "mode": {
-      "edge": "EDGE"
+      "edge": "EDGE",
+      "central": "CENTRAL"
     }
   },
   "overview": {
@@ -814,6 +815,11 @@
       "eyebrow": "Events",
       "title": "Not for your role",
       "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "Consola nueva",
+      "title": "Aún sin configurar",
+      "text": "Un administrador debe iniciar sesión una vez y elegir qué es esta consola. Después pulse «Comprobar de nuevo»."
     }
   },
   "admin": {
@@ -828,7 +834,8 @@
       "users": "User Management",
       "engine": "Motor Coraza",
       "aiEngine": "Motor AI Shield",
-      "central": "Acceso de Central"
+      "central": "Acceso de Central",
+      "clusters": "Clústeres"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
@@ -836,7 +843,8 @@
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Dónde encuentra esta consola la pasarela, el almacén de eventos y los motores Coraza, y el estado de cada uno.",
       "aiEngine": "Dónde encuentra esta consola los motores AI Shield (open-appsec), y el estado de cada uno.",
-      "central": "Qué consolas Central pueden acceder a este clúster y cuánto puede hacer cada una."
+      "central": "Qué consolas Central pueden acceder a este clúster y cuánto puede hacer cada una.",
+      "clusters": "Los clústeres que gestiona esta consola Central, cada uno a través de su propia consola Edge."
     },
     "general": {
       "consoleTitle": "Console",
@@ -2132,6 +2140,106 @@
       "p50": "Mediana",
       "p95": "Percentil 95",
       "ms": "{{n}} ms"
+    }
+  },
+  "clusters": {
+    "title": "Clústeres",
+    "pageLede": "El estado de cada clúster y lo que puede hacer en él.",
+    "lede": "Central no tiene pasarela, etcd ni OpenSearch propios: accede a cada clúster a través de su consola Edge, por HTTPS, con un token creado allí.",
+    "add": "Añadir clúster",
+    "editTitle": "Editar clúster: {{name}}",
+    "empty": "Aún no hay clústeres. En la consola del clúster, abra el área de administración > Central access y cree un token. Después añada el clúster aquí.",
+    "emptyOther": "Aún no hay clústeres. Los añade un administrador.",
+    "cluster": "Clúster",
+    "name": "Nombre",
+    "address": "Dirección de Edge",
+    "token": "Token",
+    "tokenHint": "Del área de administración de ese clúster > Central access.",
+    "tokenKeep": "Déjelo vacío para conservar el token guardado.",
+    "ca": "Autoridad de certificación (opcional, si es privada)",
+    "test": "Probar",
+    "testAgain": "Probar de nuevo",
+    "version": "Versión de Edge",
+    "yourRole": "Su permiso",
+    "connected": "Conectado · {{ms}} ms",
+    "lastSeen": "Último contacto: {{when}}",
+    "expires": "Caduca el {{date}}",
+    "neverExpires": "No caduca",
+    "addedDone": "{{name}} se ha añadido.",
+    "changedDone": "{{name}} se ha cambiado.",
+    "removedDone": "{{name}} se ha quitado.",
+    "removeTitle": "Quitar clúster: {{name}}",
+    "removeText": "Central olvida este clúster y su token. En el propio clúster no cambia nada. Revoque también allí el token, en Central access.",
+    "step": {
+      "reachable": "Accesible por HTTPS",
+      "reachableOk": "{{ms}} ms, certificado aceptado",
+      "edge": "Es una consola Edge",
+      "token": "Token aceptado",
+      "tokenUntil": "permite hasta {{role}}, caduca el {{date}}",
+      "tokenNever": "permite hasta {{role}}, no caduca",
+      "tokenRole": "permite hasta {{role}}"
+    },
+    "probe": {
+      "dns": "Este nombre no se conoce aquí. Revise la dirección.",
+      "refused": "Nada responde en esta dirección y puerto.",
+      "timeout": "Sin respuesta a tiempo. Un cortafuegos entre Central y este clúster puede bloquearla.",
+      "tls": "El certificado no se aceptó. Si la autoridad es privada, pegue su certificado.",
+      "forbidden_address": "Esta dirección no se puede usar.",
+      "failed": "La conexión falló.",
+      "not_edge": "Aquí no responde ninguna consola Edge. Revise la dirección y que esa consola esté actualizada.",
+      "http": "Respondió con HTTP {{status}}. Revise la dirección.",
+      "token_invalid": "Edge no reconoce este token.",
+      "token_revoked": "Este token se revocó. Cree uno nuevo en ese clúster.",
+      "token_expired": "Este token ha caducado. Renuévelo en ese clúster, en Central access.",
+      "source_not_allowed": "El token no puede usarse desde la dirección de esta consola.",
+      "source_from": "El token no puede usarse desde {{ip}}. Permita esta dirección en ese clúster, en Central access.",
+      "unreadable": "No se puede leer el token guardado: la clave de cifrado de esta consola cambió. Introduzca el token de nuevo.",
+      "down": "La consola Edge no responde ahora (HTTP {{status}}). Compruebe que esté en marcha."
+    },
+    "errors": {
+      "load": "No se pudieron leer los clústeres.",
+      "generic": "No funcionó. Inténtelo de nuevo.",
+      "changed": "Otra persona cambió este clúster entretanto. Cierre esta ventana y ábrala de nuevo.",
+      "not_found": "Este clúster se quitó entretanto.",
+      "too_many": "Ya hay 50 clústeres.",
+      "no_encryption_key": "No se pueden añadir clústeres: esta consola no tiene SESSION_SECRET para cifrar sus tokens.",
+      "name": "Use letras, cifras, espacios, puntos, guiones y guiones bajos (hasta 64).",
+      "url": "Introduzca la dirección https:// de la consola Edge, por ejemplo https://dev-rbs.robi.com.bd/ui.",
+      "token": "No es un token de una consola Edge. Empieza por edge_.",
+      "token_again": "Introduzca el token. Un token guardado solo se reutiliza para la misma dirección.",
+      "ca": "Pegue un certificado, desde BEGIN CERTIFICATE hasta END CERTIFICATE.",
+      "exists_name": "Ya existe un clúster con este nombre.",
+      "exists_url": "Ya existe un clúster con esta dirección."
+    },
+    "setup": {
+      "eyebrow": "Primer inicio · Solo administradores",
+      "title": "Configurar esta consola",
+      "lede": "Elija qué es esta consola. La conectará en la página siguiente. Puede cambiarlo en el área de administración > General mientras no haya nada conectado.",
+      "edge": {
+        "title": "Edge: gestiona un clúster",
+        "text": "Se instala en cada clúster. Se conecta a la pasarela, el almacén de eventos y los motores de este clúster.",
+        "p1": "Las conexiones se introducen en la interfaz",
+        "p2": "Todo permanece dentro de este clúster",
+        "p3": "Puede dar acceso a Central con un token revocable",
+        "go": "Continuar como Edge"
+      },
+      "central": {
+        "title": "Central: gestiona muchos clústeres",
+        "text": "Una consola para todos los clústeres. Nunca se conecta a la pasarela, etcd u OpenSearch de un clúster.",
+        "p1": "Cada clúster se añade con su dirección Edge y un token",
+        "p2": "Solo habla con la consola Edge de cada clúster, por HTTPS",
+        "p3": "Nadie puede hacer más de lo que permite el token de un clúster",
+        "go": "Continuar como Central"
+      }
+    },
+    "heldBy": {
+      "none": "Aún no hay nada conectado, así que todavía puede cambiar qué es esta consola.",
+      "connections": "Está conectada a un clúster, por lo que sigue siendo Edge. Para Central, instale una consola aparte.",
+      "clusters": "Gestiona clústeres. Quítelos todos para cambiar qué es esta consola."
+    },
+    "change": {
+      "edge": "Cambiar a Edge",
+      "central": "Cambiar a Central"
     }
   }
 }

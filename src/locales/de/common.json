@@ -526,7 +526,8 @@
       "pending": "Pending"
     },
     "mode": {
-      "edge": "EDGE"
+      "edge": "EDGE",
+      "central": "CENTRAL"
     }
   },
   "overview": {
@@ -814,6 +815,11 @@
       "eyebrow": "Events",
       "title": "Not for your role",
       "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "Neue Konsole",
+      "title": "Noch nicht eingerichtet",
+      "text": "Ein Administrator muss sich einmal anmelden und festlegen, was diese Konsole ist. Drücken Sie danach „Erneut prüfen“."
     }
   },
   "admin": {
@@ -828,7 +834,8 @@
       "users": "User Management",
       "engine": "Coraza-Engine",
       "aiEngine": "AI-Shield-Engine",
-      "central": "Central-Zugang"
+      "central": "Central-Zugang",
+      "clusters": "Cluster"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
@@ -836,7 +843,8 @@
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Wo diese Konsole das Gateway, den Ereignisspeicher und die Coraza-Engines findet, und deren Zustand.",
       "aiEngine": "Wo diese Konsole die AI-Shield-Engines (open-appsec) findet, und deren Zustand.",
-      "central": "Welche Central-Konsolen diesen Cluster erreichen dürfen und wie viel sie hier dürfen."
+      "central": "Welche Central-Konsolen diesen Cluster erreichen dürfen und wie viel sie hier dürfen.",
+      "clusters": "Die Cluster, die diese Central-Konsole verwaltet, jeder über seine eigene Edge-Konsole."
     },
     "general": {
       "consoleTitle": "Console",
@@ -2132,6 +2140,106 @@
       "p50": "Median",
       "p95": "95. Perzentil",
       "ms": "{{n}} ms"
+    }
+  },
+  "clusters": {
+    "title": "Cluster",
+    "pageLede": "Der Zustand jedes Clusters und was Sie dort dürfen.",
+    "lede": "Central hat kein eigenes Gateway, etcd oder OpenSearch: Es erreicht jeden Cluster über dessen Edge-Konsole, per HTTPS, mit einem dort erstellten Token.",
+    "add": "Cluster hinzufügen",
+    "editTitle": "Cluster bearbeiten: {{name}}",
+    "empty": "Noch keine Cluster. Öffnen Sie in der Konsole des Clusters Administration > Central-Zugang und erstellen Sie ein Token. Fügen Sie den Cluster dann hier hinzu.",
+    "emptyOther": "Noch keine Cluster. Ein Administrator fügt sie hinzu.",
+    "cluster": "Cluster",
+    "name": "Name",
+    "address": "Edge-Adresse",
+    "token": "Token",
+    "tokenHint": "Aus der Administration dieses Clusters > Central-Zugang.",
+    "tokenKeep": "Leer lassen, um das gespeicherte Token zu behalten.",
+    "ca": "Zertifizierungsstelle (optional, für eine private)",
+    "test": "Testen",
+    "testAgain": "Erneut testen",
+    "version": "Edge-Version",
+    "yourRole": "Ihre Berechtigung",
+    "connected": "Verbunden · {{ms}} ms",
+    "lastSeen": "Zuletzt erreicht: {{when}}",
+    "expires": "Läuft ab am {{date}}",
+    "neverExpires": "Läuft nie ab",
+    "addedDone": "{{name}} wurde hinzugefügt.",
+    "changedDone": "{{name}} wurde geändert.",
+    "removedDone": "{{name}} wurde entfernt.",
+    "removeTitle": "Cluster entfernen: {{name}}",
+    "removeText": "Central vergisst diesen Cluster und sein Token. Im Cluster selbst ändert sich nichts. Widerrufen Sie auch dort das Token unter Central-Zugang.",
+    "step": {
+      "reachable": "Über HTTPS erreichbar",
+      "reachableOk": "{{ms}} ms, Zertifikat akzeptiert",
+      "edge": "Es ist eine Edge-Konsole",
+      "token": "Token akzeptiert",
+      "tokenUntil": "erlaubt bis zu {{role}}, läuft ab am {{date}}",
+      "tokenNever": "erlaubt bis zu {{role}}, läuft nie ab",
+      "tokenRole": "erlaubt bis zu {{role}}"
+    },
+    "probe": {
+      "dns": "Dieser Name ist hier nicht bekannt. Prüfen Sie die Adresse.",
+      "refused": "An dieser Adresse und diesem Port antwortet nichts.",
+      "timeout": "Keine rechtzeitige Antwort. Eine Firewall zwischen Central und diesem Cluster könnte sie blockieren.",
+      "tls": "Das Zertifikat wurde nicht akzeptiert. Fügen Sie bei einer privaten Stelle deren Zertifikat ein.",
+      "forbidden_address": "Diese Adresse kann nicht verwendet werden.",
+      "failed": "Die Verbindung ist fehlgeschlagen.",
+      "not_edge": "Hier antwortet keine Edge-Konsole. Prüfen Sie die Adresse und ob die Konsole dort aktuell ist.",
+      "http": "Antwort: HTTP {{status}}. Prüfen Sie die Adresse.",
+      "token_invalid": "Die Edge-Konsole kennt dieses Token nicht.",
+      "token_revoked": "Dieses Token wurde widerrufen. Erstellen Sie in diesem Cluster ein neues.",
+      "token_expired": "Dieses Token ist abgelaufen. Erneuern Sie es in diesem Cluster unter Central-Zugang.",
+      "source_not_allowed": "Das Token darf von der Adresse dieser Konsole nicht verwendet werden.",
+      "source_from": "Das Token darf von {{ip}} nicht verwendet werden. Lassen Sie diese Adresse in diesem Cluster unter Central-Zugang zu.",
+      "unreadable": "Das gespeicherte Token ist nicht lesbar: Der Schlüssel dieser Konsole hat sich geändert. Geben Sie das Token erneut ein.",
+      "down": "Die Edge-Konsole antwortet gerade nicht (HTTP {{status}}). Prüfen Sie, ob sie läuft."
+    },
+    "errors": {
+      "load": "Die Cluster konnten nicht gelesen werden.",
+      "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+      "changed": "Jemand anderes hat diesen Cluster inzwischen geändert. Schließen Sie dieses Fenster und öffnen Sie es erneut.",
+      "not_found": "Dieser Cluster wurde inzwischen entfernt.",
+      "too_many": "Es gibt bereits 50 Cluster.",
+      "no_encryption_key": "Cluster können nicht hinzugefügt werden: Diese Konsole hat kein SESSION_SECRET, um deren Token zu verschlüsseln.",
+      "name": "Verwenden Sie Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 64).",
+      "url": "Geben Sie die https://-Adresse der Edge-Konsole ein, z. B. https://dev-rbs.robi.com.bd/ui.",
+      "token": "Das ist kein Token einer Edge-Konsole. Es beginnt mit edge_.",
+      "token_again": "Geben Sie das Token ein. Ein gespeichertes Token wird nur für dieselbe Adresse wiederverwendet.",
+      "ca": "Fügen Sie ein Zertifikat ein, von BEGIN CERTIFICATE bis END CERTIFICATE.",
+      "exists_name": "Ein Cluster mit diesem Namen existiert bereits.",
+      "exists_url": "Ein Cluster mit dieser Adresse existiert bereits."
+    },
+    "setup": {
+      "eyebrow": "Erster Start · Nur Administratoren",
+      "title": "Diese Konsole einrichten",
+      "lede": "Legen Sie fest, was diese Konsole ist. Auf der nächsten Seite verbinden Sie sie. Ändern können Sie das unter Administration > Allgemein, solange nichts verbunden ist.",
+      "edge": {
+        "title": "Edge: betreibt einen Cluster",
+        "text": "In jedem Cluster installiert. Verbindet sich mit Gateway, Ereignisspeicher und Engines dieses Clusters.",
+        "p1": "Verbindungen geben Sie in der Oberfläche ein",
+        "p2": "Alles bleibt in diesem Cluster",
+        "p3": "Kann Central mit einem widerrufbaren Token zulassen",
+        "go": "Als Edge fortfahren"
+      },
+      "central": {
+        "title": "Central: verwaltet viele Cluster",
+        "text": "Eine Konsole für alle Cluster. Sie verbindet sich nie mit Gateway, etcd oder OpenSearch eines Clusters.",
+        "p1": "Jeder Cluster wird mit Edge-Adresse und Token hinzugefügt",
+        "p2": "Sie spricht nur mit der Edge-Konsole jedes Clusters, per HTTPS",
+        "p3": "Niemand kann mehr, als das Token eines Clusters erlaubt",
+        "go": "Als Central fortfahren"
+      }
+    },
+    "heldBy": {
+      "none": "Noch ist nichts verbunden, daher können Sie das noch ändern.",
+      "connections": "Sie ist mit einem Cluster verbunden und bleibt daher Edge. Installieren Sie für Central eine eigene Konsole.",
+      "clusters": "Sie verwaltet Cluster. Entfernen Sie alle, um das zu ändern."
+    },
+    "change": {
+      "edge": "In Edge ändern",
+      "central": "In Central ändern"
     }
   }
 }

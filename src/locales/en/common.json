@@ -526,7 +526,8 @@
       "pending": "Pending"
     },
     "mode": {
-      "edge": "EDGE"
+      "edge": "EDGE",
+      "central": "CENTRAL"
     }
   },
   "overview": {
@@ -814,6 +815,11 @@
       "eyebrow": "Events",
       "title": "Not for your role",
       "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "New console",
+      "title": "Not set up yet",
+      "text": "An administrator has to sign in once and choose what this console is. Then press \"Check again\"."
     }
   },
   "admin": {
@@ -828,7 +834,8 @@
       "users": "User Management",
       "engine": "Coraza Engine",
       "aiEngine": "AI Shield Engine",
-      "central": "Central access"
+      "central": "Central access",
+      "clusters": "Clusters"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
@@ -836,7 +843,8 @@
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Where this console finds the gateway, the event store and the Coraza engines, and the state of each.",
       "aiEngine": "Where this console finds the AI Shield engines (open-appsec), and the state of each.",
-      "central": "Which Central consoles may reach this cluster, and how much each may do here."
+      "central": "Which Central consoles may reach this cluster, and how much each may do here.",
+      "clusters": "The clusters this Central console manages, each through its own Edge console."
     },
     "general": {
       "consoleTitle": "Console",
@@ -2132,6 +2140,106 @@
       "p50": "Median",
       "p95": "95th percentile",
       "ms": "{{n}} ms"
+    }
+  },
+  "clusters": {
+    "title": "Clusters",
+    "pageLede": "The state of every cluster, and what you may do there.",
+    "lede": "Central has no gateway, etcd or OpenSearch of its own: it reaches each cluster through that cluster’s Edge console, over HTTPS, with a token created there.",
+    "add": "Add cluster",
+    "editTitle": "Edit cluster: {{name}}",
+    "empty": "No clusters yet. In the cluster’s own console, open Admin Area > Central access and create a token. Then add the cluster here.",
+    "emptyOther": "No clusters yet. An administrator adds them.",
+    "cluster": "Cluster",
+    "name": "Name",
+    "address": "Edge address",
+    "token": "Token",
+    "tokenHint": "From that cluster’s Admin Area > Central access.",
+    "tokenKeep": "Leave empty to keep the saved token.",
+    "ca": "Certificate authority (optional, for a private one)",
+    "test": "Test",
+    "testAgain": "Test again",
+    "version": "Edge version",
+    "yourRole": "Your permission",
+    "connected": "Connected · {{ms}} ms",
+    "lastSeen": "Last reached {{when}}",
+    "expires": "Expires {{date}}",
+    "neverExpires": "Never expires",
+    "addedDone": "{{name}} is added.",
+    "changedDone": "{{name}} is changed.",
+    "removedDone": "{{name}} is removed.",
+    "removeTitle": "Remove cluster: {{name}}",
+    "removeText": "Central forgets this cluster and its token. Nothing changes in the cluster itself. Also revoke the token there, under Central access.",
+    "step": {
+      "reachable": "Reachable over HTTPS",
+      "reachableOk": "{{ms}} ms, certificate accepted",
+      "edge": "It is an Edge console",
+      "token": "Token accepted",
+      "tokenUntil": "allows up to {{role}}, expires {{date}}",
+      "tokenNever": "allows up to {{role}}, never expires",
+      "tokenRole": "allows up to {{role}}"
+    },
+    "probe": {
+      "dns": "This name is not known here. Check the address.",
+      "refused": "Nothing answers at this address and port.",
+      "timeout": "No answer in time. A firewall between Central and this cluster may block it.",
+      "tls": "The certificate was not accepted. For a private authority, paste its certificate.",
+      "forbidden_address": "This address cannot be used.",
+      "failed": "The connection failed.",
+      "not_edge": "No Edge console answers here. Check the address, and that the console there is up to date.",
+      "http": "It answered with HTTP {{status}}. Check the address.",
+      "token_invalid": "The Edge does not know this token.",
+      "token_revoked": "This token was revoked. Create a new one in that cluster.",
+      "token_expired": "This token has expired. Renew it in that cluster, under Central access.",
+      "source_not_allowed": "The token may not be used from this console’s address.",
+      "source_from": "The token may not be used from {{ip}}. Allow this address in that cluster, under Central access.",
+      "unreadable": "The saved token cannot be read: this console’s encryption key has changed. Enter the token again.",
+      "down": "The Edge console is not answering right now (HTTP {{status}}). Check that it is running."
+    },
+    "errors": {
+      "load": "The clusters could not be read.",
+      "generic": "That did not work. Try again.",
+      "changed": "Someone else changed this cluster in the meantime. Close this window and open it again.",
+      "not_found": "This cluster was removed in the meantime.",
+      "too_many": "There are 50 clusters already.",
+      "no_encryption_key": "Clusters cannot be added: this console has no SESSION_SECRET to encrypt their tokens with.",
+      "name": "Use letters, digits, spaces, dots, dashes and underscores (up to 64).",
+      "url": "Enter the https:// address of the Edge console, for example https://dev-rbs.robi.com.bd/ui.",
+      "token": "This is not a token of an Edge console. It starts with edge_.",
+      "token_again": "Enter the token. A saved token is only reused for the same address.",
+      "ca": "Paste a certificate, from BEGIN CERTIFICATE to END CERTIFICATE.",
+      "exists_name": "A cluster with this name exists already.",
+      "exists_url": "A cluster with this address exists already."
+    },
+    "setup": {
+      "eyebrow": "First start · Administrators only",
+      "title": "Set up this console",
+      "lede": "Choose what this console is. You connect it on the next page. You can change this in Admin Area > General until something is connected.",
+      "edge": {
+        "title": "Edge: runs one cluster",
+        "text": "Installed in each cluster. It connects to this cluster’s gateway, event store and engines.",
+        "p1": "You enter its connections in the UI",
+        "p2": "Everything stays inside this cluster",
+        "p3": "It can let Central in, with a token you can revoke",
+        "go": "Continue as Edge"
+      },
+      "central": {
+        "title": "Central: manages many clusters",
+        "text": "One console for all clusters. It never connects to a gateway, etcd or OpenSearch of a cluster.",
+        "p1": "You add each cluster by its Edge address and a token",
+        "p2": "It talks only to each cluster’s Edge, over HTTPS",
+        "p3": "Nobody can do more than the token of a cluster allows",
+        "go": "Continue as Central"
+      }
+    },
+    "heldBy": {
+      "none": "Nothing is connected yet, so you can still change what this console is.",
+      "connections": "It is connected to a cluster, so it stays an Edge. For Central, install a separate console.",
+      "clusters": "It manages clusters. Remove them all to change what this console is."
+    },
+    "change": {
+      "edge": "Change to Edge",
+      "central": "Change to Central"
     }
   }
 }

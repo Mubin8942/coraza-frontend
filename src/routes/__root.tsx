@@ -21,6 +21,7 @@ import {
   createRootRoute,
   type ErrorComponentProps,
   HeadContent,
+  Navigate,
   Outlet,
   useRouterState,
 } from '@tanstack/react-router';
@@ -31,6 +32,7 @@ import { I18nextProvider } from 'react-i18next';
 
 import { NoAccess } from '@/components/access/NoAccess';
 import { AuthGate } from '@/components/auth/AuthGate';
+import { SetupPage } from '@/components/clusters/SetupPage';
 import { SwitchBanner } from '@/components/firewall/parts';
 import { Header } from '@/components/Header';
 import { Navbar } from '@/components/Navbar';
@@ -43,6 +45,7 @@ import {
 } from '@/config/constant';
 import i18n from '@/config/i18n';
 import { useAccess } from '@/hooks/useAccess';
+import { useConsoleMode } from '@/hooks/useConsoleMode';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
@@ -50,13 +53,20 @@ import { authAtom } from '@/stores/global';
 const stripBase = (p: string) =>
   p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
 
+/** What a Central console has pages for; the rest needs a gateway. */
+const CENTRAL_PAGES = /^\/(clusters|settings|admin(\/(general|security|user-management|clusters))?)?\/?$/;
+
 /**
  * The page, or why this user cannot see it. The console server refuses the
  * same things; this only spares the user a page of failing requests.
  */
 const Page = ({ path }: { path: string }) => {
   const access = useAccess();
+  const mode = useConsoleMode();
   if (access.blocked) return <NoAccess reason={access.blocked} />;
+  if (mode === 'unset') return access.manageUsers ? <SetupPage /> : <NoAccess reason="setup" />;
+  // pages of the other kind of console, opened by a bookmark
+  if (mode === 'central' ? !CENTRAL_PAGES.test(path) : /^(\/admin)?\/clusters(\/|$)/.test(path)) return <Navigate to="/" replace />;
   // add pages are for roles that may add (opened by URL or a bookmark)
   if (/\/add$/.test(path) && !access.add) return <NoAccess reason="readOnly" />;
   if ((path === '/admin' || path.startsWith('/admin/')) && !access.manageUsers) {
@@ -73,7 +83,8 @@ const RootShell = () => {
   const path = useRouterState({ select: (s) => stripBase(s.location.pathname) });
   useDocumentTitle();
   // an account without access gets no navigation, only the explanation
-  const navbar = !access.blocked;
+  const mode = useConsoleMode();
+  const navbar = !access.blocked && mode !== 'unset';
   return (
     <>
       <HeadContent />

@@ -26,6 +26,9 @@
 import { randomInt } from 'node:crypto';
 
 export const ROLES = Object.freeze(['admin', 'editor', 'viewer']);
+const RANK = { viewer: 1, editor: 2, admin: 3 };
+/** Through Central, a person has the lower of their own role and the token's. */
+export const lowerRole = (a, b) => (RANK[a] <= RANK[b] ? a : b);
 export const isRole = (r) => typeof r === 'string' && ROLES.includes(r);
 
 const READ = new Set(['GET', 'HEAD', 'OPTIONS']);

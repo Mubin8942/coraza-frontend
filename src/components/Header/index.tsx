@@ -20,6 +20,7 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import robiLogo from '@/assets/robi-logo.svg';
+import { useConsoleMode } from '@/hooks/useConsoleMode';
 
 import classes from './Header.module.css';
 import { SettingModalBtn } from './SettingModalBtn';
@@ -39,6 +40,7 @@ type HeaderProps = {
 export const Header: FC<HeaderProps> = (props) => {
   const { opened, toggle } = props;
   const { t } = useTranslation();
+  const mode = useConsoleMode();
   return (
     <AppShell.Header>
       <Group h="100%" px="md" justify="space-between" wrap="nowrap">
@@ -55,7 +57,11 @@ export const Header: FC<HeaderProps> = (props) => {
           <Text visibleFrom="sm" className={classes.product}>
             {t('auth.console')}
           </Text>
-          <span className={classes.mode}>{t('auth.mode.edge')}</span>
+          {mode !== 'unset' && (
+            <span className={classes.mode} data-mode={mode}>
+              {t(`auth.mode.${mode}`)}
+            </span>
+          )}
         </Group>
         <Group h="100%" gap="xs" wrap="nowrap">
           <SettingModalBtn />

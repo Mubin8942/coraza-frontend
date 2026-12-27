@@ -23,14 +23,18 @@ import { useTranslation } from 'react-i18next';
 import { type ChartRange, fwApi, FwRequestError, type MonitorRange } from '@/config/firewall';
 import { queryClient } from '@/config/global';
 import type { Resources } from '@/config/i18n';
+import { useConsoleMode } from '@/hooks/useConsoleMode';
 import { authAtom } from '@/stores/global';
 import { projectsOf } from '@/stores/project';
 
 const KEY = 'firewall';
 export const refreshFirewall = () => queryClient.invalidateQueries({ queryKey: [KEY] });
 
-/** The firewall pages need the console server; without it (admin-key mode) they are hidden. */
-export const useHasFirewall = () => useAtomValue(authAtom).status === 'authenticated';
+/** The firewall pages need the console server and a gateway: hidden in admin-key mode, and on a Central console. */
+export const useHasFirewall = () => {
+  const signedIn = useAtomValue(authAtom).status === 'authenticated';
+  return useConsoleMode() === 'edge' && signedIn;
+};
 
 export const useFwStatus = () => {
   const enabled = useHasFirewall();

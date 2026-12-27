@@ -22,8 +22,11 @@ import { BASE_PATH, CONSOLE_REQUEST_HEADER } from './constant';
 
 export const AUTH_BASE = `${BASE_PATH}/auth`;
 
+/** 'unset': a new console, an administrator has to say what it is */
+export type ConsoleMode = 'edge' | 'central' | 'unset';
 export type AuthConfig = {
   mode: 'session';
+  console?: ConsoleMode;
   local: boolean;
   azure: boolean;
   /** APP_VERSION of the deployment, shown on the sign-in page */
@@ -163,6 +166,8 @@ export type GeneralSettings = {
 };
 export type ConsoleSettings = {
   general: GeneralSettings;
+  /** heldBy: why it cannot become the other kind now */
+  console: { mode: ConsoleMode; heldBy: 'connections' | 'clusters' | null };
   microsoftSignIn: boolean;
   security: {
     permissions: Record<Role, Record<Permission, boolean>>;

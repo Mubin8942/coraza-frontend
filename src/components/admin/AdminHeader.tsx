@@ -21,29 +21,32 @@ import { useTranslation } from 'react-i18next';
 
 import PageHeader from '@/components/page/PageHeader';
 import tabs from '@/components/plugins/PluginManagement.module.css';
+import { useConsoleMode } from '@/hooks/useConsoleMode';
 
 import { useConsoleUsers } from './useConsoleUsers';
 
-export type AdminTab = 'general' | 'security' | 'users' | 'engine' | 'aiEngine' | 'central';
+export type AdminTab = 'general' | 'security' | 'users' | 'engine' | 'aiEngine' | 'central' | 'clusters';
 
-const TABS: { key: AdminTab; to: '/admin/general' | '/admin/security' | '/admin/user-management' | '/admin/engine' | '/admin/ai-shield-engine' | '/admin/central' }[] = [
+const TABS: { key: AdminTab; to: '/admin/general' | '/admin/security' | '/admin/user-management' | '/admin/engine' | '/admin/ai-shield-engine' | '/admin/central' | '/admin/clusters'; only?: 'edge' | 'central' }[] = [
   { key: 'general', to: '/admin/general' },
   { key: 'security', to: '/admin/security' },
   { key: 'users', to: '/admin/user-management' },
-  { key: 'engine', to: '/admin/engine' },
-  { key: 'aiEngine', to: '/admin/ai-shield-engine' },
-  { key: 'central', to: '/admin/central' },
+  { key: 'engine', to: '/admin/engine', only: 'edge' },
+  { key: 'aiEngine', to: '/admin/ai-shield-engine', only: 'edge' },
+  { key: 'central', to: '/admin/central', only: 'edge' },
+  { key: 'clusters', to: '/admin/clusters', only: 'central' },
 ];
 
 export const AdminHeader = ({ active }: { active: AdminTab }) => {
   const { t } = useTranslation();
+  const mode = useConsoleMode();
   const { data } = useConsoleUsers();
   const pending = data?.users.filter((u) => !u.active).length ?? 0;
   return (
     <>
       <PageHeader eyebrow={t('admin.navGroup')} title={t('admin.title')} desc={t('admin.lede')} />
       <nav className={tabs.tabs} aria-label={t('admin.title')}>
-        {TABS.map((tab) => (
+        {TABS.filter((tab) => !tab.only || tab.only === mode).map((tab) => (
           <Link
             key={tab.key}
             to={tab.to}

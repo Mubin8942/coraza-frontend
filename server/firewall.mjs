@@ -329,13 +329,18 @@ export const timelineOf = (agg, w, pick) => {
 };
 export const ms = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
 
-export const request = (url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, tls = {} } = {}) =>
+export const request = (url, { method = 'GET', headers = {}, body, timeoutMs = 10_000, tls = {}, signal, maxBytes = Infinity } = {}) =>
   new Promise((resolve, reject) => {
     const u = new URL(url);
     const secure = u.protocol === 'https:';
-    const r = (secure ? https : http).request(u, { method, headers, timeout: timeoutMs, ...(secure ? tls : {}) }, (res) => {
+    const r = (secure ? https : http).request(u, { method, headers, timeout: timeoutMs, signal, ...(secure ? tls : {}) }, (res) => {
       const chunks = [];
-      res.on('data', (c) => chunks.push(c));
+      let size = 0;
+      res.on('data', (c) => {
+        size += c.length;
+        if (size > maxBytes) r.destroy(new Error('the answer is too large'));
+        else chunks.push(c);
+      });
       res.on('error', reject);
       res.on('end', () => {
         const text = Buffer.concat(chunks).toString('utf8');

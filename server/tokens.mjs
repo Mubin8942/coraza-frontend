@@ -30,7 +30,7 @@ import { BlockList, isIP } from 'node:net';
 
 import { sourceOk } from './appsec.mjs';
 import { FwError } from './firewall.mjs';
-import { isRole } from './roles.mjs';
+import { isRole, lowerRole } from './roles.mjs';
 
 const TOKEN_RE = /^edge_([0-9a-f]{12})_([A-Za-z0-9_-]{43})$/;
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._ -]{0,39}$/;
@@ -42,9 +42,7 @@ const MAX_TOKENS = 20;
 const MAX_SOURCES = 20;
 /** how long a revoked token stays in the list */
 const KEEP_REVOKED_MS = 30 * DAY;
-const RANK = { viewer: 1, editor: 2, admin: 3 };
 
-export const lowerRole = (a, b) => (RANK[a] <= RANK[b] ? a : b);
 /** Whether a request carries one of our tokens: it is then judged by that alone. */
 export const bearsToken = (req) => /^Bearer edge_/i.test(req.headers.authorization || '');
 const hashOf = (secret) => createHash('sha256').update(secret).digest('hex');
@@ -155,6 +153,7 @@ export const createTokens = ({ store, now = () => Date.now(), log = () => {} }) 
       role: person ? lowerRole(person.role, tk.role) : tk.role,
       active: true,
       displayName: '',
+      token: { name: tk.name, expiresAt: tk.expiresAt },
     };
   };
 

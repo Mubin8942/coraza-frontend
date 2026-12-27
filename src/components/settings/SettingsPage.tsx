@@ -28,6 +28,7 @@ import PageHeader from '@/components/page/PageHeader';
 import { AdminKey } from '@/components/page/SettingsModal';
 import { logout, PAGE_SIZES, type Prefs, START_PAGES, type ThemePref } from '@/config/auth';
 import { queryClient } from '@/config/global';
+import { useConsoleMode } from '@/hooks/useConsoleMode';
 import { usePrefs } from '@/hooks/usePrefs';
 import { authAtom } from '@/stores/global';
 import IconDeviceDesktop from '~icons/tabler/device-desktop';
@@ -59,6 +60,8 @@ export const SettingsPage = () => {
   const navigate = useNavigate();
   const [auth, setAuth] = useAtom(authAtom);
   const { prefs, update } = usePrefs();
+  // start page, table size and gateway are about the pages of one cluster
+  const mode = useConsoleMode();
   const [url, setUrl] = useState(prefs.gatewayUrl);
   const [urlError, setUrlError] = useState<string | null>(null);
   const user = auth.status === 'authenticated' ? auth.user : null;
@@ -123,7 +126,7 @@ export const SettingsPage = () => {
           </div>
         </section>
 
-        <section className={classes.card} aria-labelledby="prefs-work">
+        {mode !== 'central' && <section className={classes.card} aria-labelledby="prefs-work">
           <h2 id="prefs-work" className={classes.head}>
             {t('prefs.preferences')}
           </h2>
@@ -162,7 +165,7 @@ export const SettingsPage = () => {
               aria-label={t('prefs.gatewayUrl')}
             />
           </Row>
-        </section>
+        </section>}
 
         {user && (
           <section className={classes.card} aria-labelledby="prefs-account">

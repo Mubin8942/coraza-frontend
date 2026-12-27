@@ -526,7 +526,8 @@
       "pending": "Pending"
     },
     "mode": {
-      "edge": "EDGE"
+      "edge": "EDGE",
+      "central": "CENTRAL"
     }
   },
   "overview": {
@@ -814,6 +815,11 @@
       "eyebrow": "Events",
       "title": "Not for your role",
       "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "Yeni konsol",
+      "title": "Henüz kurulmadı",
+      "text": "Bir yöneticinin bir kez oturum açıp bu konsolun ne olduğunu seçmesi gerekir. Ardından “Yeniden denetle”ye basın."
     }
   },
   "admin": {
@@ -828,7 +834,8 @@
       "users": "User Management",
       "engine": "Coraza Motoru",
       "aiEngine": "AI Shield Motoru",
-      "central": "Central erişimi"
+      "central": "Central erişimi",
+      "clusters": "Kümeler"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
@@ -836,7 +843,8 @@
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "Bu konsolun ağ geçidini, olay deposunu ve Coraza motorlarını nerede bulduğu ve her birinin durumu.",
       "aiEngine": "Bu konsolun AI Shield motorlarını (open-appsec) nerede bulduğu ve her birinin durumu.",
-      "central": "Hangi Central konsollarının bu kümeye erişebileceği ve burada ne kadarını yapabileceği."
+      "central": "Hangi Central konsollarının bu kümeye erişebileceği ve burada ne kadarını yapabileceği.",
+      "clusters": "Bu Central konsolunun, her birini kendi Edge konsolu üzerinden yönettiği kümeler."
     },
     "general": {
       "consoleTitle": "Console",
@@ -2132,6 +2140,106 @@
       "p50": "Ortanca",
       "p95": "95. yüzdelik",
       "ms": "{{n}} ms"
+    }
+  },
+  "clusters": {
+    "title": "Kümeler",
+    "pageLede": "Her kümenin durumu ve orada neler yapabileceğiniz.",
+    "lede": "Central’ın kendi ağ geçidi, etcd’si veya OpenSearch’ü yoktur: her kümeye, o kümenin Edge konsolu üzerinden, HTTPS ile ve orada oluşturulan bir belirteçle erişir.",
+    "add": "Küme ekle",
+    "editTitle": "Kümeyi düzenle: {{name}}",
+    "empty": "Henüz küme yok. Kümenin kendi konsolunda Yönetim > Central erişimi sayfasını açıp bir belirteç oluşturun. Ardından kümeyi buraya ekleyin.",
+    "emptyOther": "Henüz küme yok. Bir yönetici ekler.",
+    "cluster": "Küme",
+    "name": "Ad",
+    "address": "Edge adresi",
+    "token": "Belirteç",
+    "tokenHint": "O kümenin Yönetim > Central erişimi sayfasından.",
+    "tokenKeep": "Kayıtlı belirteci korumak için boş bırakın.",
+    "ca": "Sertifika yetkilisi (isteğe bağlı, özel ise)",
+    "test": "Sına",
+    "testAgain": "Yeniden sına",
+    "version": "Edge sürümü",
+    "yourRole": "İzniniz",
+    "connected": "Bağlı · {{ms}} ms",
+    "lastSeen": "Son erişim: {{when}}",
+    "expires": "Bitiş: {{date}}",
+    "neverExpires": "Süresi dolmaz",
+    "addedDone": "{{name}} eklendi.",
+    "changedDone": "{{name}} değiştirildi.",
+    "removedDone": "{{name}} kaldırıldı.",
+    "removeTitle": "Kümeyi kaldır: {{name}}",
+    "removeText": "Central bu kümeyi ve belirtecini unutur. Kümenin kendisinde hiçbir şey değişmez. Belirteci orada, Central erişimi altında da iptal edin.",
+    "step": {
+      "reachable": "HTTPS ile erişilebilir",
+      "reachableOk": "{{ms}} ms, sertifika kabul edildi",
+      "edge": "Bir Edge konsolu",
+      "token": "Belirteç kabul edildi",
+      "tokenUntil": "en çok {{role}} izni, bitiş {{date}}",
+      "tokenNever": "en çok {{role}} izni, süresi dolmaz",
+      "tokenRole": "en çok {{role}} izni"
+    },
+    "probe": {
+      "dns": "Bu ad burada bilinmiyor. Adresi denetleyin.",
+      "refused": "Bu adres ve bağlantı noktasında yanıt yok.",
+      "timeout": "Zamanında yanıt gelmedi. Central ile bu küme arasındaki bir güvenlik duvarı engelliyor olabilir.",
+      "tls": "Sertifika kabul edilmedi. Özel bir yetkili ise sertifikasını yapıştırın.",
+      "forbidden_address": "Bu adres kullanılamaz.",
+      "failed": "Bağlantı başarısız oldu.",
+      "not_edge": "Burada yanıt veren bir Edge konsolu yok. Adresi ve oradaki konsolun güncel olduğunu denetleyin.",
+      "http": "HTTP {{status}} yanıtı geldi. Adresi denetleyin.",
+      "token_invalid": "Edge bu belirteci tanımıyor.",
+      "token_revoked": "Bu belirteç iptal edildi. O kümede yeni bir tane oluşturun.",
+      "token_expired": "Bu belirtecin süresi doldu. O kümede, Central erişimi altında yenileyin.",
+      "source_not_allowed": "Belirteç bu konsolun adresinden kullanılamaz.",
+      "source_from": "Belirteç {{ip}} adresinden kullanılamaz. Bu adrese o kümede, Central erişimi altında izin verin.",
+      "unreadable": "Kayıtlı belirteç okunamıyor: bu konsolun şifreleme anahtarı değişti. Belirteci yeniden girin.",
+      "down": "Edge konsolu şu anda yanıt vermiyor (HTTP {{status}}). Çalıştığını denetleyin."
+    },
+    "errors": {
+      "load": "Kümeler okunamadı.",
+      "generic": "İşlem başarısız oldu. Yeniden deneyin.",
+      "changed": "Bu arada başka biri bu kümeyi değiştirdi. Bu pencereyi kapatıp yeniden açın.",
+      "not_found": "Bu küme bu arada kaldırıldı.",
+      "too_many": "Zaten 50 küme var.",
+      "no_encryption_key": "Küme eklenemez: bu konsolda belirteçleri şifreleyecek bir SESSION_SECRET yok.",
+      "name": "Harf, rakam, boşluk, nokta, tire ve alt çizgi kullanın (en çok 64).",
+      "url": "Edge konsolunun https:// adresini girin, örneğin https://dev-rbs.robi.com.bd/ui.",
+      "token": "Bu bir Edge konsolu belirteci değil. edge_ ile başlar.",
+      "token_again": "Belirteci girin. Kayıtlı belirteç yalnızca aynı adres için yeniden kullanılır.",
+      "ca": "BEGIN CERTIFICATE ile END CERTIFICATE arasını içeren bir sertifika yapıştırın.",
+      "exists_name": "Bu ada sahip bir küme zaten var.",
+      "exists_url": "Bu adrese sahip bir küme zaten var."
+    },
+    "setup": {
+      "eyebrow": "İlk başlatma · Yalnızca yöneticiler",
+      "title": "Bu konsolu kurun",
+      "lede": "Bu konsolun ne olduğunu seçin. Bağlantıyı sonraki sayfada yaparsınız. Bir şey bağlanana kadar Yönetim > Genel altında değiştirebilirsiniz.",
+      "edge": {
+        "title": "Edge: tek bir kümeyi yönetir",
+        "text": "Her kümeye kurulur. Bu kümenin ağ geçidine, olay deposuna ve motorlarına bağlanır.",
+        "p1": "Bağlantıları arayüzden girersiniz",
+        "p2": "Her şey bu kümenin içinde kalır",
+        "p3": "İptal edebileceğiniz bir belirteçle Central’a izin verebilir",
+        "go": "Edge olarak devam et"
+      },
+      "central": {
+        "title": "Central: birçok kümeyi yönetir",
+        "text": "Tüm kümeler için tek konsol. Hiçbir kümenin ağ geçidine, etcd’sine veya OpenSearch’üne bağlanmaz.",
+        "p1": "Her küme, Edge adresi ve bir belirteçle eklenir",
+        "p2": "Yalnızca her kümenin Edge konsoluyla, HTTPS ile konuşur",
+        "p3": "Kimse bir kümenin belirtecinin izin verdiğinden fazlasını yapamaz",
+        "go": "Central olarak devam et"
+      }
+    },
+    "heldBy": {
+      "none": "Henüz hiçbir şey bağlı değil; bu konsolun ne olduğunu hâlâ değiştirebilirsiniz.",
+      "connections": "Bir kümeye bağlı olduğu için Edge olarak kalır. Central için ayrı bir konsol kurun.",
+      "clusters": "Kümeleri yönetiyor. Ne olduğunu değiştirmek için hepsini kaldırın."
+    },
+    "change": {
+      "edge": "Edge yap",
+      "central": "Central yap"
     }
   }
 }

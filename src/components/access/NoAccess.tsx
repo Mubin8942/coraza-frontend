@@ -32,9 +32,9 @@ import IconUserQuestion from '~icons/tabler/user-question';
 
 import classes from './NoAccess.module.css';
 
-export type NoAccessReason = 'inactive' | 'noRole' | 'readOnly' | 'adminOnly' | 'firewallEvents';
+export type NoAccessReason = 'inactive' | 'noRole' | 'readOnly' | 'adminOnly' | 'firewallEvents' | 'setup';
 
-const ICONS = { inactive: IconHourglass, noRole: IconUserQuestion, readOnly: IconLock, adminOnly: IconLock, firewallEvents: IconLock };
+const ICONS = { inactive: IconHourglass, noRole: IconUserQuestion, readOnly: IconLock, adminOnly: IconLock, firewallEvents: IconLock, setup: IconHourglass };
 
 export const NoAccess = ({ reason }: { reason: NoAccessReason }) => {
   const { t } = useTranslation();
@@ -91,6 +91,10 @@ export const NoAccess = ({ reason }: { reason: NoAccessReason }) => {
                 {t('auth.user.signOut')}
               </Button>
             </>
+          ) : reason === 'setup' ? (
+            <Button variant="gradient" onClick={() => window.location.reload()}>
+              {t('access.checkAgain')}
+            </Button>
           ) : (
             <RouteLinkBtn variant="gradient" to={'/dashboard' as never}>
               {t('access.toDashboard')}

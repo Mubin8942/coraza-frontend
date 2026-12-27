@@ -79,7 +79,13 @@ export const createVault = (secret) => {
 };
 
 // ---------- checking what an administrator typed ----------
-const text = (v, max) => (typeof v === 'string' && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v) ? v.trim() : null);
+export const text = (v, max) => (typeof v === 'string' && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v) ? v.trim() : null);
+
+/** A certificate authority as PEM, '' for none, null when it is not one. */
+export const readCa = (v) => {
+  const ca = typeof (v ?? '') === 'string' ? (v ?? '').trim() : null;
+  return ca === null || ca.length > 32 * 1024 || (ca && !/^-----BEGIN CERTIFICATE-----[\s\S]+-----END CERTIFICATE-----$/.test(ca)) ? null : ca;
+};
 
 /** Returns { value } or { error: field }. A secret that is not sent is left out. */
 export const readConnection = (kind, body) => {
@@ -103,8 +109,8 @@ export const readConnection = (kind, body) => {
     }
     if (body.verify !== undefined && typeof body.verify !== 'boolean') return { error: 'verify' };
     value.verify = body.verify !== false;
-    const ca = typeof (body.ca ?? '') === 'string' ? (body.ca ?? '').trim() : null;
-    if (ca === null || ca.length > 32 * 1024 || (ca && !/^-----BEGIN CERTIFICATE-----[\s\S]+-----END CERTIFICATE-----$/.test(ca))) return { error: 'ca' };
+    const ca = readCa(body.ca);
+    if (ca === null) return { error: 'ca' };
     value.ca = ca;
   }
   return { value };
@@ -120,11 +126,11 @@ export const isForbiddenAddress = (address) => {
 };
 
 // ---------- testing ----------
-const errorCode = (e) => {
+export const errorCode = (e) => {
   const c = e?.code || '';
   if (['ENOTFOUND', 'EAI_AGAIN', 'ENODATA'].includes(c)) return 'dns';
   if (c === 'ECONNREFUSED') return 'refused';
-  if (e?.message === 'timeout' || ['ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH'].includes(c)) return 'timeout';
+  if (e?.message === 'timeout' || e?.name === 'TimeoutError' || e?.cause?.name === 'TimeoutError' || ['ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH'].includes(c)) return 'timeout';
   if (/CERT|TLS|SSL|SIGNATURE|ALTNAME/i.test(c) || c === 'EPROTO') return 'tls';
   return 'failed';
 };
@@ -400,5 +406,11 @@ export const createConnections = (cfg, { store, secret, log = () => {}, now = ()
     throw new FwError(405, 'method_not_allowed');
   };
 
-  return { start, stop, refresh, importEnv, handle, view };
+  /** Whether this console is connected to anything, as the store says now. */
+  const inUse = async () => {
+    await refresh();
+    return Object.keys(live).length > 0;
+  };
+
+  return { start, stop, refresh, importEnv, handle, view, inUse };
 };

@@ -219,3 +219,8 @@
     padding: 4px 8px 4px 4px;
   }
 }
+.mode[data-mode='central'] {
+  border-color: #d3c4ea;
+  background: #f3eefb;
+  color: #55308f;
+}

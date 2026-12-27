@@ -25,6 +25,7 @@ import { useFwStatus, useHasFirewall } from '@/components/firewall/useFirewall';
 import { BASE_PATH } from '@/config/constant';
 import { navRoutes } from '@/config/navRoutes';
 import { useAccess } from '@/hooks/useAccess';
+import { useConsoleMode } from '@/hooks/useConsoleMode';
 import IconTuning from '~icons/tabler/adjustments';
 import IconAiShield from '~icons/tabler/brain';
 import IconEvents from '~icons/tabler/list-search';
@@ -33,6 +34,7 @@ import IconSwitch from '~icons/tabler/power';
 import IconBindings from '~icons/tabler/route-alt-left';
 import IconPolicies from '~icons/tabler/shield-cog';
 import IconAdmin from '~icons/tabler/shield-lock';
+import IconClusters from '~icons/tabler/topology-star-3';
 import IconFirewall from '~icons/tabler/wall';
 
 import classes from './Navbar.module.css';
@@ -160,9 +162,13 @@ export const Navbar = () => {
   const isUnder = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
   const access = useAccess();
   const hasFirewall = useHasFirewall();
+  const central = useConsoleMode() === 'central';
   return (
     <AppShellNavbar style={{ overflowY: 'auto' }}>
-      {navRoutes
+      {central && (
+        <NavbarLink to="/clusters" active={isUnder('/clusters')} label={t('clusters.title')} classNames={linkClasses} leftSection={<IconClusters aria-hidden focusable="false" />} />
+      )}
+      {!central && navRoutes
         .filter((r) => !r.needsConsole || hasFirewall)
         .map(({ icon: Icon, activePaths, to, label }) => (
         <NavbarLink

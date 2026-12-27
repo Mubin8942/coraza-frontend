@@ -23,7 +23,8 @@ import { useAtom } from 'jotai';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AuthRequestError, type GeneralSettings, usersApi } from '@/config/auth';
+import { AuthRequestError, type ConsoleSettings, type GeneralSettings, usersApi } from '@/config/auth';
+import { openAs, setConsoleMode } from '@/config/clusters';
 import { queryClient } from '@/config/global';
 import { authAtom } from '@/stores/global';
 
@@ -43,6 +44,24 @@ const Row = ({ label, hint, children }: { label: string; hint: string; children:
     <div className={classes.settingControl}>{children}</div>
   </div>
 );
+
+/** What this console is, and the way to the other kind while nothing depends on it. */
+const ModeRow = ({ mode, heldBy }: ConsoleSettings['console']) => {
+  const { t } = useTranslation();
+  const other = mode === 'central' ? 'edge' : 'central';
+  const change = useMutation({
+    mutationFn: () => setConsoleMode(other),
+    onSuccess: () => openAs(other),
+    onError: () => notifications.show({ message: t('clusters.errors.generic'), color: 'red' }),
+  });
+  return (
+    <Row label={t(`clusters.setup.${mode === 'central' ? 'central' : 'edge'}.title`)} hint={t(heldBy ? `clusters.heldBy.${heldBy}` : 'clusters.heldBy.none')}>
+      <Button variant="outline" color="dark" disabled={!!heldBy} loading={change.isPending || change.isSuccess} onClick={() => change.mutate()}>
+        {t(`clusters.change.${other}`)}
+      </Button>
+    </Row>
+  );
+};
 
 export const AdminGeneral = () => {
   const { t } = useTranslation();
@@ -93,7 +112,8 @@ export const AdminGeneral = () => {
     <form className={classes.stack} onSubmit={submit} aria-label={t('admin.tabs.general')}>
       <section className={classes.card}>
         <h2 className={classes.cardHead}>{t('admin.general.consoleTitle')}</h2>
-        <Row label={t('admin.general.gatewayUrl')} hint={t('admin.general.gatewayUrlHint')}>
+        <ModeRow {...data.console} />
+        {data.console.mode !== 'central' && <Row label={t('admin.general.gatewayUrl')} hint={t('admin.general.gatewayUrlHint')}>
           <TextInput
             value={form.gatewayUrl}
             onChange={(e) => set('gatewayUrl', e.currentTarget.value)}
@@ -103,7 +123,7 @@ export const AdminGeneral = () => {
             aria-label={t('admin.general.gatewayUrl')}
             spellCheck={false}
           />
-        </Row>
+        </Row>}
       </section>
 
       <section className={classes.card}>

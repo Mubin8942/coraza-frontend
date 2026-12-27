@@ -37,6 +37,8 @@ const SESSION_COOKIE = 'console_session';
 const OIDC_COOKIE = 'console_oidc';
 const CSRF_HEADER = 'x-console-request';
 const MAX_JSON = 8 * 1024;
+/** record of kind 'meta' that says what this console is */
+const CONSOLE_KEY = 'console';
 const USER_CACHE_MS = 5000;
 const MAX_USERS_LISTED = 5000;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -61,7 +63,7 @@ const CSP = [
  *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger, appVersion,
  *   firewall (see firewall.mjs)
  * }
- * deps: { store, files, azure (AzureOidc|null), now, connections (connections.mjs, which keeps adminUrl, adminKey and firewall up to date) }
+ * deps: { store, files, azure (AzureOidc|null), now, connections (connections.mjs, which keeps adminUrl, adminKey and firewall up to date), clusters (clusters.mjs) }
  */
 export const createApp = (cfg, deps) => {
   const base = cfg.basePath;
@@ -179,6 +181,31 @@ export const createApp = (cfg, deps) => {
     const value = { ...defaultSettings(cfg.sessionTtlSec / 3600), ...saved };
     settingsCache = { value, at: now() };
     return value;
+  };
+
+  /**
+   * What this console is: 'edge' runs one cluster, 'central' manages many
+   * through their Edge consoles. An administrator chooses at the first start.
+   * 'unset' until then; one that is connected already is an Edge.
+   */
+  let consoleCache = null;
+  const getConsole = async ({ fresh = false } = {}) => {
+    if (!fresh && consoleCache && now() - consoleCache.at < USER_CACHE_MS) return consoleCache.value;
+    try {
+      const saved = (await deps.store.get('meta', CONSOLE_KEY))?.mode;
+      const value = saved === 'edge' || saved === 'central' ? saved : cfg.adminUrl || (await deps.connections?.inUse()) ? 'edge' : 'unset';
+      consoleCache = { value, at: now() };
+      return value;
+    } catch (e) {
+      // it hardly ever changes: what was read last holds while the store is away
+      if (consoleCache && !fresh) return consoleCache.value;
+      throw e;
+    }
+  };
+  /** Why the console cannot become the other kind now, or null. */
+  const modeHeldBy = async (mode) => {
+    if (mode === 'central') return (await deps.clusters?.count()) ? 'clusters' : null;
+    return cfg.adminUrl || (await deps.connections?.inUse()) ? 'connections' : null;
   };
 
   const sessionCookie = async (claims) => {
@@ -377,8 +404,10 @@ export const createApp = (cfg, deps) => {
 
   const settingsView = async () => {
     const general = await getSettings({ fresh: true });
+    const mode = await getConsole({ fresh: true });
     return {
       general,
+      console: { mode, heldBy: await modeHeldBy(mode) },
       microsoftSignIn: !!deps.azure,
       security: { permissions: PERMISSIONS },
     };
@@ -395,6 +424,7 @@ export const createApp = (cfg, deps) => {
         mode: 'session',
         local: cfg.localLogin,
         azure: !!deps.azure,
+        console: await getConsole().catch(() => 'edge'),
         version: cfg.appVersion || '',
         gatewayUrl: s.gatewayUrl,
       });
@@ -547,19 +577,39 @@ export const createApp = (cfg, deps) => {
     // what a Central console asks first: which cluster this is, and what its token may do here
     if (sub === '/edge') {
       if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
+      if ((await getConsole()) === 'central') return json(res, 404, { error: 'not_edge' });
       if (!bearsToken(req)) return json(res, 401, { error: 'token_invalid' });
       const s = await getCaller(req);
-      return json(res, 200, { mode: 'edge', api: 1, version: cfg.appVersion || '', cluster: deps.connections?.view().cluster || { name: '', environment: '' }, role: s.role, appsec: !!cfg.firewall?.appsecUrl });
+      return json(res, 200, { mode: 'edge', api: 1, version: cfg.appVersion || '', cluster: deps.connections?.view().cluster || { name: '', environment: '' }, role: s.role, appsec: !!cfg.firewall?.appsecUrl, token: s.token });
+    }
+
+    const clusters = /^\/clusters(\/|$)/.test(sub);
+    if (clusters) {
+      const s = await getSession(req);
+      if (!s) return json(res, 401, { error: 'unauthenticated' });
+      if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
+      // everyone with a role sees them; only administrators change them
+      if (!s.active || !s.role || (req.method !== 'GET' && s.role !== 'admin')) return json(res, 403, { error: 'forbidden' });
+      if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+      if (!deps.clusters || (await getConsole()) !== 'central') return json(res, 409, { error: 'not_central' });
+      try {
+        const audit = (e) => log({ ...e, by: s.name, ip: clientIp(req) });
+        return json(res, 200, await deps.clusters.handle({ method: req.method, sub: sub.slice('/clusters'.length), s, readJson: (max) => readJson(req, max), audit }));
+      } catch (e) {
+        if (!(e instanceof FwError)) throw e;
+        return json(res, e.status, { error: e.code, detail: e.detail });
+      }
     }
 
     const connections = /^\/connections(\/|$)/.test(sub);
     const tokenAdmin = /^\/tokens(\/|$)/.test(sub);
-    if (connections || tokenAdmin || sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general') {
+    if (connections || tokenAdmin || sub === '/users' || sub.startsWith('/users/') || sub === '/settings' || sub === '/settings/general' || sub === '/settings/console') {
       const s = await getSession(req);
       if (!s) return json(res, 401, { error: 'unauthenticated' });
       if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });
       if (!s.active || s.role !== 'admin') return json(res, 403, { error: 'forbidden' });
       if (connections || tokenAdmin) {
+        if ((await getConsole()) === 'central') return json(res, 409, { error: 'central' });
         if (connections && !deps.connections) return json(res, 404, { error: 'not_found' });
         if (!SAFE_METHODS.has(req.method) && !sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
         try {
@@ -577,6 +627,21 @@ export const createApp = (cfg, deps) => {
       if (sub === '/settings') {
         if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
         return json(res, 200, await settingsView());
+      }
+      if (sub === '/settings/console') {
+        if (req.method !== 'PUT') return json(res, 405, { error: 'method_not_allowed' });
+        if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
+        const mode = (await readJson(req))?.mode;
+        if (mode !== 'edge' && mode !== 'central') return json(res, 400, { error: 'invalid_request', field: 'mode' });
+        const cur = await getConsole({ fresh: true });
+        if (cur !== mode && cur !== 'unset') {
+          const held = await modeHeldBy(cur);
+          if (held) return json(res, 409, { error: 'in_use', detail: held });
+        }
+        await deps.store.put('meta', { username: CONSOLE_KEY, mode, updatedAt: new Date(now()).toISOString(), updatedBy: s.name });
+        consoleCache = null;
+        log({ event: 'console_mode', mode, by: s.name, ip: clientIp(req) });
+        return json(res, 200, { mode });
       }
       if (sub === '/settings/general') {
         if (req.method !== 'PUT') return json(res, 405, { error: 'method_not_allowed' });
@@ -597,6 +662,7 @@ export const createApp = (cfg, deps) => {
 
   // ---------- Admin API gateway ----------
   const handleAdmin = async (req, res, pathname, search) => {
+    if ((await getConsole()) === 'central') return json(res, 409, { error: 'central', error_msg: 'this console is Central: it has no gateway of its own' });
     const s = await getCaller(req);
     const noGateway = () => json(res, 503, { error_msg: 'this console is not connected to a gateway yet: an administrator adds it under Admin Area > Coraza Engine' });
     if (s) {
@@ -653,6 +719,7 @@ export const createApp = (cfg, deps) => {
 
   // ---------- API firewall ----------
   const handleFirewall = async (req, res, sub, url) => {
+    if ((await getConsole()) === 'central') return json(res, 409, { error: 'central' });
     const s = await getCaller(req);
     if (!s) return json(res, 401, { error: 'unauthenticated' });
     if (s.mustChangePassword) return json(res, 403, { error: 'password_change_required' });

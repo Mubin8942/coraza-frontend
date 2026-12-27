@@ -526,7 +526,8 @@
       "pending": "Pending"
     },
     "mode": {
-      "edge": "EDGE"
+      "edge": "EDGE",
+      "central": "CENTRAL"
     }
   },
   "overview": {
@@ -814,6 +815,11 @@
       "eyebrow": "Events",
       "title": "Not for your role",
       "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "新控制台",
+      "title": "尚未设置",
+      "text": "管理员需要登录一次并选择此控制台的类型。然后点击“再次检查”。"
     }
   },
   "admin": {
@@ -828,7 +834,8 @@
       "users": "User Management",
       "engine": "Coraza 引擎",
       "aiEngine": "AI Shield 引擎",
-      "central": "Central 访问"
+      "central": "Central 访问",
+      "clusters": "集群"
     },
     "hints": {
       "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
@@ -836,7 +843,8 @@
       "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
       "engine": "此控制台在何处找到网关、事件存储和 Coraza 引擎，以及它们各自的状态。",
       "aiEngine": "此控制台在何处找到 AI Shield 引擎（open-appsec），以及它们各自的状态。",
-      "central": "哪些 Central 控制台可以访问此集群，以及各自的权限范围。"
+      "central": "哪些 Central 控制台可以访问此集群，以及各自的权限范围。",
+      "clusters": "此 Central 控制台通过各集群自己的 Edge 控制台管理的集群。"
     },
     "general": {
       "consoleTitle": "Console",
@@ -2132,6 +2140,106 @@
       "p50": "中位数",
       "p95": "第 95 百分位",
       "ms": "{{n}} 毫秒"
+    }
+  },
+  "clusters": {
+    "title": "集群",
+    "pageLede": "每个集群的状态以及您在其中的权限。",
+    "lede": "Central 没有自己的网关、etcd 或 OpenSearch：它通过各集群的 Edge 控制台，使用在那里创建的令牌经 HTTPS 访问集群。",
+    "add": "添加集群",
+    "editTitle": "编辑集群：{{name}}",
+    "empty": "尚无集群。在集群自己的控制台中打开管理区 > Central 访问并创建令牌，然后在此添加集群。",
+    "emptyOther": "尚无集群。由管理员添加。",
+    "cluster": "集群",
+    "name": "名称",
+    "address": "Edge 地址",
+    "token": "令牌",
+    "tokenHint": "来自该集群的管理区 > Central 访问。",
+    "tokenKeep": "留空以保留已保存的令牌。",
+    "ca": "证书颁发机构（可选，用于私有 CA）",
+    "test": "测试",
+    "testAgain": "再次测试",
+    "version": "Edge 版本",
+    "yourRole": "您的权限",
+    "connected": "已连接 · {{ms}} 毫秒",
+    "lastSeen": "上次连接：{{when}}",
+    "expires": "{{date}} 到期",
+    "neverExpires": "永不过期",
+    "addedDone": "已添加 {{name}}。",
+    "changedDone": "{{name}} 已更改。",
+    "removedDone": "已移除 {{name}}。",
+    "removeTitle": "移除集群：{{name}}",
+    "removeText": "Central 将忘记此集群及其令牌。集群本身不会有任何变化。请同时在该集群的 Central 访问中吊销令牌。",
+    "step": {
+      "reachable": "可通过 HTTPS 访问",
+      "reachableOk": "{{ms}} 毫秒，证书已接受",
+      "edge": "是 Edge 控制台",
+      "token": "令牌已接受",
+      "tokenUntil": "最高允许 {{role}}，{{date}} 到期",
+      "tokenNever": "最高允许 {{role}}，永不过期",
+      "tokenRole": "最高允许 {{role}}"
+    },
+    "probe": {
+      "dns": "此处无法识别该名称。请检查地址。",
+      "refused": "该地址和端口没有响应。",
+      "timeout": "未及时响应。Central 与该集群之间的防火墙可能阻止了连接。",
+      "tls": "证书未被接受。若为私有颁发机构，请粘贴其证书。",
+      "forbidden_address": "不能使用此地址。",
+      "failed": "连接失败。",
+      "not_edge": "此处没有 Edge 控制台响应。请检查地址，并确认那里的控制台已更新。",
+      "http": "返回 HTTP {{status}}。请检查地址。",
+      "token_invalid": "Edge 无法识别此令牌。",
+      "token_revoked": "此令牌已被吊销。请在该集群中创建新令牌。",
+      "token_expired": "此令牌已过期。请在该集群的 Central 访问中续期。",
+      "source_not_allowed": "不允许从此控制台的地址使用该令牌。",
+      "source_from": "不允许从 {{ip}} 使用该令牌。请在该集群的 Central 访问中允许此地址。",
+      "unreadable": "无法读取已保存的令牌：此控制台的加密密钥已更改。请重新输入令牌。",
+      "down": "Edge 控制台当前没有响应（HTTP {{status}}）。请确认它正在运行。"
+    },
+    "errors": {
+      "load": "无法读取集群。",
+      "generic": "操作未成功，请重试。",
+      "changed": "其他人已更改此集群。请关闭此窗口并重新打开。",
+      "not_found": "此集群已被移除。",
+      "too_many": "已有 50 个集群。",
+      "no_encryption_key": "无法添加集群：此控制台没有用于加密令牌的 SESSION_SECRET。",
+      "name": "使用字母、数字、空格、点、连字符和下划线（最多 64 个）。",
+      "url": "请输入 Edge 控制台的 https:// 地址，例如 https://dev-rbs.robi.com.bd/ui。",
+      "token": "这不是 Edge 控制台的令牌。令牌以 edge_ 开头。",
+      "token_again": "请输入令牌。已保存的令牌仅用于相同地址。",
+      "ca": "请粘贴证书，从 BEGIN CERTIFICATE 到 END CERTIFICATE。",
+      "exists_name": "已存在同名集群。",
+      "exists_url": "已存在使用此地址的集群。"
+    },
+    "setup": {
+      "eyebrow": "首次启动 · 仅限管理员",
+      "title": "设置此控制台",
+      "lede": "选择此控制台的类型。您将在下一页进行连接。在连接任何内容之前，可在管理区 > 常规中更改。",
+      "edge": {
+        "title": "Edge：管理一个集群",
+        "text": "安装在每个集群中，连接该集群的网关、事件存储和引擎。",
+        "p1": "在界面中输入连接",
+        "p2": "一切都保留在此集群内",
+        "p3": "可通过可吊销的令牌允许 Central 访问",
+        "go": "以 Edge 继续"
+      },
+      "central": {
+        "title": "Central：管理多个集群",
+        "text": "一个控制台管理所有集群。它从不直接连接集群的网关、etcd 或 OpenSearch。",
+        "p1": "通过 Edge 地址和令牌添加每个集群",
+        "p2": "仅通过 HTTPS 与各集群的 Edge 通信",
+        "p3": "任何人的权限都不会超过集群令牌所允许的范围",
+        "go": "以 Central 继续"
+      }
+    },
+    "heldBy": {
+      "none": "尚未连接任何内容，因此仍可更改此控制台的类型。",
+      "connections": "它已连接到集群，因此保持为 Edge。如需 Central，请另行安装控制台。",
+      "clusters": "它正在管理集群。移除所有集群后才能更改此控制台的类型。"
+    },
+    "change": {
+      "edge": "更改为 Edge",
+      "central": "更改为 Central"
     }
   }
 }

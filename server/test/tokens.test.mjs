@@ -21,8 +21,9 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { hashPassword } from '../password.mjs';
+import { lowerRole } from '../roles.mjs';
 import { FileStore, MemoryStore } from '../store.mjs';
-import { createTokens, fromAllowed, lowerRole } from '../tokens.mjs';
+import { createTokens, fromAllowed } from '../tokens.mjs';
 import { ADMIN_KEY, H, login, startApp } from './helpers.mjs';
 
 const PASSWORD = 'Correct-Horse-9-battery';
@@ -79,7 +80,7 @@ test('a token is shown once, kept as a hash, and opens the gateway and firewall'
   for (const h of ['authorization', 'x-central-user', 'x-central-role', 'cookie']) assert.equal(up.headers[h], undefined, h);
 
   const e = await x.central('GET', '/ui/auth/edge', token, { user: 'mohaimenul', role: 'admin' });
-  assert.deepEqual(e.body, { mode: 'edge', api: 1, version: 'v9', cluster: { name: '', environment: '' }, role: 'editor', appsec: false });
+  assert.deepEqual(e.body, { mode: 'edge', api: 1, version: 'v9', cluster: { name: '', environment: '' }, role: 'editor', appsec: false, token: { name: 'central', expiresAt: item.expiresAt } });
   assert.equal((await x.call('GET', '/ui/auth/edge')).status, 401);
   assert.equal((await x.call('GET', '/ui/auth/tokens')).body.tokens[0].lastUsedFrom, '127.0.0.1');
 });
