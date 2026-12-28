@@ -1,0 +1,100 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+}
+.roles {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.role {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 11px 13px;
+  border: 1px solid var(--c-rule);
+  border-radius: 8px;
+}
+.role[data-checked] {
+  border-color: var(--c-crimson);
+  background: rgb(195 13 66 / 5%);
+}
+.role strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.role small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--c-ink-2);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.label {
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.code {
+  overflow-wrap: anywhere;
+}
+.row[data-revoked] td {
+  color: var(--c-ink-3);
+}
+.row[data-revoked] td:first-child span {
+  color: var(--c-ink-3);
+}
+.sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--c-ink-3);
+}
+.soon {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--c-crimson);
+}
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.foot {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--c-ink-2);
+}

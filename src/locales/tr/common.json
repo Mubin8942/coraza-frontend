@@ -1,0 +1,2363 @@
+{
+  "apisix": {
+    "dashboard": "APISIX Dashboard",
+    "logo": "APISIX Logo"
+  },
+  "consumerGroups": {
+    "singular": "Consumer Grubu"
+  },
+  "consumers": {
+    "singular": "Consumer"
+  },
+  "credentials": {
+    "singular": "Credential"
+  },
+  "docs": "Dokümanlar",
+  "empty": {
+    "description": "Henüz {{name}} yok"
+  },
+  "form": {
+    "basic": {
+      "desc": "Açıklama",
+      "labels": {
+        "errorFormat": "Label formatı hatalı, `key:value` şeklinde olmalıdır",
+        "key": "Key",
+        "placeholder": "`key:value` formatında girin ve enter'a basın",
+        "title": "Label'lar",
+        "value": "Value",
+        "ownField": "Choose {{key}} in its own field above."
+      },
+      "name": "İsim",
+      "status": "Durum",
+      "statusOption": {
+        "0": "Pasif",
+        "1": "Aktif"
+      },
+      "title": "Temel Bilgiler"
+    },
+    "btn": {
+      "add": "Ekle",
+      "addARow": "Satır ekle",
+      "cancel": "İptal",
+      "copied": "Kopyalandı",
+      "copy": "Kopyala",
+      "delete": "Sil",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "upload": "Yükle",
+      "view": "Görüntüle"
+    },
+    "consumers": {
+      "groupId": "Grup ID",
+      "username": "Kullanıcı Adı"
+    },
+    "disabled": "Pasif, aktif etmek için tıklayın",
+    "general": {
+      "title": "Genel"
+    },
+    "info": {
+      "create_time": "Oluşturulma",
+      "id": "ID",
+      "idHint": "Otomatik oluşturmak için boş bırakın. Harf, rakam, - _ ve . (en fazla 64). Sonradan değiştirilemez.",
+      "idPlaceholder": "örn. orders-api",
+      "idTaken": "\"{{id}}\" ID'si zaten kullanılıyor. Başka bir tane seçin.",
+      "title": "Bilgi",
+      "update_time": "Güncellenme"
+    },
+    "json": {
+      "parseError": "JSON formatı geçerli değil"
+    },
+    "plugins": {
+      "addPlugin": "Plugin Ekle",
+      "configId": "Plugin Config ID",
+      "docsFor": "{{name}} dokümantasyonu",
+      "editPlugin": "Plugin Düzenle",
+      "hideSecrets": "Gizli değerleri gizle",
+      "label": "Plugin'ler",
+      "searchForSelectedPlugins": "Seçili Plugin'lerde Ara",
+      "selectPlugins": {
+        "title": "Plugin Seç"
+      },
+      "showSecrets": "Gizli değerleri göster",
+      "viewPlugin": "Plugin'i Görüntüle"
+    },
+    "protos": {
+      "content": "İçerik",
+      "contentPlaceholder": "{{fileTypes}} dosyasını yapıştırın veya yükleyin"
+    },
+    "ref": {
+      "view": "{{name}} görüntüle",
+      "viewNamed": "{{resource}} görüntüle: {{name}}",
+      "missing": "Bu ID'ye sahip {{name}} yok",
+      "choose": "Listeden seçin",
+      "none": "Eşleşen yok"
+    },
+    "routes": {
+      "enableWebsocket": "WebSocket Aktif",
+      "filterFunc": "Filter Fonksiyonu",
+      "host": "Host",
+      "hosts": "Host'lar",
+      "matchRules": "Eşleşme Kuralları",
+      "methods": "HTTP Method'ları",
+      "priority": "Öncelik",
+      "remoteAddr": "Remote Adres",
+      "remoteAddrs": "Remote Adresler",
+      "service": "Service",
+      "uri": "URI",
+      "uris": "URI'ler",
+      "vars": "Değişkenler"
+    },
+    "search": "Ara",
+    "secrets": {
+      "aws": {
+        "access_key_id": "Access Key ID",
+        "endpoint_url": "Endpoint URL",
+        "region": "Region",
+        "secret_access_key": "Secret Access Key",
+        "session_token": "Session Token"
+      },
+      "gcp": {
+        "auth": "Auth",
+        "auth_config": "Auth Config",
+        "auth_file": "Auth Dosyası",
+        "client_email": "Client Email",
+        "entries_uri": "Entries URI",
+        "private_key": "Private Key",
+        "project_id": "Project ID",
+        "scope": "Scope",
+        "ssl_verify": "SSL Verify",
+        "token_uri": "Token URI"
+      },
+      "manager": "Secret Manager",
+      "managerConfig": "Manager Config",
+      "title": "Secret Yapılandırması",
+      "vault": {
+        "namespace": "Namespace",
+        "prefix": "Prefix",
+        "token": "Token",
+        "uri": "URI"
+      }
+    },
+    "services": {
+      "enableWebsocket": "WebSocket Aktif",
+      "hosts": "Host'lar",
+      "script": "Script",
+      "settings": "Service Ayarları"
+    },
+    "ssls": {
+      "cert": "Certificate",
+      "cert_key_list": {
+        "add": "Çift ekle",
+        "delete": "Çifti sil",
+        "title": "Certificate ve Key Çiftleri"
+      },
+      "client": {
+        "ca": "Client CA Certificate",
+        "depth": "Verification Depth",
+        "skipMtlsUriRegex": "mTLS URI Regex'i Atla",
+        "title": "Client"
+      },
+      "key": "Private Key",
+      "keyHidden": "••••••",
+      "keyHint": "Ağ geçidi özel anahtarları asla döndürmez. Değişiklikleri kaydetmek için anahtarı yeniden girin.",
+      "sni": "SNI",
+      "snis": "SNI'ler",
+      "ssl_protocols": "SSL Protocol'leri",
+      "type": "Certificate Tipi"
+    },
+    "streamRoutes": {
+      "protocol": {
+        "conf": "Config",
+        "logger": "Logger",
+        "name": "Protocol Adı",
+        "superiorId": "Superior ID",
+        "title": "Protocol Bilgisi"
+      },
+      "remoteAddr": "Remote Adres",
+      "server": "Server",
+      "serverAddr": "Server Adresi",
+      "serverPort": "Server Port",
+      "sni": "SNI"
+    },
+    "tagsInput": {
+      "placeholder": "Metin girin ve enter'a basın"
+    },
+    "upload": {
+      "fileOverSize": "Dosya boyutu çok büyük",
+      "readError": "Dosya okuma hatası:"
+    },
+    "upstreams": {
+      "checks": {
+        "active": {
+          "concurrency": "Concurrency",
+          "healthy": {
+            "http_statuses": "HTTP Status'leri",
+            "interval": "Interval",
+            "successes": "Başarı Sayısı",
+            "title": "Healthy"
+          },
+          "host": "Host",
+          "http_path": "HTTP Path",
+          "http_request_headers": "HTTP Request Header'ları",
+          "https_verify_certificate": "HTTPS Certificate Verify",
+          "port": "Port",
+          "timeout": "Timeout",
+          "title": "Active",
+          "type": "Tip",
+          "unhealthy": {
+            "http_failures": "HTTP Failure'ları",
+            "http_statuses": "HTTP Status'leri",
+            "interval": "Interval",
+            "tcp_failures": "TCP Failure'ları",
+            "timeouts": "Timeout'lar",
+            "title": "Unhealthy"
+          }
+        },
+        "passive": {
+          "healthy": {
+            "http_statuses": "HTTP Status'leri",
+            "successes": "Başarı Sayısı",
+            "title": "Healthy"
+          },
+          "title": "Passive",
+          "type": "Tip",
+          "unhealthy": {
+            "http_failures": "HTTP Failure'ları",
+            "http_statuses": "HTTP Status'leri",
+            "tcp_failures": "TCP Failure'ları",
+            "timeouts": "Timeout'lar",
+            "title": "Unhealthy"
+          }
+        },
+        "title": "Health Check'ler"
+      },
+      "connectionConfiguration": "Connection Configuration",
+      "discoveryArgs": {
+        "title": "Discovery Args"
+      },
+      "discoveryType": {
+        "title": "Discovery Type"
+      },
+      "findUpstreamFrom": "Upstream'i Nereden Bul",
+      "hashOn": "Hash On",
+      "hashOnDesc": "`type` değeri `chash` olduğunda geçerlidir",
+      "identifier": "Upstream Identifier",
+      "inline": "Inline Upstream Config",
+      "keepalivePool": {
+        "idleTimeout": "Idle Timeout",
+        "requests": "Request Sayısı",
+        "size": "Boyut",
+        "title": "Keepalive Pool"
+      },
+      "key": "Key",
+      "keyDesc": "`type` değeri `chash` olduğunda geçerlidir",
+      "loadBalancing": "Load Balancing",
+      "nodes": {
+        "action": {
+          "title": "İşlem"
+        },
+        "add": "Node Ekle",
+        "host": {
+          "title": "Host"
+        },
+        "port": {
+          "title": "Port"
+        },
+        "priority": {
+          "title": "Priority"
+        },
+        "title": "Node'lar",
+        "weight": {
+          "title": "Weight"
+        }
+      },
+      "passHost": "Pass Host",
+      "retries": "Retry Sayısı",
+      "retry": "Retry",
+      "retryTimeout": "Retry Timeout",
+      "scheme": "Scheme",
+      "serviceDiscovery": {
+        "serviceName": "Service Adı",
+        "title": "Service Discovery"
+      },
+      "serviceId": "Service ID",
+      "serviceName": {
+        "title": "Service Adı"
+      },
+      "timeout": {
+        "connect": "Connect",
+        "read": "Read",
+        "send": "Send",
+        "title": "Timeout"
+      },
+      "title": "Upstream",
+      "tls": {
+        "clientCert": "Client Cert",
+        "clientCertId": "Client Cert ID",
+        "clientCertKeyPair": "Client Cert Key Pair",
+        "clientKey": "Client Key",
+        "title": "TLS",
+        "verify": "Verify"
+      },
+      "type": "Tip",
+      "updateTime": "Güncelleme Zamanı",
+      "upstreamHost": "Upstream Host",
+      "upstreamHostDesc": "`pass_host` değeri `rewrite` olduğunda ayarlayın",
+      "upstreamId": "Upstream ID"
+    }
+  },
+  "globalRules": {
+    "singular": "Global Rule"
+  },
+  "help-us-translate": "Çeviri Yapmak İster misiniz?",
+  "info": {
+    "add": {
+      "success": "{{name}} başarıyla eklendi",
+      "title": "{{name}} Ekle"
+    },
+    "delete": {
+      "content": "{{name}} öğesini silmek istediğinizden emin misiniz?",
+      "success": "{{name}} başarıyla silindi",
+      "title": "{{name}} Sil",
+      "confirm": "<0>{{name}}</0> öğesini silmek istediğinizden emin misiniz?"
+    },
+    "detail": {
+      "title": "{{name}} Detay",
+      "titleWithId": "{{name}} · {{id}}"
+    },
+    "edit": {
+      "success": "{{name}} başarıyla güncellendi",
+      "title": "{{name}} Düzenle"
+    },
+    "unsaved": {
+      "confirm": "Değişiklikleri at",
+      "content": "Kaydedilmemiş değişiklikleriniz var. Kapatmak istediğinizden emin misiniz?",
+      "title": "Kaydedilmemiş Değişiklikler"
+    }
+  },
+  "mark": {
+    "question": "?"
+  },
+  "noData": "Veri Yok",
+  "or": "VEYA",
+  "pluginConfigs": {
+    "singular": "Plugin Config"
+  },
+  "pluginMetadata": {
+    "search": "Plugin Metadata Ara",
+    "singular": "Plugin Metadata"
+  },
+  "protos": {
+    "singular": "Proto"
+  },
+  "routes": {
+    "singular": "Route",
+    "status": {
+      "column": "Durum",
+      "toggle": "{{name}} rotasını aç veya kapat",
+      "disable": "Rotayı devre dışı bırak",
+      "confirmTitle": "{{name}} rotası devre dışı bırakılsın mı?",
+      "confirmBody": "<0>{{name}}</0> istek almayı bırakır. URI, upstream, eklentiler ve güvenlik duvarı politikası korunur; rotayı istediğiniz zaman yeniden açabilirsiniz.",
+      "fallback": "Şu etkin rotalar da aynı yollarla eşleşir; istekleri 404 yerine bunlar alır:",
+      "orphaned": "Bu yolları bugün yalnızca bu rota yanıtlıyor, çünkü ilgili rotalar yolu sondaki eğik çizgi olmadan içermiyor. Bunlar 404 Route Not Found alacak. Birini korumak için onu (örneğin /WebGoat/* yanına /WebGoat) kendi rotasının URI listesine ekleyin:",
+      "enabled": "{{name}} rotası etkin",
+      "disabled": "{{name}} rotası devre dışı",
+      "banner": "Bu rota devre dışı. Ağ geçidi bu rotaya hizmet vermiyor; ayarları korunuyor. Rotalar listesinden veya Düzenle › Durum ile yeniden açın.",
+      "bannerTitle": "Rota devre dışı",
+      "more": "ve {{count}} tane daha"
+    }
+  },
+  "seconds": "Saniye",
+  "secrets": {
+    "singular": "Secret"
+  },
+  "services": {
+    "singular": "Service"
+  },
+  "settings": {
+    "adminKey": "Admin Key",
+    "title": "Ayarlar",
+    "ui-commit-sha": "UI Commit SHA"
+  },
+  "sources": {
+    "consumerGroups": "Consumer Grupları",
+    "consumers": "Consumer'lar",
+    "credentials": "Credential'lar",
+    "globalRules": "Global Rule'lar",
+    "pluginConfigs": "Plugin Config'ler",
+    "pluginMetadata": "Plugin Metadata",
+    "protos": "Proto'lar",
+    "routes": "Route'lar",
+    "secrets": "Secret'lar",
+    "services": "Service'ler",
+    "ssls": "SSL'ler",
+    "streamRoutes": "Stream Route'lar",
+    "upstreams": "Upstream'ler",
+    "dashboard": "Pano",
+    "pluginManagement": "Plugin Management",
+    "customPlugins": "Custom Plugins",
+    "projects": "Projects"
+  },
+  "ssls": {
+    "singular": "SSL"
+  },
+  "streamRoutes": {
+    "singular": "Stream Route"
+  },
+  "table": {
+    "actions": "İşlemler",
+    "disabled": "Pasif",
+    "enabled": "Aktif"
+  },
+  "test": {
+    "title": "Test request",
+    "entry": "Test",
+    "gatewayUrl": "Gateway URL",
+    "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
+    "gatewayUrlRequired": "Set the gateway URL first",
+    "method": "Method",
+    "path": "Path",
+    "wildcardHint": "Replace the wildcard/regex with a concrete path",
+    "headers": "Headers",
+    "addHeader": "Add header",
+    "removeHeader": "Remove header",
+    "body": "Body",
+    "curl": "curl",
+    "copy": "Copy",
+    "copied": "Copied",
+    "send": "Send request",
+    "response": "Response",
+    "responseHeaders": "Headers",
+    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+  },
+  "upstreams": {
+    "singular": "Upstream"
+  },
+  "error": {
+    "title": "Bir şeyler ters gitti",
+    "retry": "Yeniden dene",
+    "notFound": {
+      "description": "{{name}} bulunamadı. Silinmiş olabilir.",
+      "back": "{{name}} listesine dön"
+    }
+  },
+  "a11y": {
+    "clearSearch": "Aramayı temizle",
+    "close": "Kapat",
+    "openSettings": "Open settings",
+    "selectLanguage": "Select language",
+    "toggleNavigation": "Toggle navigation"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · API Güvenliği",
+    "headline1": "Her istek,",
+    "headline2": "denetlenir.",
+    "brandLede": "API ağ geçidinin rotalarını, upstream'lerini ve WAF politikalarını tek yerden yönetin.",
+    "console": "API Firewall Console",
+    "signIn": "Oturum aç",
+    "lede": "Devam etmek için Robi Microsoft hesabınızı kullanın.",
+    "ledeLocalOnly": "Devam etmek için hesabınızla oturum açın.",
+    "continueMicrosoft": "Microsoft ile devam et",
+    "useLocal": "Yerel hesap kullan",
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "usernamePlaceholder": "kullanici.adiniz",
+    "showPassword": "Parolayı göster",
+    "hidePassword": "Parolayı gizle",
+    "submit": "Oturum aç",
+    "signingIn": "Oturum açılıyor…",
+    "authorizedOnly": "Yalnızca yetkili kullanıcılar",
+    "robiLogo": "Robi",
+    "loading": "Yükleniyor…",
+    "buildLabel": "Sürüm",
+    "errors": {
+      "invalid_credentials": "Kullanıcı adı veya parola yanlış.",
+      "locked": "Çok fazla başarısız deneme. {{minutes}} dk sonra tekrar deneyin.",
+      "store_unavailable": "Oturum açma geçici olarak kullanılamıyor.",
+      "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
+      "invalid_request": "Kullanıcı adınızı ve parolanızı girin.",
+      "azure_denied": "Microsoft ile oturum açma iptal edildi.",
+      "azure_forbidden": "Microsoft hesabınızın bu konsola erişimi yok.",
+      "azure_state": "Oturum açma denemesinin süresi doldu. Tekrar deneyin.",
+      "azure_failed": "Microsoft ile oturum açma başarısız oldu.",
+      "azure_unavailable": "Microsoft ile oturum açma şu anda kullanılamıyor.",
+      "unknown": "Bir şeyler ters gitti. Tekrar deneyin."
+    },
+    "change": {
+      "title": "Yeni parola belirleyin",
+      "forcedLede": "Devam etmeden önce varsayılan parola değiştirilmelidir.",
+      "lede": "{{name}} için yeni bir parola seçin.",
+      "current": "Mevcut parola",
+      "new": "Yeni parola",
+      "confirm": "Yeni parolayı onaylayın",
+      "submit": "Parolayı güncelle",
+      "saving": "Kaydediliyor…",
+      "cancel": "İptal",
+      "signOut": "Oturumu kapat",
+      "rulesTitle": "Yeni parolanızda olması gerekenler",
+      "rules": {
+        "length": "En az 12 karakter",
+        "mix": "Şunlardan üçü: küçük harf, büyük harf, rakam, sembol",
+        "username": "Kullanıcı adınızın hiçbir parçası"
+      },
+      "errors": {
+        "mismatch": "Yeni parolalar eşleşmiyor.",
+        "wrong_current_password": "Mevcut parola yanlış.",
+        "too_short": "En az 12 karakter kullanın.",
+        "too_long": "En fazla 128 karakter kullanın.",
+        "too_simple": "Şunlardan en az üçünü kullanın: küçük harf, büyük harf, rakam, sembol.",
+        "contains_username": "Parola kullanıcı adınızı içermemeli.",
+        "same_as_current": "Mevcut paroladan farklı bir parola seçin."
+      },
+      "done": "Parola güncellendi."
+    },
+    "user": {
+      "menu": "Hesap",
+      "changePassword": "Parolayı değiştir",
+      "signOut": "Oturumu kapat",
+      "viaMicrosoft": "Microsoft hesabı",
+      "localAccount": "Yerel hesap"
+    },
+    "role": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "none": "No role",
+      "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE",
+      "central": "CENTRAL"
+    }
+  },
+  "overview": {
+    "eyebrow": "Overview",
+    "title": "Gateway at a glance",
+    "refresh": "Refresh",
+    "updated": "Updated {{time}}",
+    "unavailable": "Not available on this gateway.",
+    "waf": {
+      "title": "Firewall coverage",
+      "protected": "{{n}} of {{total}} routes inspected",
+      "none": "No routes yet.",
+      "global": "The API firewall inspects every request on this gateway.",
+      "allGood": "Every route is inspected.",
+      "missingTitle": "Routes without inspection",
+      "more": "+{{n}} more",
+      "blocking": "{{n}} of {{total}} routes are in blocking mode; the others only log.",
+      "switched": "The emergency switch is on.",
+      "manage": "Protected routes"
+    },
+    "ssl": {
+      "title": "SSL certificates",
+      "empty": "No certificates.",
+      "expiresIn": "expires in {{days}} d",
+      "expired": "expired",
+      "noDate": "no expiry date"
+    },
+    "recent": {
+      "title": "Recent changes",
+      "empty": "Nothing changed yet."
+    },
+    "plugins": {
+      "title": "Plugins in use",
+      "empty": "No plugins enabled yet."
+    },
+    "upstreams": {
+      "title": "Upstreams",
+      "empty": "No upstreams yet.",
+      "nodes_one": "{{count}} node",
+      "nodes_other": "{{count}} nodes",
+      "totalNodes_one": "{{count}} backend node",
+      "totalNodes_other": "{{count}} backend nodes"
+    },
+    "sections": {
+      "security": "Security",
+      "gateway": "Gateway configuration"
+    },
+    "security": {
+      "kpi": {
+        "requests": "Requests",
+        "blocked": "Blocked",
+        "blockedSub": "{{pct}} of requests",
+        "allowed": "Let through",
+        "allowedSub": "would have been blocked; the policy only monitors",
+        "allowedNone": "no request was let through",
+        "inspection": "Inspection, p95",
+        "inspectionSub": "added to each inspected request · median {{p50}} ms",
+        "inspectionNone": "no request was inspected in this period",
+        "inspected_one": "{{n}} request inspected",
+        "inspected_other": "{{n}} requests inspected",
+        "gaps": "Inspection gaps",
+        "gapsOk": "every request got a verdict",
+        "gapsBad": "forwarded without a verdict from the engine",
+        "loading": "Loading"
+      },
+      "threat": {
+        "blocked": "Blocked",
+        "allowed": "Let through",
+        "flagged": "Flagged"
+      },
+      "threatHint": {
+        "blocked": "Stopped by the WAF, an access list or a rate limit",
+        "allowed": "Would have been stopped, but the policy or the emergency switch only monitors",
+        "flagged": "Rules matched below the blocking threshold, or only staged rules would have blocked"
+      },
+      "timeline": {
+        "title": "Traffic and threats",
+        "requests": "Requests",
+        "threats": "Threats",
+        "aside": "{{n}} threats · {{pct}} of requests",
+        "empty": "No requests in this period",
+        "label": "Requests and threats in each step of the period"
+      },
+      "posture": {
+        "title": "Protection",
+        "figure": "of {{total}} routes block attacks",
+        "label": "Routes by the mode their requests are inspected in",
+        "unknown": "Not known",
+        "none": "No routes yet.",
+        "switched": "The emergency switch is on: every route is in {{mode}}.",
+        "exposed": "Routes that let threats through",
+        "exposedNone": "No route let a threat through in this period.",
+        "letThrough": "{{n}} let through",
+        "manage": "Protected routes"
+      },
+      "categories": {
+        "title": "Attack types",
+        "empty": "No attacks in this period."
+      },
+      "category": {
+        "sqli": "SQL injection",
+        "xss": "Cross-site scripting",
+        "rce": "Command injection",
+        "lfi": "Path traversal",
+        "rfi": "Remote file inclusion",
+        "ssrf": "Server-side request forgery",
+        "xxe": "XML external entity",
+        "php-injection": "PHP injection",
+        "java-injection": "Java injection",
+        "generic-injection": "Other injection",
+        "ldap-injection": "LDAP injection",
+        "session-fixation": "Session fixation",
+        "multipart": "Malformed multipart",
+        "protocol": "Protocol violation",
+        "scanner": "Scanners and bots",
+        "generic": "Other",
+        "data-leakage": "Data leakage",
+        "rate_limit": "Rate limit",
+        "access": "Access list"
+      },
+      "reasons": {
+        "title": "Why requests were stopped",
+        "empty": "Nothing was stopped in this period."
+      },
+      "reason": {
+        "waf": "Attack signatures (WAF)",
+        "ip_denied": "IP access list",
+        "geo_denied": "Country access list",
+        "rate_limit": "Rate limit",
+        "rate_limit_unavailable": "Rate limit could not be counted",
+        "body_too_large": "Body over the size limit",
+        "body_encoding_unsupported": "Body encoding not supported",
+        "body_undecodable": "Body could not be decoded",
+        "engine_unavailable": "No verdict from the engine"
+      },
+      "countries": {
+        "title": "Where threats come from",
+        "empty": "No country is known for this period's threats.",
+        "hint": "Where the client's address is registered, not where the person is."
+      },
+      "routes": {
+        "title": "Most targeted routes",
+        "empty": "No route saw a threat in this period.",
+        "noProject": "no project"
+      },
+      "rules": {
+        "title": "Rules matched most",
+        "empty": "No rule matched in this period.",
+        "own": "policy rule"
+      },
+      "off": {
+        "title": "Security events are not connected",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
+        "link": "See what is missing"
+      }
+    }
+  },
+  "dashboard": {
+    "singular": "Pano"
+  },
+  "pluginManagement": {
+    "singular": "Plugin Management",
+    "title": "Plugin Management",
+    "lede": "Reusable plugin bundles, global plugin settings and your own Lua — in one place.",
+    "tabs": {
+      "configs": "Plugin Configs",
+      "metadata": "Plugin Metadata",
+      "custom": "Custom Plugins"
+    },
+    "hints": {
+      "configs": "Bundles of plugin settings. Attach one to many routes; change it once and every route follows.",
+      "metadata": "Global settings per plugin, shared by every route that uses it — for example a logger's log format.",
+      "custom": "Your own Lua, live in seconds — no image build, no restart. Snippets attach to routes as plugin configs; full plugins appear in every route's plugin list like built-in ones."
+    }
+  },
+  "customPlugins": {
+    "singular": "Custom Plugin",
+    "add": "Add Custom Plugin",
+    "edit": "Edit Custom Plugin",
+    "table": {
+      "name": "Name",
+      "runsAt": "Runs at",
+      "usedBy": "Used by",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions",
+      "type": "Type"
+    },
+    "usedBy_one": "{{count}} route",
+    "usedBy_other": "{{count}} routes",
+    "notUsed": "not attached",
+    "live": "Live",
+    "editBtn": "Edit",
+    "empty": "No custom plugins yet. Add one to run your own Lua on the gateway.",
+    "note": "Custom plugins run with the gateway's full rights. Only paste code you have reviewed.",
+    "form": {
+      "plugin": "Plugin",
+      "name": "Name",
+      "namePlaceholder": "block-scanners",
+      "nameHint": "Letters, digits, dot, dash and underscore. Also the plugin config ID used to attach it.",
+      "desc": "Description",
+      "descPlaceholder": "What this plugin does",
+      "runsAt": "Runs at",
+      "code": "Lua code",
+      "save": "Save & go live",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "howTitle": "How it works",
+      "how": "Your code is saved to the gateway's etcd and every APISIX node picks it up within seconds.",
+      "how1": "Write return function(conf, ctx) … end",
+      "how2": "Return a status (and body) to stop the request",
+      "how3": "Use apisix.core for headers, logging and JSON",
+      "how4": "Attach it to routes on the route page, under Plugin Config (ID = the name above)",
+      "warnTitle": "Full gateway rights.",
+      "warnBody": "This code can read and change any request. Only paste code you have reviewed.",
+      "kind": "Type",
+      "moduleNameHint": "Lowercase letters, digits, dash and underscore. Must match name = \"…\" in the code.",
+      "moduleNamePlaceholder": "bola-guard",
+      "moduleCode": "Plugin module (Lua)",
+      "moduleHow1": "Write a module: local _M = { version, priority, name, schema } … return _M",
+      "moduleHow2": "Add phase functions such as _M.access(conf, ctx) or _M.header_filter(conf, ctx)",
+      "moduleHow3": "Pick a priority no other plugin uses; higher runs earlier",
+      "moduleHow4": "Enable it on a route, service or global rule from the plugin list, with per-route settings checked against your schema",
+      "moduleHow5": "Saving again replaces the code on every node, without a restart"
+    },
+    "errors": {
+      "name": "Use 1–64 letters, digits, dot, dash or underscore for the name.",
+      "empty": "Paste the Lua code.",
+      "noFunction": "The code must return a function: return function(conf, ctx) … end",
+      "exists": "A plugin config with this name already exists. Choose another name.",
+      "save": "The gateway rejected the code:",
+      "notFound": "This custom plugin does not exist.",
+      "moduleName": "Use 1–64 lowercase letters, digits, dash or underscore, starting with a letter or digit.",
+      "noModule": "The code must be a plugin module with a priority that ends with return _M.",
+      "saveModule": "The gateway rejected the plugin:"
+    },
+    "saved": "Custom plugin saved. It is live within a few seconds.",
+    "kind": {
+      "snippet": "Snippet",
+      "module": "Full plugin",
+      "snippetHint": "One Lua function run in a single phase. Attach it to routes as a plugin config.",
+      "moduleHint": "A complete APISIX plugin module with its own schema, priority and phases. It appears in every route's plugin list, like a built-in plugin.",
+      "moduleUnavailable": "Full plugins need the coraza-backend gateway image with dynamic plugins turned on."
+    },
+    "priority": "p{{value}}",
+    "usedByPlaces_one": "{{count}} place",
+    "usedByPlaces_other": "{{count}} places",
+    "savedModule": "Plugin saved. Within a few seconds it is live and listed in every route's plugins."
+  },
+  "pageHeader": {
+    "new": "New",
+    "detail": "Detail",
+    "sections": {
+      "traffic": "Traffic",
+      "access": "Access",
+      "security": "Security",
+      "plugins": "Plugins"
+    }
+  },
+  "access": {
+    "signedInAs": "Signed in as",
+    "checkAgain": "Check again",
+    "toDashboard": "Back to dashboard",
+    "inactive": {
+      "eyebrow": "Account pending",
+      "title": "Waiting for activation",
+      "text": "Your account was created when you signed in, but an administrator has to activate it and give it a role before you can use the console. You don't need to do anything else. Once it's activated, press \"Check again\" or sign in again."
+    },
+    "noRole": {
+      "eyebrow": "No role yet",
+      "title": "No role assigned",
+      "text": "Your account is active, but it doesn't have a role yet, so there is nothing you can see. Ask an administrator to give you the Viewer, Editor or Admin role, then press \"Check again\"."
+    },
+    "readOnly": {
+      "eyebrow": "Read-only",
+      "title": "You can't add things",
+      "text": "Your role can view and test everything, but not add or change it. Ask an administrator for the Editor role if you need to."
+    },
+    "adminOnly": {
+      "eyebrow": "Administrators only",
+      "title": "Admin Area is for admins",
+      "text": "Only users with the Admin role can open the Admin Area."
+    },
+    "firewallEvents": {
+      "eyebrow": "Events",
+      "title": "Not for your role",
+      "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "Yeni konsol",
+      "title": "Henüz kurulmadı",
+      "text": "Bir yöneticinin bir kez oturum açıp bu konsolun ne olduğunu seçmesi gerekir. Ardından “Yeniden denetle”ye basın."
+    }
+  },
+  "admin": {
+    "navGroup": "Administration",
+    "title": "Admin Area",
+    "lede": "Console settings, security and the people who can use it.",
+    "pendingBadge_one": "{{count}} account waiting for activation",
+    "pendingBadge_other": "{{count}} accounts waiting for activation",
+    "tabs": {
+      "general": "General",
+      "security": "Security",
+      "users": "User Management",
+      "engine": "Coraza Motoru",
+      "aiEngine": "AI Shield Motoru",
+      "central": "Central erişimi",
+      "clusters": "Kümeler"
+    },
+    "hints": {
+      "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
+      "security": "What each role may do. The console checks this on every request.",
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "Bu konsolun ağ geçidini, olay deposunu ve Coraza motorlarını nerede bulduğu ve her birinin durumu.",
+      "aiEngine": "Bu konsolun AI Shield motorlarını (open-appsec) nerede bulduğu ve her birinin durumu.",
+      "central": "Hangi Central konsollarının bu kümeye erişebileceği ve burada ne kadarını yapabileceği.",
+      "clusters": "Bu Central konsolunun, her birini kendi Edge konsolu üzerinden yönettiği kümeler."
+    },
+    "general": {
+      "consoleTitle": "Console",
+      "gatewayUrl": "Gateway URL for route tests",
+      "gatewayUrlHint": "Where the Test button on a route sends requests. Users can still change it for themselves in the test panel.",
+      "microsoftTitle": "Microsoft sign-in",
+      "microsoftOff": "Microsoft sign-in is not configured for this deployment. These settings apply once it is.",
+      "requireApproval": "Require approval for new accounts",
+      "requireApprovalHint": "When on, someone who signs in with Microsoft for the first time waits until an administrator activates them in User Management.",
+      "defaultRole": "Role for new accounts",
+      "defaultRoleHintApproval": "Pre-selected for new accounts, so you only need to activate them. You can still change it per user.",
+      "defaultRoleHintAuto": "New accounts get this role right away. Administrators are always chosen by hand.",
+      "allowedDomains": "Allowed e-mail domains",
+      "allowedDomainsHint": "Only Microsoft accounts from these domains can sign in. Leave empty to allow anyone in the tenant.",
+      "allowedDomainsPlaceholder": "e.g. robi.com.bd (press Enter)",
+      "sessionsTitle": "Sessions",
+      "sessionHours": "Session length",
+      "sessionHoursHint": "How long a sign-in lasts before the user must sign in again (1 to 24 hours). Applies to new sign-ins.",
+      "hours": "hours",
+      "save": "Save changes",
+      "discard": "Discard",
+      "unsaved": "You have unsaved changes.",
+      "saved": "Settings saved.",
+      "saveFailed": "Settings not saved. Check the highlighted field.",
+      "errors": {
+        "gatewayUrl": "Enter an http:// or https:// address without a path query or password.",
+        "requireApproval": "Not a valid value.",
+        "defaultRole": "Pick a role: without approval, new accounts need one.",
+        "allowedDomains": "Enter domains like robi.com.bd (up to 20).",
+        "sessionHours": "Between 1 and 24 hours."
+      }
+    },
+    "security": {
+      "rolesTitle": "Roles",
+      "rolesText": "The console server checks the role on every request to the gateway, so hiding a button is never the only protection.",
+      "permission": "Can",
+      "perms": {
+        "view": "View",
+        "test": "Test routes",
+        "add": "Add",
+        "edit": "Edit",
+        "delete": "Delete",
+        "manageUsers": "Manage users",
+        "events": "See security events",
+        "code": "Save Lua code",
+        "firewall": "Control the firewall"
+      },
+      "permsHint": {
+        "view": "See every resource and setting",
+        "test": "Send test requests from a route's page",
+        "add": "Create routes, services, plugins and more",
+        "edit": "Change existing resources",
+        "delete": "Remove anything",
+        "manageUsers": "Use the Admin Area",
+        "events": "Requests with client addresses, under Firewall",
+        "code": "Custom plugins, serverless functions and anything else that runs Lua",
+        "firewall": "Blocking mode, emergency switch, access lists and the global rule"
+      },
+      "allowed": "Allowed",
+      "denied": "Not allowed",
+      "noRoleText": "A user that is not active, or active without a role, can't see anything.",
+      "on": "On",
+      "off": "Off"
+    },
+    "users": {
+      "you": "You",
+      "never": "Never",
+      "search": "Search users",
+      "filter": {
+        "all": "All",
+        "pending": "Inactive",
+        "active": "Active"
+      },
+      "pendingTitle_one": "{{count}} account is waiting for activation.",
+      "pendingTitle_other": "{{count}} accounts are waiting for activation.",
+      "pendingText": "They signed in with Microsoft and can't see anything until you activate them and pick a role.",
+      "showPending": "Show them",
+      "table": {
+        "user": "User",
+        "signIn": "Sign-in",
+        "status": "Status",
+        "role": "Role",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "source": {
+        "azure": "Microsoft",
+        "local": "Local"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Waiting for activation",
+        "deactivated": "Deactivated"
+      },
+      "roleFor": "Role for {{user}}",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "resetPassword": "Reset password",
+      "empty": "No users match.",
+      "add": {
+        "button": "Add local user",
+        "title": "Add local user",
+        "username": "Username",
+        "usernameHint": "Letters, digits, . _ @ - (up to 64)",
+        "how": "The console creates a one-time password for you to pass on. The user must replace it at first sign-in.",
+        "submit": "Create user"
+      },
+      "tempPassword": {
+        "titleNew": "User created",
+        "titleReset": "Password reset",
+        "text": "One-time password for {{user}}:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "once": "This is shown only once. The user must choose a new password at first sign-in."
+      },
+      "delete": {
+        "title": "Delete user",
+        "text_local": "Delete the local account {{user}}? They are signed out at once.",
+        "text_azure": "Remove {{user}}? They are signed out. If they sign in with Microsoft again, they come back as a new, inactive account."
+      },
+      "done": {
+        "activated": "{{user}} is active.",
+        "activatedNoRole": "{{user}} is active but has no role yet. Pick one so they can see things.",
+        "deactivated": "{{user}} is deactivated.",
+        "role": "{{user}} is now {{role}}.",
+        "deleted": "{{user}} was removed."
+      },
+      "errors": {
+        "self": "You can't change or remove your own account here.",
+        "last_admin": "This would leave no active administrator.",
+        "exists": "A user with this name already exists.",
+        "invalid_request": "That value isn't allowed.",
+        "forbidden": "Only administrators can do this.",
+        "local_disabled": "Local sign-in is turned off.",
+        "not_found": "This user no longer exists.",
+        "username": "Use letters, digits, . _ @ - (up to 64).",
+        "load": "Couldn't load users.",
+        "unknown": "Something went wrong. Try again."
+      }
+    },
+    "connections": {
+      "title": "Bağlantılar",
+      "lede": "Her bağlantı kaydedilmeden önce test edilir. Yalnızca yöneticiler görebilir ve değiştirebilir.",
+      "connection": "Bağlantı",
+      "address": "Adres",
+      "stateHead": "Durum",
+      "actions": "İşlemler",
+      "kind": {
+        "gateway": "Ağ geçidi yönetim API’si",
+        "events": "Olay deposu (OpenSearch)",
+        "engine": "Coraza motoru",
+        "appsec": "AI Shield motoru"
+      },
+      "hint": {
+        "gateway": "Bu konsolun yönettiği ağ geçidinin yönetim API’si ve anahtarı.",
+        "events": "Ağ geçidinin güvenlik olaylarını tuttuğu yer. Olaylar ve Genel Bakış sayfaları buradan okur.",
+        "engine": "Motorların durum adresi. Bir ad birden çok motoru gösterebilir: bulunan her biri listelenir.",
+        "appsec": "AI Shield motorlarının durum adresi. Bir ad birden çok motoru gösterebilir: bulunan her biri listelenir. AI Shield kurulu olmayan bir kümede eklemeyin."
+      },
+      "state": {
+        "none": "Eklenmedi",
+        "checking": "Denetleniyor",
+        "ok": "Bağlı",
+        "failed": "Bağlı değil",
+        "unreadable": "Gizli değeri yeniden girin",
+        "ready": "{{total}} motordan {{ready}} hazır"
+      },
+      "imported": "Dağıtım ayarlarından",
+      "savedBy": "{{by}} kaydetti, {{at}}",
+      "add": "Ekle",
+      "edit": "Düzenle",
+      "remove": "Kaldır",
+      "cancel": "İptal",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "testButton": "Bağlantıyı test et",
+      "addTitle": "Ekle: {{name}}",
+      "editTitle": "Düzenle: {{name}}",
+      "removeTitle": "Kaldır: {{name}}",
+      "removeText": {
+        "events": "Yeniden eklenene kadar Olaylar ve Genel Bakış sayfaları boş kalır. Hiçbir olay silinmez ve ağ geçidi korumaya devam eder.",
+        "engine": "Bu konsol motorların durumunu artık göstermez. Motorlar çalışmaya ve korumaya devam eder.",
+        "appsec": "Bu konsol AI Shield motorlarının durumunu artık göstermez. AI Shield çalışmaya devam eder: kapatmak için AI Shield > Ayarlama sayfasını kullanın."
+      },
+      "key": "Yönetim API anahtarı",
+      "user": "Kullanıcı",
+      "password": "Parola",
+      "keep": "Kayıtlı. Korumak için boş bırakın.",
+      "again": "Bu değişiklik için yeniden girin.",
+      "verify": "Sunucunun sertifikasını denetle",
+      "verifyHint": "Yalnızca kendi sertifikası olan bir test kümesi için kapatın.",
+      "ca": "Sertifika yetkilisi (isteğe bağlı)",
+      "caHint": "Sertifika kendi yetkilinizden geliyorsa yapıştırın.",
+      "cluster": {
+        "title": "Bu küme",
+        "name": "Küme adı",
+        "environment": "Ortam",
+        "environmentExample": "Geliştirme"
+      },
+      "test": {
+        "reached": "{{ms}} ms içinde ulaşıldı",
+        "routes": "Anahtar kabul edildi, {{n}} rota bulundu",
+        "version": "OpenSearch {{version}}, oturum açıldı",
+        "engines_one": "{{count}} motor bulundu: {{list}}",
+        "engines_other": "{{count}} motor bulundu: {{list}}",
+        "coraza": "Coraza {{version}}, kural kümeleri {{crs}}",
+        "notReady": "Şu anda {{total}} motordan {{ready}} hazır",
+        "dns": "Bu ad kümede bilinmiyor. Adresi denetleyin.",
+        "refused": "Bu bağlantı noktasında yanıt yok. Bağlantı noktasını denetleyin.",
+        "timeout": "Zamanında yanıt yok. Bir ağ ilkesi engelliyor olabilir.",
+        "tls": "Sertifika kabul edilmedi. Yetkilisini yapıştırın ya da adresin https gerektirip gerektirmediğini denetleyin.",
+        "http": "HTTP {{status}} yanıtı verdi. Adresi denetleyin.",
+        "bad_key": "Ağ geçidi bu anahtarı kabul etmedi.",
+        "bad_login": "Kullanıcı veya parola kabul edilmedi.",
+        "wrong_service": "Bu adreste başka bir şey yanıt veriyor. Doğru hizmet olduğunu denetleyin.",
+        "forbidden_address": "Bu adres kullanılamaz.",
+        "failed": "Bağlantı başarısız oldu."
+      },
+      "errors": {
+        "load": "Bağlantılar okunamadı.",
+        "generic": "İşlem başarısız oldu. Yeniden deneyin.",
+        "changed": "Bu arada başka biri bağlantıları değiştirdi. Artık güncel: yeniden kaydedin.",
+        "no_encryption_key": "Bağlantılar kaydedilemez: bu konsolda şifrelemek için SESSION_SECRET yok. Dağıtım ayarları kullanılıyor.",
+        "secret_key": "Anahtarı girin. Kayıtlı anahtar yalnızca aynı adres için yeniden kullanılır.",
+        "secret_password": "Parolayı girin. Kayıtlı parola yalnızca aynı adres, kullanıcı ve sertifika denetimi için yeniden kullanılır.",
+        "url": "Parola veya sorgu içermeyen bir http:// ya da https:// adresi girin.",
+        "key": "Bu geçerli bir anahtar değil.",
+        "user": "Bu geçerli bir kullanıcı adı değil.",
+        "password": "Bu geçerli bir parola değil.",
+        "ca": "BEGIN CERTIFICATE ile END CERTIFICATE arasında bir sertifika yapıştırın.",
+        "name": "Harf, rakam, boşluk, nokta, tire ve alt çizgi kullanın (en çok 64).",
+        "environment": "Bu geçerli bir ortam adı değil."
+      }
+    },
+    "central": {
+      "title": "Belirteçler",
+      "lede": "Central bu kümeye yalnızca bu konsol üzerinden, bu listedeki bir belirteçle erişir. Ağ geçidi, etcd ve OpenSearch küme içinde kalır. Her istek, Central’ı kullanan kişinin adıyla günlüğe yazılır.",
+      "empty": "Henüz belirteç yok. Bu kümeyi bir Central konsoluna eklemek için bir tane oluşturun.",
+      "create": "Belirteç oluştur",
+      "editTitle": "Belirteci düzenle: {{name}}",
+      "name": "Ad",
+      "permission": "İzin: Central’ın bu kümede en fazla yapabileceği",
+      "roleHint": {
+        "viewer": "Yalnızca görüntüleme. Değişiklik ve olay ayrıntısı yok.",
+        "editor": "Rota, servis, upstream, ilke kuralı ve AI Shield istisnası ekleyip değiştirir; olayları okur. Silemez, mod değiştiremez, acil durum anahtarını kullanamaz, Lua kodu kaydedemez.",
+        "admin": "Bu kümede her şey: silme, engelleme veya izleme modu, erişim listeleri, acil durum anahtarı, AI Shield’i açıp kapatma."
+      },
+      "expires": "Sona erer",
+      "inDays": "{{count}} gün içinde",
+      "sources": "Yalnızca şuradan izin ver (isteğe bağlı)",
+      "sourcesHint": "Bu konsolun gördüğü şekliyle adresler veya ağlar.",
+      "never": "İzin ne olursa olsun Central, bu konsolun kendi kullanıcılarını, bağlantılarını veya belirteçlerini değiştiremez. Bunlar yalnızca burada değiştirilir.",
+      "created": {
+        "title": "Belirteç oluşturuldu",
+        "text": "Şimdi kopyalayın: yalnızca bir kez gösterilir. Ardından bu kümeyi Central’da iki değerle ekleyin.",
+        "token": "{{name}} belirteci · {{role}} · bitiş {{date}}",
+        "address": "Central için bu konsolun adresi",
+        "done": "Bitti",
+        "tokenNever": "{{name}} belirteci · {{role}} · süresi dolmaz"
+      },
+      "changed": "{{name}} değiştirildi. Belirtecin kendisi aynı kalır.",
+      "token": "Belirteç",
+      "most": "En fazla izin",
+      "createdHead": "Oluşturulma",
+      "lastUsed": "Son kullanım",
+      "from": "Yalnızca {{list}}",
+      "left_one": "{{count}} gün kaldı",
+      "left_other": "{{count}} gün kaldı",
+      "expired": "Süresi doldu: {{date}}",
+      "revoked": "İptal edildi: {{date}}",
+      "revoke": "İptal et",
+      "revokeTitle": "Belirteci iptal et: {{name}}",
+      "revokeText": "Central saniyeler içinde bu kümeye erişimi kaybeder. Geri alınamaz; yeni bir belirteç oluşturabilirsiniz. Ağ geçidi çalışmaya ve korumaya devam eder.",
+      "revokedDone": "{{name}} iptal edildi.",
+      "lower": "Central’ı kullanan kişi, kendi rolü ile belirtecin rolünden düşük olanını alır: görüntüleyici belirteci kullanan bir yönetici yalnızca bakabilir.",
+      "errors": {
+        "load": "Belirteçler okunamadı.",
+        "generic": "İşlem başarısız oldu. Yeniden deneyin.",
+        "name": "Harf veya rakamla başlayın; ardından harf, rakam, boşluk, nokta, tire ve alt çizgi (en çok 40).",
+        "expiresAt": "Yeni bir bitiş tarihi seçin.",
+        "sources": "10.20.4.11 gibi adresler veya 10.20.0.0/16 gibi ağlar girin.",
+        "exists": "Bu ada sahip bir belirteç zaten var.",
+        "too_many": "Zaten 20 belirteç var. Önce birini iptal edin.",
+        "token_revoked": "Bu belirteç bu arada iptal edildi.",
+        "not_found": "Bu belirteç artık yok."
+      },
+      "neverExpires": "Hiçbir zaman",
+      "neverHint": "Biri iptal edene kadar çalışır. Nereden kullanılabileceğini sınırlayın."
+    }
+  },
+  "prefs": {
+    "eyebrow": "Personal",
+    "title": "Settings",
+    "lede": "Your own preferences for this console. Changes save on their own and follow you to any browser.",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeHint": "Light, dark, or the same as your computer.",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "preferences": "Preferences",
+    "startPage": "Start page",
+    "startPageHint": "The page you see after signing in.",
+    "pages": {
+      "dashboard": "Dashboard",
+      "routes": "Routes",
+      "services": "Services",
+      "upstreams": "Upstreams",
+      "consumers": "Consumers",
+      "plugin_configs": "Plugin Management"
+    },
+    "pageSize": "Rows per page",
+    "pageSizeHint": "How many items lists show at a time.",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "rows": "{{count}} rows",
+    "gatewayUrl": "Gateway URL for route tests",
+    "gatewayUrlHint": "Where the Test button on a route sends requests. Leave empty to use the console default.",
+    "gatewayUrlDefault": "Empty: uses {{url}}",
+    "gatewayUrlError": "Enter an http:// or https:// address, for example https://dev-rbs.robi.com.bd",
+    "account": "Account",
+    "name": "Name",
+    "signedInAs": "Signed in as",
+    "role": "Role",
+    "signInMethod": "Sign-in",
+    "connection": "Connection",
+    "about": "About",
+    "version": "Console version",
+    "unknown": "unknown",
+    "saved": "Saved.",
+    "saveFailed": "Not saved. Try again."
+  },
+  "firewall": {
+    "navGroup": "Firewall",
+    "nav": {
+      "overview": "Overview",
+      "policies": "Policies",
+      "bindings": "Protected Routes",
+      "events": "Events",
+      "access": "Access Lists",
+      "switch": "Emergency Switch"
+    },
+    "policySingular": "Policy",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "none": "None",
+    "reason": "Reason",
+    "reasonHint": "Why, for example the incident number. Stored with your name.",
+    "by": "by {{name}}, {{when}}",
+    "mode": {
+      "monitor": "Monitor",
+      "staging": "Staging",
+      "blocking": "Blocking",
+      "off": "Off",
+      "none": "Normal"
+    },
+    "modeHint": {
+      "monitor": "Nothing is blocked. Every request is inspected and logged, with what would have been blocked.",
+      "staging": "Only the rules listed under Enforce only can block.",
+      "blocking": "Everything blocks except the staged rules."
+    },
+    "via": {
+      "route": "its own",
+      "plugin_config": "its plugin config",
+      "service": "its service",
+      "default": "the cluster default"
+    },
+    "errors": {
+      "load": "The firewall could not be read from the gateway.",
+      "generic": "That did not work.",
+      "forbidden": "Your role cannot do this.",
+      "mode_admin_only": "Only administrators decide whether a policy blocks. Keep its modes as they are, or ask an administrator.",
+      "policy_refused": "The policy was not saved. The rule compiler says:",
+      "invalid_policy": "The policy is not complete. Check its ID, mode and WAF section.",
+      "invalid_request": "This value is not valid:",
+      "exists": "A policy with this ID already exists.",
+      "changed": "Someone else changed this policy while you were editing. Reload the page and make your change again.",
+      "gone": "This policy was deleted in the meantime.",
+      "id_taken": "This ID is used by a plugin config that is not a policy. Choose another.",
+      "in_use": "The policy is still in use:",
+      "policy_not_found": "This policy does not exist.",
+      "not_found": "Not found.",
+      "admin_api_unavailable": "The gateway's Admin API does not answer.",
+      "admin_api_refused": "The gateway refused the change:",
+      "checker_busy": "Other policies are being checked right now. Try again in a moment.",
+      "checker_failed": "The rule compiler did not work, so nothing was saved:",
+      "events_not_configured": "No event store is configured for this console.",
+      "events_unavailable": "The event store does not answer.",
+      "yaml": "The YAML cannot be read:",
+      "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "Projede hâlâ şunlar var:",
+      "rename_failed": "Yeniden adlandırma başarısız oldu ve tüm değişiklikler geri alındı:",
+      "gateway_not_configured": "Bu konsol henüz bir ağ geçidine bağlı değil. Bir yönetici Yönetim Alanı > Coraza Motoru altında ekler.",
+      "cluster_unavailable": "Central bu kümeye şu anda erişemiyor ya da belirteci artık geçerli değil. Kümeler sayfasına bakın."
+    },
+    "banner": {
+      "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
+      "off": "Emergency switch is on: the firewall inspects nothing on the whole gateway.",
+      "open": "Open the switch"
+    },
+    "overview": {
+      "title": "API Firewall",
+      "lede": "Coraza and the OWASP Core Rule Set in front of every route.",
+      "state": "State",
+      "running": "Running",
+      "notInstalled": "Not active",
+      "disabled": "Disabled",
+      "notInstalledHint": "The gateway has no global rule named apifw, so no request is inspected. It is created by the chart's firewall-bootstrap job.",
+      "switch": "Emergency switch",
+      "default": "Default policy",
+      "policies": "Policies",
+      "today": "Last 24 hours",
+      "eventsOff": "No event store is configured.",
+      "engines": "Coraza engines",
+      "enginesHint": "One runs beside each gateway pod.",
+      "enginesOff": "Coraza motoru henüz eklenmedi (Yönetim Alanı > Coraza Motoru).",
+      "noEngines": "No engine was found:",
+      "engine": {
+        "address": "Adres",
+        "state": "State",
+        "coraza": "Coraza",
+        "crs": "Rule sets",
+        "geo": "Country database",
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "unreachable": "No answer",
+        "yes": "Loaded",
+        "no": "None"
+      },
+      "rejected": "Policy {{id}} was refused by this engine; the previous version stays in force: {{why}}",
+      "settings": "Behaviour",
+      "setting": {
+        "onError": "Engine not running",
+        "onTimeout": "Engine too slow or busy",
+        "bodyLimit": "Largest body inspected",
+        "limitsStore": "Rate-limit counters",
+        "events": "Security events",
+        "pass": "Request passes, logged as uninspected",
+        "reject": "Request is refused with 503",
+        "kib": "{{n}} KiB",
+        "sent": "Sent to the event store",
+        "notSent": "Not sent"
+      },
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "Kural seti güncellemeleri",
+        "hint": "Yeni Core Rule Set sürümleri bu zamanlamayla indirilir, CRS projesinin imzasıyla doğrulanır ve bir politika kullanmadan önce test edilir. Politikalar siz değiştirene kadar belirttikleri sürümü korur.",
+        "offHint": "Zamanlanmış eşitleme yok: imajdaki kural setleri kullanılır, yeni sürüm yeni imajla gelir. Motorlarda APIFW_CRS_SYNC_ENABLED, konsolda CRS_SYNC_ENABLED ile açın.",
+        "source": "Nerede",
+        "schedule": "Zamanlama",
+        "last": "Son çalışma",
+        "result": "Sonuç",
+        "next": "Sonraki çalışma",
+        "checker": "Konsol (politika denetleyici)",
+        "off": "Kapalı: yalnızca imajdakiler",
+        "daily": "Her gün {{at}}",
+        "running": "Çalışıyor",
+        "failed": "Başarısız",
+        "notYet": "Henüz çalışmadı",
+        "added": "Eklendi: {{list}}",
+        "nothing": "Güncel (en yeni {{latest}})"
+      }
+    },
+    "disposition": {
+      "clean": "Clean",
+      "bypassed": "Bypassed",
+      "flagged": "Flagged",
+      "staged": "Staged",
+      "monitored": "Would block",
+      "uninspected": "Uninspected",
+      "blocked": "Blocked",
+      "rejected": "Rejected"
+    },
+    "policies": {
+      "lede": "What the firewall checks, how strictly, and whether it blocks. Bind a policy to routes and services.",
+      "add": "Add Policy",
+      "table": {
+        "policy": "Policy",
+        "mode": "Mode",
+        "crs": "Rule set",
+        "paranoia": "Level",
+        "limits": "Rate limits",
+        "exclusions": "Exclusions",
+        "usedBy": "Used by",
+        "updated": "Updated",
+        "actions": "Actions",
+        "kind": "Kind",
+        "project": "Project"
+      },
+      "isDefault": "default",
+      "usedBy_one": "{{count}} place",
+      "usedBy_other": "{{count}} places",
+      "empty": "The gateway holds no policy yet. Requests get the engine's built-in one, which only monitors.",
+      "searchHint": "Policy ID, name, exclusion or limit",
+      "anyKind": "Base and add-on",
+      "followsBase": "the base's",
+      "shared": "Shared",
+      "deleteDefault": "Varsayılan politika silinemez. Önce Genel Bakış'ta başka bir varsayılan seçin.",
+      "deleteInUse": "{{list}} tarafından kullanılıyor. Önce Korunan Rotalar'da bağlantısını kaldırın."
+    },
+    "bindings": {
+      "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
+      "services": "Services",
+      "routes": "Routes",
+      "table": {
+        "route": "Route",
+        "service": "Service",
+        "uri": "Path",
+        "policy": "Policy",
+        "from": "From",
+        "mode": "Mode",
+        "change": "Own policy",
+        "base": "Base policy",
+        "addons": "Add-on policies",
+        "project": "Project"
+      },
+      "inherit": "No own policy",
+      "missing": "{{id}} does not exist; the default applies",
+      "notInstalled": "The firewall is not active on this gateway, so no policy applies yet.",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "empty": "No routes yet.",
+      "panel": "Firewall policy",
+      "panelHint": "Takes effect within seconds. Everything else on this page stays as it is.",
+      "searchHint": "Route name, ID, path or policy",
+      "anyPolicy": "Any policy",
+      "anyMode": "Any mode",
+      "count": "{{count}} of {{total}} routes",
+      "inherited": "{{policy}} · from {{via}}"
+    },
+    "switch": {
+      "lede": "Stops the firewall on the whole gateway with one change. It stays on until someone turns it off.",
+      "now": "Now",
+      "options": {
+        "none": "Normal: each policy decides.",
+        "monitor": "Monitor: nothing is blocked; requests are still inspected and logged. Use this first.",
+        "off": "Off: nothing is inspected. Only when inspection itself is the problem."
+      },
+      "confirm": "Type {{word}} to confirm",
+      "apply": "Apply",
+      "adminOnly": "Only administrators can use the switch.",
+      "saved": "Done. Every gateway pod follows within about a second."
+    },
+    "access": {
+      "lede": "Who may reach anything behind this gateway, before any policy. A policy can have lists of its own.",
+      "trusted": "Trusted addresses",
+      "trustedHint": "None of the lists below apply to them.",
+      "ipDeny": "Refused addresses",
+      "ipDenyHint": "Addresses or networks, for example 203.0.113.0/24.",
+      "ipAllow": "Only these addresses",
+      "ipAllowHint": "When this is not empty, everyone else is refused.",
+      "geoDeny": "Refused countries",
+      "geoDenyHint": "Two capital letters, for example KP.",
+      "geoAllow": "Only these countries",
+      "geoAllowHint": "When this is not empty, every other country is refused.",
+      "unknown": "Country not known",
+      "unknownHint": "Private addresses are always unknown.",
+      "allow": "Let through",
+      "deny": "Refuse",
+      "enforce": "Lists are enforced",
+      "enforceHint": "Off: they only report what they would do.",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "lockout": "This refuses every address that is not on the list, on every route.",
+      "test": "Try an address",
+      "testBtn": "Try",
+      "passes": "Served, as far as the lists go.",
+      "trustedResult": "Trusted: no list applies.",
+      "refused": "Refused by {{list}}.",
+      "wouldRefuse": "Would be refused by {{list}}, but the lists only monitor.",
+      "country": "Country: {{code}}",
+      "noCountry": "Country: not known",
+      "credit": "IP Geolocation by DB-IP"
+    },
+    "events": {
+      "lede": "One entry per request, newest first. Matched values are masked.",
+      "filter": {
+        "time": "Time",
+        "h1": "Last hour",
+        "h24": "Last 24 hours",
+        "d7": "Last 7 days",
+        "d30": "Last 30 days",
+        "result": "Result",
+        "incident": "Incident ID",
+        "ip": "Client address",
+        "route": "Route ID",
+        "rule": "Rule",
+        "policy": "Policy",
+        "search": "Search",
+        "method": "Yöntem",
+        "anyMethod": "Herhangi",
+        "path": "Yol",
+        "status": "Durum"
+      },
+      "table": {
+        "time": "Time",
+        "result": "Result",
+        "request": "Request",
+        "client": "Client",
+        "policy": "Policy",
+        "rules": "Rules",
+        "status": "Status",
+        "took": "Süre"
+      },
+      "total_one": "{{count}} event",
+      "total_other": "{{count}} events",
+      "empty": "No events match.",
+      "delivery": {
+        "title": "Why are there no events?",
+        "lede": "Each step an event takes from the gateway to this page.",
+        "gateway": "The gateway sends events",
+        "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
+        "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
+        "store": "This console reaches the event store",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
+        "stream": "Events have arrived",
+        "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
+        "stream_count": "{{count}} stored, the newest at {{latest}}.",
+        "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
+        "check": "Check again"
+      },
+      "detail": {
+        "title": "Event",
+        "incident": "Incident",
+        "reason": "Reason",
+        "score": "Score",
+        "upstream": "Upstream",
+        "agent": "User agent",
+        "duration": "Duration",
+        "engine": "Engine",
+        "exclusions": "Exclusions used",
+        "findings": "Findings",
+        "noFindings": "No rule matched.",
+        "exclude": "Exclude here",
+        "raw": "Full event"
+      },
+      "timing": {
+        "title": "Yanıt süresi",
+        "total": "Toplam",
+        "upstream": "Upstream (arka uç)",
+        "gateway": "Ağ geçidi",
+        "firewall": "Güvenlik duvarı, politika {{policy}}",
+        "engine": "bunun inceleme motoru kısmı",
+        "plugins": "Eklentiler",
+        "none": "Bu olay için süre kaydı yok: bu sürümden eski ya da istek hiçbir eklenti çalışmadan bitti.",
+        "note": "Eklenti süreleri ağ geçidinde mikrosaniye hassasiyetle ölçülür; toplam ve upstream nginx'ten milisaniye hassasiyetle gelir.",
+        "dropped": "Listelenmeyen {{count}} işleyici daha.",
+        "short": "güvenlik duvarı {{ms}}"
+      },
+      "live": {
+        "auto": "Canlı",
+        "refresh": "Yenile",
+        "updated": "Güncellendi {{time}}",
+        "paused": "Bir olay açıkken duraklatıldı · güncellendi {{time}}"
+      },
+      "showing": "{{from}}–{{to}} /",
+      "capped": "Yalnızca en yeni {{n}} olay sayfalanabilir; eskileri görmek için filtreleri daraltın.",
+      "pages": "Sayfalar",
+      "points": {
+        "title": "Saldırı türüne göre puan",
+        "rule": "{{total}} puan; bu politika {{threshold}} puanda engeller.",
+        "points": "{{count}} puan",
+        "fields": "{{each}} × {{fields}} alan",
+        "detection": "Politikanın engelleme paranoya seviyesinin üstünde: yalnızca bildirilir, puan eklemez.",
+        "staged": "Hazırlık aşamasındaki kural: yalnızca bildirilir, puan eklemez.",
+        "own_rule": "Politikanın kendi kuralı: puanla değil, doğrudan etki eder.",
+        "not_scored": "Bu kural puan eklemez.",
+        "estimate": "Bu puanlar tahminidir: kaydedilen toplamı vermiyor."
+      }
+    },
+    "form": {
+      "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
+      "tabs": {
+        "general": "General",
+        "waf": "WAF",
+        "exclusions": "Exclusions",
+        "limits": "Rate limits",
+        "access": "Access lists",
+        "yaml": "YAML"
+      },
+      "id": "ID",
+      "idHint": "Lower-case letters, digits and hyphens. Cannot be changed later.",
+      "name": "Name",
+      "description": "Description",
+      "mode": "Mode",
+      "modeLocked": "Only administrators decide whether a policy blocks.",
+      "wafOff": "Signature inspection",
+      "wafOffHint": "Off: no attack is looked for; limits and access lists still apply.",
+      "crs": "Rule set",
+      "crsHint": "4.25.2 is the long-term release.",
+      "paranoia": "Paranoia level",
+      "paranoiaHint": "1 is the level to start with. 3 and 4 refuse most Bangla text.",
+      "detection": "Also log up to level",
+      "detectionHint": "Higher rules are logged and never block.",
+      "inbound": "Score that blocks",
+      "inboundHint": "5 is one critical finding.",
+      "bodyLimit": "Largest body (bytes)",
+      "bodyLimitHint": "A larger body is refused with 413 when the policy blocks.",
+      "args": "Most fields in a request",
+      "methods": "Methods allowed",
+      "types": "Content types allowed",
+      "typesHint": "Empty: the rule set's own list.",
+      "disabled": "Rules switched off",
+      "staged": "Staged rules",
+      "stagedHint": "In blocking mode: logged, never block.",
+      "enforceOnly": "Enforce only",
+      "enforceOnlyHint": "In staging mode: the only rules that block.",
+      "rulesAfter": "Own rules",
+      "rulesAfterHint": "ModSecurity rules with IDs 1 to 99999.",
+      "addExclusion": "Add exclusion",
+      "noExclusions": "No exclusions. Add one when a rule blocks a good request.",
+      "exRules": "Rule IDs",
+      "exTags": "or rule tags",
+      "exTargets": "Only for these fields",
+      "exTargetsHint": "For example ARGS:json.password. Empty removes the rules completely for these requests.",
+      "path": "Exact path",
+      "prefix": "or path prefix",
+      "expires": "Expires",
+      "expiresHint": "For example 2027-03-01T00:00:00Z",
+      "addLimit": "Add rate limit",
+      "noLimits": "No rate limits.",
+      "key": "Count by",
+      "keyHint": "client_ip, header:NAME, body:msisdn, consumer, route, all …",
+      "limit": "Requests",
+      "window": "In",
+      "windowHint": "30s, 1m, 1h, 1d",
+      "burst": "Most in one second",
+      "sliding": "Sliding window",
+      "store": "If Redis is down",
+      "storeOpt": {
+        "local": "Count in this pod",
+        "allow": "Let through",
+        "deny": "Refuse with 503"
+      },
+      "limitMode": "Mode",
+      "limitModeOpt": {
+        "policy": "Follows the policy",
+        "enforce": "Always enforce",
+        "monitor": "Only monitor"
+      },
+      "accessMode": "Mode",
+      "check": "Check",
+      "checked": "The policy compiles:",
+      "notCompiled": "The document looks complete. Its rules were not compiled.",
+      "saved": "Policy saved.",
+      "savedNotCompiled": "Policy saved. Its rules were not compiled first; look at the engines on the overview.",
+      "usedBy": "Used by",
+      "unused": "Not used yet. Bind it under Protected Routes.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the policy {{id}}?",
+      "deleted": "Policy deleted.",
+      "scopeMethods": "Only these methods",
+      "kind": "Kind",
+      "kindHint": "A base policy decides how a route is inspected. An add-on brings exclusions, rules, rate limits and access lists to any number of routes.",
+      "kindFixed": "A policy keeps its kind; make a new one for the other kind.",
+      "addonHint": "An add-on has no mode: it follows the base policy of each route it is added to.",
+      "addonWafHint": "An add-on adds to the base policy's inspection. Mode, rule set, paranoia, thresholds and limits stay the base policy's.",
+      "project": "Project",
+      "projectHint": "Groups the policy with its project's routes. Leave empty for a policy every project shares."
+    },
+    "kind": {
+      "base": "Base",
+      "addon": "Add-on"
+    },
+    "addons": {
+      "title": "Add-on policies",
+      "lede": "Merged into the base policy {{base}} and inspected once. An add-on can add exclusions, rules, rate limits and access lists; it cannot change the base's mode, rule set, paranoia, thresholds or limits.",
+      "none": "There are no add-on policies yet. Make one under Policies, with the kind Add-on.",
+      "check": "Check before attaching",
+      "checking": "Checking…",
+      "fits": "No clash, and it compiles",
+      "notCompiled": "No clash. The rules were not compiled: this console has no rule compiler.",
+      "attach_one": "Attach {{count}} add-on",
+      "attach_other": "Attach {{count}} add-ons",
+      "detachAll": "Remove all add-ons",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "add": "Add-on",
+      "edit": "Change add-ons",
+      "remove": "Remove {{id}}",
+      "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "Neden engellendi",
+        "rejected": "Neden reddedildi",
+        "monitored": "Neden geçirildi",
+        "staged": "Neden geçirildi",
+        "flagged": "Neden yanıtlandı",
+        "uninspected": "Neden incelenmedi",
+        "bypassed": "Neden incelenmedi",
+        "clean": "Neden yanıtlandı",
+        "refusedLater": "Neden reddedildi"
+      },
+      "level": {
+        "cluster": "ağ geçidinin",
+        "policy": "politikanın"
+      },
+      "rate_limit": "{{limit}} hız sınırının üzerinde ({{rate}}): incelemeden önce {{status}} ile reddedildi. İstemci Retry-After süresinden sonra yeniden deneyebilir.",
+      "list": {
+        "ip": {
+          "deny": "İstemci adresi {{ip}}, {{level}} reddedilen adresler listesinde.",
+          "allow": "İstemci adresi {{ip}}, {{level}} izin verilen adresler listesinde değil."
+        },
+        "geo": {
+          "deny": "İstemcinin ülkesi {{country}}, {{level}} reddedilen ülkeler listesinde.",
+          "allow": "İstemcinin ülkesi {{country}}, {{level}} izin verilen ülkeler listesinde değil.",
+          "unknown": "İstemcinin ülkesi bilinmiyor ve {{level}} listeleri bilinmeyen ülkeleri reddediyor."
+        },
+        "other": "{{level}} {{list}} erişim listesi tarafından reddedildi.",
+        "status": "İncelemeden önce {{status}} ile reddedildi."
+      },
+      "waf": {
+        "score": "WAF anomali puanı {{score}} oldu; {{policy}} politikasının engelleme puanı {{threshold}} veya üzeri: {{status}} ile reddedildi.",
+        "plain": "WAF, {{policy}} politikası altında bir saldırı buldu: {{status}} ile reddedildi.",
+        "own": "Özel kural {{rule}} eşleşen istekleri kendisi reddeder: {{status}} ile yanıtlandı."
+      },
+      "rules": "Eşleşenler: {{rules}}.",
+      "rejected": {
+        "body_too_large": "İstek gövdesi politikanın izin verdiğinden büyük: incelemeden önce 413 ile reddedildi.",
+        "body_encoding_unsupported": "Gövde, ağ geçidinin açmadığı bir biçimde sıkıştırılmış: 415 ile reddedildi.",
+        "body_undecodable": "Gövde, Content-Encoding başlığının söylediği gibi değil: 400 ile reddedildi.",
+        "engine_unavailable": "İnceleme motoru zamanında yanıt vermedi ({{engine}}) ve ağ geçidi bu istekleri reddeder: 503.",
+        "rate_limit_unavailable": "İstek sayılamadı (sayaç deposu yanıt vermedi) ve sınır bu durumda reddeder: 503.",
+        "other": "Ağ geçidi tarafından reddedildi ({{reason}}): {{status}}."
+      },
+      "monitored": {
+        "switch": "Acil durum anahtarı İzle konumunda: hiçbir yerde engelleme yapılmıyor.",
+        "mode": "{{policy}} politikası İzleme modunda: raporlar, engellemez.",
+        "body": "Engelleyen bir politika gövdesini reddederdi ({{reason}}).",
+        "limit": "Yalnızca izleyen {{limit}} hız sınırını aştı ({{rate}}).",
+        "list": "Bir erişim listesi bunu reddederdi, ancak liste yalnızca izliyor:",
+        "waf": "WAF anomali puanı {{score}}, engelleme puanı {{threshold}} değerine ulaştı.",
+        "other": "Bir denetim bunu reddederdi, ancak uygulanmıyor."
+      },
+      "staged": "Yalnızca aşamalı kurallar engellerdi. Aşamalı kurallar kaydedilir ve hiç engellemez: {{rules}}.",
+      "flagged": {
+        "score": "Kurallar eşleşti, ancak anomali puanı {{score}}, engelleme puanı {{threshold}} değerinin altında kaldı.",
+        "plain": "Kurallar eşleşti, engelleme puanının altında."
+      },
+      "uninspected": {
+        "engine": "İnceleme motoru karar vermedi ({{status}}) ve ağ geçidi bu durumda istekleri geçirir. Genel Bakış'taki motorlara bakın.",
+        "not_run": "İstek, güvenlik duvarı çalışmadan bitti; örneğin daha önceki bir eklenti yanıtladı."
+      },
+      "bypassed": "Acil durum anahtarı Kapalı: hiçbir şey incelenmiyor.",
+      "clean": "{{policy}} politikası altında incelendi; hiçbir kural eşleşmedi.",
+      "exclusions": "Kullanılan istisnalar: {{exclusions}}.",
+      "answered": {
+        "plugin": "Ardından {{plugin}} eklentisi, isteği arka uca ulaşmadan {{status}} ile reddetti.",
+        "gateway": "Ardından ağ geçidi arka uca ulaşmadan {{status}} yanıtı verdi: hiçbir rota eşleşmedi ya da bir eklenti reddetti.",
+        "upstream": "Arka uç {{status}} yanıtı verdi."
+      }
+    },
+    "monitor": {
+      "title": "Güvenlik Duvarı Özeti",
+      "lede": "Güvenlik duvarının trafiğinizle ne yaptığı ve arkasındaki Coraza motorlarının durumu.",
+      "updated": "Canlı · güncellendi {{time}}",
+      "engines": "Motorlar ({{n}})",
+      "kpi": {
+        "engines": "Hazır motorlar",
+        "allReady": "Hepsi yanıt veriyor ve hazır",
+        "someDown": "{{n}} hazır değil",
+        "rate": "Denetimler",
+        "now": "saniyede, şimdi",
+        "p95": "Motor süresi p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "İstek başına güvenlik duvarı süresi",
+        "addedSub": "ortalama, politika ve motor birlikte",
+        "failed": "Başarısız denetimler",
+        "failedSub": "dönemdeki {{total}} denetimin %{{pct}}'i",
+        "inflight": "İşlenen / kapasite",
+        "inflightSub": "CPU {{cpu}} çekirdek · bellek {{mem}}"
+      },
+      "chart": {
+        "title": "Denetimler ve süreleri",
+        "inspections": "Denetimler",
+        "ok": "Denetlendi",
+        "failed": "Başarısız veya zaman aşımı",
+        "p95": "Motor süresi p95 (ms)",
+        "p50": "Motor süresi p50 (ms)",
+        "firewall": "İstek başına güvenlik duvarı süresi (ms)",
+        "empty": "Bu dönemde denetim yok.",
+        "noEvents": "Olay deposu yapılandırılmamış veya yanıt vermiyor: aşağıdaki canlı değerler motorlardan gelmeye devam eder."
+      },
+      "engine": {
+        "noAnswer": "Yanıt yok: {{why}}",
+        "inflight": "İşlenen",
+        "cpu": "CPU",
+        "cores": "{{n}} çekirdek",
+        "memory": "Bellek",
+        "rate": "Denetimler",
+        "failedRate": "Başarısız",
+        "queue": "Kuyruk bekleme (ort.)",
+        "total": "Başlangıçtan beri",
+        "failedTotal": "{{n}} başarısız",
+        "policies": "Politikalar",
+        "policiesValue": "{{n}} yüklü · {{rejected}} reddedildi",
+        "sync": "Son politika eşitlemesi",
+        "ago": "{{time}} önce",
+        "firewall": "Ağ geçidi genel kuralı",
+        "applied": "Uygulandı",
+        "notApplied": "Uygulanmadı",
+        "crs": "Kural setleri",
+        "geo": "Ülke veritabanı",
+        "runtime": "Çalışma zamanı",
+        "runtimeValue": "{{goroutines}} goroutine · heap {{heap}} · {{conns}} bağlantı",
+        "noMetrics": "Motorun metrikleri yanıt vermedi; yalnızca durumu gösteriliyor.",
+        "sub": "{{time}} süredir çalışıyor · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 dk",
+        "1h": "1 saat",
+        "6h": "6 saat",
+        "24h": "24 saat",
+        "7d": "7 gün",
+        "30d": "30 gün",
+        "60d": "60 gün",
+        "label": "Zaman aralığı",
+        "prev": {
+          "30m": "önceki 30 dk",
+          "1h": "önceki saat",
+          "6h": "önceki 6 saat",
+          "24h": "önceki gün",
+          "7d": "önceki hafta",
+          "30d": "önceki 30 gün",
+          "60d": "önceki 60 gün"
+        }
+      },
+      "results": {
+        "title": "Sonuçlar · son {{range}}",
+        "summary": "{{total}} istek · {{stopped}} durduruldu ({{pct}})",
+        "share": "isteklerin {{pct}}",
+        "chart": "Sonuca göre istekler"
+      }
+    }
+  },
+  "search": {
+    "label": "Search",
+    "noMatch": "Nothing matches the search.",
+    "byName": "Search by name"
+  },
+  "projects": {
+    "singular": "Project",
+    "none": "Unassigned",
+    "picker": "Project",
+    "lede": "Each project's traffic, threats and protection. A project is the label project=<name> on its routes, services, upstreams and policies.",
+    "searchHint": "Project name",
+    "routes": "routes",
+    "services": "services",
+    "policies": "policies",
+    "new": "New project",
+    "name": "Name",
+    "nameHint": "Letters, digits, . _ and -. Label routes, services and upstreams with project:<name> to put them in it.",
+    "nameInvalid": "Letters, digits, . _ and - only, starting with a letter or digit.",
+    "description": "Description",
+    "create": "Create project",
+    "created": "Project {{name}} created.",
+    "empty": "No projects yet. Create one, or label a route with project:<name>.",
+    "fieldHint": "Groups it with its project's routes, services and policies. Projects are made on the Projects page.",
+    "noneChosen": "No project",
+    "noneYet": "No projects yet: make one on the Projects page",
+    "kpi": {
+      "projects": "Projects",
+      "requests": "Requests",
+      "threats": "Threats",
+      "allowed": "Let through",
+      "routes_one": "{{count}} route in projects",
+      "routes_other": "{{count}} routes in projects",
+      "share": "{{pct}} of their requests",
+      "allowedSub": "would have been blocked"
+    },
+    "heat": {
+      "title": "Threat activity by project",
+      "hint": "Threats through each project's routes in each step: blocked, let through and flagged.",
+      "empty": "No project has routes yet.",
+      "threats_one": "threat",
+      "threats_other": "threats",
+      "requests_one": "request",
+      "requests_other": "requests",
+      "total": "{{n}} req"
+    },
+    "card": {
+      "requests": "requests",
+      "blocked": "blocked",
+      "allowed": "let through",
+      "routes": "routes",
+      "traffic": "Requests",
+      "threats": "Threats",
+      "protection": "{{n}} of {{total}} routes block",
+      "noRoutes": "No routes in this project yet",
+      "quiet": "No threats in this period",
+      "eventsOff": "Events are not connected",
+      "services_one": "{{count}} service",
+      "services_other": "{{count}} services",
+      "policies_one": "{{count}} policy",
+      "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "Sil",
+      "title": "{{name}} projesini sil",
+      "confirm": "{{name}} projesi silinsin mi? Yalnızca hiçbir şey — rota, servis, upstream, tüketici, tüketici grubu, eklenti yapılandırması, SSL veya politika — etiketini taşımıyorsa silinebilir.",
+      "done": "{{name}} projesi silindi.",
+      "inUse": "Silme yalnızca hiçbir nesne projenin etiketini taşımadığında mümkündür. Önce rotalarını, hizmetlerini ve politikalarını taşıyın veya silin.",
+      "labelOnly": "Bu proje yalnızca nesnelerdeki etiketler olarak var; silinecek bir şey yok."
+    },
+    "menu": "{{name}} projesi için işlemler",
+    "edit": "Düzenle",
+    "rename": {
+      "title": "{{name}} projesini düzenle",
+      "name": "Proje adı",
+      "hint": "Harf, rakam, nokta, tire ve alt çizgi; harf veya rakamla başlayan en fazla 64 karakter.",
+      "same": "Farklı bir ad girin.",
+      "save": "Kaydet",
+      "done": "{{name}} projesinin adı {{to}} olarak değiştirildi.",
+      "moves": "Bu projenin etiketini taşıyan her şey (rotalar, hizmetler, upstream'ler, tüketiciler, politikalar…) yeni adla yeniden etiketlenir. Ayarlar, politikalar ve olay geçmişi aynı kalır."
+    }
+  },
+  "charts": {
+    "range": {
+      "label": "Period",
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days"
+    },
+    "period": {
+      "1h": "the previous hour",
+      "24h": "the previous 24 h",
+      "7d": "the previous 7 days"
+    },
+    "delta": {
+      "new": "none in {{period}}",
+      "same": "same as {{period}}",
+      "vs": "vs {{period}}"
+    },
+    "soFar": "so far",
+    "time": "Time",
+    "fewer": "Fewer",
+    "more": "More",
+    "last": {
+      "1h": "in the last hour",
+      "24h": "in the last 24 hours",
+      "7d": "in the last 7 days"
+    }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "Genel bakış",
+      "events": "AI Shield olayları",
+      "tuning": "Ayarlama"
+    },
+    "decision": {
+      "blocked": "Engellendi",
+      "would_block": "Engellerdi",
+      "detected": "Eşiğin altında",
+      "passed_late": "Geç geçti",
+      "clean": "Clean",
+      "not_inspected": "İncelenmedi"
+    },
+    "mode": {
+      "off": "Kapalı",
+      "monitor": "İzleme",
+      "blocking": "Engelleme"
+    },
+    "confidence": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "very_high": "Çok yüksek"
+    },
+    "threshold": {
+      "medium": "Orta ve üstü",
+      "high": "Yüksek ve üstü",
+      "critical": "Yalnızca kritik"
+    },
+    "action": {
+      "accept": "geçir",
+      "skip": "parametreyi atla",
+      "suppress_log": "kaydetmeyi bırak",
+      "drop": "her zaman engelle"
+    },
+    "would": {
+      "block": "(engellerdi)",
+      "pass": "(geçirirdi)",
+      "unknown": "(incelenmedi)"
+    },
+    "late": {
+      "timeout": "zamanında karar yok",
+      "overloaded": "AI Shield meşguldü",
+      "unavailable": "AI Shield'a ulaşılamadı"
+    },
+    "range": {
+      "1h": "Son bir saat",
+      "24h": "Son 24 saat",
+      "7d": "Son 7 gün"
+    },
+    "errors": {
+      "forbidden": "Rolünüz bunu yapamaz.",
+      "reason_required": "Bu değişikliği neden yaptığınızı belirtin.",
+      "conflict": "Siz açtıktan sonra biri AI Shield ayarlarını değiştirdi. Yeniden yükleyip değişikliğinizi tekrar yapın.",
+      "invalid_settings": "Ayarlar geçerli değil",
+      "invalid_request": "İstek geçerli değil",
+      "not_found": "Bulunamadı.",
+      "admin_api_unavailable": "Ağ geçidine ulaşılamıyor.",
+      "admin_api_refused": "Ağ geçidi değişikliği reddetti.",
+      "events_not_configured": "Bu konsol için bir olay deposu yapılandırılmamış.",
+      "events_unavailable": "Olay deposuna ulaşılamıyor.",
+      "generic": "Bir şeyler ters gitti.",
+      "gateway_not_configured": "Bu konsol henüz bir ağ geçidine bağlı değil. Bir yönetici Yönetim Alanı > Coraza Motoru altında ekler."
+    },
+    "banner": {
+      "monitor": "Küme genelindeki anahtar izlemede: AI Shield hiçbir şeyi engellemiyor ve engelleyeceklerini kaydediyor.",
+      "off": "Küme genelindeki anahtar kapalı: AI Shield hiçbir şeyi incelemiyor.",
+      "openSwitch": "Anahtarı aç",
+      "disabled": "AI Shield kapalı: açılana kadar hiçbir şeyi incelemez.",
+      "openTuning": "Ayarlamayı aç"
+    },
+    "reason": "Gerekçe",
+    "reasonHint": "Ayarlarla birlikte adınız ve saatle saklanır.",
+    "save": "Kaydet",
+    "remove": "Kaldır",
+    "refresh": "Yenile",
+    "overview": {
+      "lede": "Coraza'nın yanındaki makine öğrenmesi motoru AI Shield'ın neleri incelediği, yakaladığı ve geçirdiği; Coraza'nın yakalamadığı neleri yakaladığı.",
+      "mode": "Varsayılan mod:",
+      "timeline": "Zaman içinde bulgular",
+      "empty": "Bu dönemde bulgu yok.",
+      "coverage": "Coraza ile karşılaştırma",
+      "aiOnly": "Yalnızca AI Shield yakaladı",
+      "aiOnlySub": "AI Shield'ın yakaladıklarının {{pct}} kadarı: Coraza bu istekleri temiz buldu ya da yalnızca işaretledi",
+      "both": "İkisi de yakaladı",
+      "bothSub": "Coraza bunları da engelledi ya da engellerdi",
+      "types": "Saldırı türleri",
+      "none": "Bu dönemde bir şey yok.",
+      "confidence": "Bulguların güveni",
+      "routes": "Rotalar",
+      "sources": "İstemciler",
+      "health": "AI Shield'ın alamadığı istekler",
+      "overloaded": "Meşgul olduğu için reddedildi",
+      "unavailable": "Yanıtlanmadı",
+      "kpi": {
+        "inspected": "İncelendi",
+        "inspectedSub": "{{blocking}} yanıttan önce, {{observed}} sonra",
+        "blocked": "Engellendi",
+        "wouldBlock": "Engellerdi",
+        "detected": "Eşiğin altında",
+        "detectedSub": "kaydedildi, hiç engellenmedi",
+        "late": "Geç geçti",
+        "lateSub": "{{n}} tanesi engellenirdi",
+        "agent": "Ajan süresi, medyan",
+        "agentSub": "95. yüzdelik {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "AI Shield'a ulaşan her istek, ne bulduğu ve Coraza'nın aynı istek hakkındaki kararı. Bir istisna oluşturmak için bir bulguyu açın.",
+      "live": "Canlı",
+      "updated": "Güncellendi {{time}}",
+      "empty": "Eşleşen AI Shield olayı yok.",
+      "total_one": "{{count}} olay",
+      "total_other": "{{count}} olay",
+      "pages": "Olay sayfaları",
+      "filter": {
+        "time": "Zaman",
+        "decision": "Karar",
+        "confidence": "Güven",
+        "type": "Saldırı türü",
+        "route": "Rota",
+        "policy": "Politika",
+        "ip": "İstemci adresi",
+        "q": "Arama metni",
+        "search": "Ara",
+        "method": "Yöntem",
+        "anyMethod": "Herhangi",
+        "path": "Yol"
+      },
+      "table": {
+        "time": "Zaman",
+        "decision": "Karar",
+        "type": "Saldırı türü",
+        "confidence": "Güven",
+        "request": "İstek",
+        "client": "İstemci",
+        "policy": "Politika",
+        "coraza": "Coraza",
+        "took": "Süre"
+      },
+      "detail": {
+        "title": "AI Shield olayı",
+        "type": "Saldırı türleri",
+        "where": "Nerede",
+        "sample": "Eşleşen (maskelenmiş)",
+        "indicators": "Modelin gördükleri",
+        "score": "Puan",
+        "reputation": "itibar",
+        "late": "Neden devam etti",
+        "override": "Uygulanan istisna",
+        "incident": "Olay kimliği",
+        "coraza": "Coraza'nın kararı",
+        "wait": "İsteğe eklenen",
+        "waitValue": "{{ms}} ms",
+        "details": "Ayrıntılar",
+        "unavailable": "Ajanın bulgusu hiç gelmedi; yalnızca kararı biliniyor.",
+        "raw": "Olayın saklandığı hali",
+        "clean": "AI Shield bu isteği inceledi ve bir şey bulmadı.",
+        "not_inspected": "AI Shield bu isteği incelemedi: ajanı çalışmıyordu ya da çok yavaştı veya kuyruğu doluydu.",
+        "took": "Aracı süresi",
+        "final": "Nihai",
+        "falsePositive": "Yanlış pozitif",
+        "keywords": "Anahtar kelimeler",
+        "threatLevel": "Tehdit düzeyi"
+      },
+      "why": {
+        "title": "Neden",
+        "generic": "bir saldırı",
+        "someConfidence": "belirli",
+        "blocked": "AI Shield, {{conf}} güvenle olası bir {{type}} girişimi tespit etti — ilkenin engelleme eşiğinde veya üzerinde — bu yüzden istek reddedildi.",
+        "wouldBlock": "AI Shield, {{conf}} güvenle olası bir {{type}} girişimi tespit etti — engelleme eşiğinde veya üzerinde. Burada reddedilmedi (izleme modu, küme anahtarı izlemede veya Coraza zaten karar vermişti), ancak engelleme modunda reddedilirdi.",
+        "detected": "AI Shield olası {{type}} belirtileri gördü, ancak yalnızca {{conf}} güvenle — engelleme eşiğinin altında — bu yüzden kaydedildi ve izin verildi.",
+        "lateBlock": "AI Shield süre içinde karar vermedi; istek kabul edildi ve sonradan incelendi. Engellenirdi ({{type}}, {{conf}} güven).",
+        "latePass": "AI Shield süre içinde karar vermedi; istek kabul edildi ve sonradan incelendi. İzin verilirdi."
+      }
+    },
+    "suppress": {
+      "title": "İstisna oluştur",
+      "what": {
+        "param": "Bu parametre",
+        "url": "Bu yol",
+        "source": "Bu istemci",
+        "quiet": "Kaydetmeyi bırak"
+      },
+      "explain": {
+        "param": "AI Shield bu yoldaki bu parametreyi incelemeyi bırakır. İsteğin geri kalanı incelenmeye devam eder.",
+        "url": "AI Shield bu yola gelen her isteği, içinde ne olursa olsun geçirir.",
+        "source": "AI Shield bu istemci adresinden gelen her isteği geçirir.",
+        "quiet": "AI Shield bu yolu incelemeye ve engellemeye devam eder, orada bulduklarını kaydetmeyi bırakır."
+      },
+      "scope": {
+        "policy": "Yalnızca {{policy}} politikası",
+        "all": "Tüm politikalar"
+      },
+      "expiry": "Ne kadar süre",
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün",
+      "forever": "Kaldırılana kadar",
+      "preview": "Son {{days}} gündeki {{examined}} bulgunun {{matched}} tanesine uygulanırdı.",
+      "previewing": "Uygulanacağı bulgular sayılıyor…",
+      "add": "İstisnayı ekle",
+      "added": "{{id}} istisnası eklendi. Ajan bunu saniyeler içinde uygular.",
+      "undo": "Geri al"
+    },
+    "tuning": {
+      "lede": "AI Shield'ın inceleyip incelemediği, bulduklarına nasıl davrandığı ve ona yapılan istisnalar.",
+      "general": "Küme",
+      "enabled": "AI Shield istekleri inceler",
+      "mode": "Mod",
+      "modeHint": "İzleme yanıttan sonra inceler ve hiç engellemez; engelleme, Coraza'nın yanında upstream'den önce inceler.",
+      "confidence": "Şu güvenden itibaren engelle",
+      "confidenceHint": "Bu güvenin altındaki bulgular eşiğin altında olarak kaydedilir ve hiç engellenmez.",
+      "adminOnly": "AI Shield'ı açıp kapatmak, modları ve atlama listesi yöneticilere aittir.",
+      "policies": "Politika başına",
+      "policiesHint": "Bir politikanın kendi modu ve eşiği. Eklentili bir rota temel politikasını izler.",
+      "policy": "Politika",
+      "inherit": "Küme gibi",
+      "exceptions": "İstisnalar",
+      "exceptionsHint": "AI Shield'ın geçirdiği, atladığı ya da kaydetmeyi bıraktığı şeyler. İstisnaları ajan kendisi uygular.",
+      "noExceptions": "İstisna yok.",
+      "allPolicies": "tüm politikalar",
+      "until": "{{date}} tarihine kadar",
+      "addFromEvents": "AI Shield olayları sayfasındaki bir bulgudan istisna ekleyin.",
+      "bypass": "Hiç incelenmez",
+      "bypassHint": "Ağ geçidinin AI Shield'a hiç göndermediği istekler, her satıra bir tane.",
+      "bypassRoutes": "Rota kimlikleri",
+      "bypassPaths": "Yollar (her biri altındaki yolları kapsar)",
+      "bypassSources": "İstemci adresleri ve ağları",
+      "trusted": "Güvenilir kaynaklar",
+      "trustedHint": "Ajanın trafiklerinden daha fazla güvenle öğrendiği istemciler, her satıra bir tane.",
+      "saved": "Kaydedildi. Ağ geçidi modları hemen uygular; ajan geri kalanını saniyeler içinde yükler.",
+      "last": "Son değişiklik {{by}}, {{at}}: {{reason}}",
+      "history": "Geçmiş",
+      "noHistory": "Henüz değişiklik yok.",
+      "historyBy": "{{by}} tarafından",
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "İstisnayı kaldır",
+      "removeExceptionConfirm": "{{id}} istisnası kaldırılsın mı? Kaydedince uygulanır.",
+      "ex": {
+        "title": "İstisna ekle",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "Eylem",
+        "expires": "Sona erer",
+        "path": "Yol",
+        "pathHint": "Request path (regex)",
+        "parameter": "Parametre adı",
+        "parameterHint": "Parameter name (regex)",
+        "value": "Parametre değeri",
+        "valueHint": "Parameter value (regex)",
+        "client": "İstemci",
+        "clientHint": "Address or network",
+        "country": "Ülke",
+        "countryHint": "Two-letter ISO code",
+        "policies": "İlkeler",
+        "policiesHint": "Empty = every policy",
+        "add": "İstisna ekle",
+        "needMatch": "Yukarıdaki alanlardan en az birini doldurun.",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
+    },
+    "engine": {
+      "unreachable": "Ulaşılamıyor",
+      "running": "çalışıyor",
+      "stopped": "durdu",
+      "emulated": "öykünülüyor: süreleri üretim değerleri değildir",
+      "pending": "{{revision}} yükleniyor",
+      "behind": "konsolda {{revision}} var",
+      "workers": "İşçiler",
+      "minute": "Son dakika",
+      "agent": "Ajan",
+      "stateName": {
+        "ready": "Hazır",
+        "warming_up": "Isınıyor",
+        "registering": "Kaydoluyor",
+        "starting": "Başlıyor",
+        "agent_down": "Ajan çalışmıyor"
+      },
+      "address": "Adres",
+      "state": "Durum",
+      "on": "Açık",
+      "off": "Kapalı",
+      "mode": "Mod",
+      "exceptions": "İstisnalar",
+      "engines": "Motorlar",
+      "enginesHint": "Her ağ geçidinin yanında bir AI Shield motoru çalışır.",
+      "version": "Sürüm",
+      "restarts": "Yeniden başlatma",
+      "policy": "Ayarlar",
+      "upToDate": "Güncel",
+      "workersValue": "{{blocking}} engelleme, {{observe}} izleme için",
+      "minuteHint": "Her motorun son bir dakikada yaptıkları ve aracısının ne kadar sürdüğü.",
+      "inspected": "İncelenen",
+      "drops": "Engellerdi",
+      "late": "Geç geçen",
+      "turnedAway": "Geri çevrilen",
+      "p50": "Ortanca",
+      "p95": "95. yüzdelik",
+      "ms": "{{n}} ms"
+    }
+  },
+  "clusters": {
+    "title": "Kümeler",
+    "pageLede": "Her kümenin durumu ve orada neler yapabileceğiniz.",
+    "lede": "Central’ın kendi ağ geçidi, etcd’si veya OpenSearch’ü yoktur: her kümeye, o kümenin Edge konsolu üzerinden, HTTPS ile ve orada oluşturulan bir belirteçle erişir.",
+    "add": "Küme ekle",
+    "editTitle": "Kümeyi düzenle: {{name}}",
+    "empty": "Henüz küme yok. Kümenin kendi konsolunda Yönetim > Central erişimi sayfasını açıp bir belirteç oluşturun. Ardından kümeyi buraya ekleyin.",
+    "emptyOther": "Henüz küme yok. Bir yönetici ekler.",
+    "cluster": "Küme",
+    "name": "Ad",
+    "address": "Edge adresi",
+    "token": "Belirteç",
+    "tokenHint": "O kümenin Yönetim > Central erişimi sayfasından.",
+    "tokenKeep": "Kayıtlı belirteci korumak için boş bırakın.",
+    "ca": "Sertifika yetkilisi (isteğe bağlı, özel ise)",
+    "test": "Sına",
+    "testAgain": "Yeniden sına",
+    "version": "Edge sürümü",
+    "yourRole": "İzniniz",
+    "connected": "Bağlı · {{ms}} ms",
+    "lastSeen": "Son erişim: {{when}}",
+    "expires": "Bitiş: {{date}}",
+    "neverExpires": "Süresi dolmaz",
+    "addedDone": "{{name}} eklendi.",
+    "changedDone": "{{name}} değiştirildi.",
+    "removedDone": "{{name}} kaldırıldı.",
+    "removeTitle": "Kümeyi kaldır: {{name}}",
+    "removeText": "Central bu kümeyi ve belirtecini unutur. Kümenin kendisinde hiçbir şey değişmez. Belirteci orada, Central erişimi altında da iptal edin.",
+    "step": {
+      "reachable": "HTTPS ile erişilebilir",
+      "reachableOk": "{{ms}} ms, sertifika kabul edildi",
+      "edge": "Bir Edge konsolu",
+      "token": "Belirteç kabul edildi",
+      "tokenUntil": "en çok {{role}} izni, bitiş {{date}}",
+      "tokenNever": "en çok {{role}} izni, süresi dolmaz",
+      "tokenRole": "en çok {{role}} izni"
+    },
+    "probe": {
+      "dns": "Bu ad burada bilinmiyor. Adresi denetleyin.",
+      "refused": "Bu adres ve bağlantı noktasında yanıt yok.",
+      "timeout": "Zamanında yanıt gelmedi. Central ile bu küme arasındaki bir güvenlik duvarı engelliyor olabilir.",
+      "tls": "Sertifika kabul edilmedi. Özel bir yetkili ise sertifikasını yapıştırın.",
+      "forbidden_address": "Bu adres kullanılamaz.",
+      "failed": "Bağlantı başarısız oldu.",
+      "not_edge": "Burada yanıt veren bir Edge konsolu yok. Adresi ve oradaki konsolun güncel olduğunu denetleyin.",
+      "http": "HTTP {{status}} yanıtı geldi. Adresi denetleyin.",
+      "token_invalid": "Edge bu belirteci tanımıyor.",
+      "token_revoked": "Bu belirteç iptal edildi. O kümede yeni bir tane oluşturun.",
+      "token_expired": "Bu belirtecin süresi doldu. O kümede, Central erişimi altında yenileyin.",
+      "source_not_allowed": "Belirteç bu konsolun adresinden kullanılamaz.",
+      "source_from": "Belirteç {{ip}} adresinden kullanılamaz. Bu adrese o kümede, Central erişimi altında izin verin.",
+      "unreadable": "Kayıtlı belirteç okunamıyor: bu konsolun şifreleme anahtarı değişti. Belirteci yeniden girin.",
+      "down": "Edge konsolu şu anda yanıt vermiyor (HTTP {{status}}). Çalıştığını denetleyin."
+    },
+    "errors": {
+      "load": "Kümeler okunamadı.",
+      "generic": "İşlem başarısız oldu. Yeniden deneyin.",
+      "changed": "Bu arada başka biri bu kümeyi değiştirdi. Bu pencereyi kapatıp yeniden açın.",
+      "not_found": "Bu küme bu arada kaldırıldı.",
+      "too_many": "Zaten 50 küme var.",
+      "no_encryption_key": "Küme eklenemez: bu konsolda belirteçleri şifreleyecek bir SESSION_SECRET yok.",
+      "name": "Harf, rakam, boşluk, nokta, tire ve alt çizgi kullanın (en çok 64).",
+      "url": "Edge konsolunun https:// adresini girin, örneğin https://dev-rbs.robi.com.bd/ui.",
+      "token": "Bu bir Edge konsolu belirteci değil. edge_ ile başlar.",
+      "token_again": "Belirteci girin. Kayıtlı belirteç yalnızca aynı adres için yeniden kullanılır.",
+      "ca": "BEGIN CERTIFICATE ile END CERTIFICATE arasını içeren bir sertifika yapıştırın.",
+      "exists_name": "Bu ada sahip bir küme zaten var.",
+      "exists_url": "Bu adrese sahip bir küme zaten var."
+    },
+    "setup": {
+      "eyebrow": "İlk başlatma · Yalnızca yöneticiler",
+      "title": "Bu konsolu kurun",
+      "lede": "Bu konsolun ne olduğunu seçin. Bağlantıyı sonraki sayfada yaparsınız. Bir şey bağlanana kadar Yönetim > Genel altında değiştirebilirsiniz.",
+      "edge": {
+        "title": "Edge: tek bir kümeyi yönetir",
+        "text": "Her kümeye kurulur. Bu kümenin ağ geçidine, olay deposuna ve motorlarına bağlanır.",
+        "p1": "Bağlantıları arayüzden girersiniz",
+        "p2": "Her şey bu kümenin içinde kalır",
+        "p3": "İptal edebileceğiniz bir belirteçle Central’a izin verebilir",
+        "go": "Edge olarak devam et"
+      },
+      "central": {
+        "title": "Central: birçok kümeyi yönetir",
+        "text": "Tüm kümeler için tek konsol. Hiçbir kümenin ağ geçidine, etcd’sine veya OpenSearch’üne bağlanmaz.",
+        "p1": "Her küme, Edge adresi ve bir belirteçle eklenir",
+        "p2": "Yalnızca her kümenin Edge konsoluyla, HTTPS ile konuşur",
+        "p3": "Kimse bir kümenin belirtecinin izin verdiğinden fazlasını yapamaz",
+        "go": "Central olarak devam et"
+      }
+    },
+    "heldBy": {
+      "none": "Henüz hiçbir şey bağlı değil; bu konsolun ne olduğunu hâlâ değiştirebilirsiniz.",
+      "connections": "Bir kümeye bağlı olduğu için Edge olarak kalır. Central için ayrı bir konsol kurun.",
+      "clusters": "Kümeleri yönetiyor. Ne olduğunu değiştirmek için hepsini kaldırın."
+    },
+    "change": {
+      "edge": "Edge yap",
+      "central": "Central yap"
+    },
+    "open": {
+      "choose": "Küme seçin",
+      "all": "Tüm kümeler",
+      "awayTitle": "Bu kümeye şu anda erişilemiyor.",
+      "goneTitle": "Bu küme artık burada değil.",
+      "goneText": "Bir yönetici onu Central’dan kaldırdı. Kümenin kendisi çalışmaya devam ediyor."
+    },
+    "every": {
+      "title": "Filo",
+      "lede": "Tüm kümeler yan yana. Yanıt vermeyen küme öyle gösterilir; diğerleri yine yüklenir.",
+      "answering": "yanıt veriyor",
+      "counted": "{{total}} kümeden {{n}} tanesi",
+      "requests": "İstekler",
+      "blocked": "Engellenen",
+      "engines": "Motorlar",
+      "enginesSub": "hazır, bilindiği kadarıyla",
+      "routes": "Rotalar",
+      "top": "En çok",
+      "monitorOnly": "{{n}} rota yalnızca izliyor",
+      "tokenSoon": "belirtecin süresi {{n}} gün içinde doluyor",
+      "notInstalled": "Kurulu değil",
+      "noAnswer": "Yanıt yok",
+      "open": "Kümeyi aç →",
+      "notShown": "dahil değil.",
+      "eventsLede": "Yanıt veren her kümeden, en yeniler önce.",
+      "aiEventsLede": "Tüm kümelerde AI Shield'a ulaşan her istek, en yeniler önce.",
+      "aiLede": "İkinci motor open-appsec, her kümede. Olayları kendine aittir: güvenlik duvarının Olaylar sayfasında yer almaz.",
+      "engine": "Motor",
+      "engineLede": "Her kümedeki her AI Shield motoru, adresiyle.",
+      "ready": "{{total}} motordan {{n}} hazır",
+      "showing": "{{from}}–{{to}} / {{total}}",
+      "newer": "Daha yeni",
+      "older": "Daha eski",
+      "eventsOf": "{{name}} kümesinin tüm olayları →",
+      "exception": "{{name}} içinde istisna oluştur",
+      "why": {
+        "cluster_unavailable": "Central şu anda ona erişemiyor ya da belirteci artık geçerli değil.",
+        "cluster_gone": "Central’dan kaldırıldı.",
+        "forbidden": "Oradaki izniniz bunu kapsamıyor.",
+        "gateway_not_configured": "Edge’i henüz bir ağ geçidine bağlı değil.",
+        "events_not_configured": "Edge’inin olay deposu yok.",
+        "events_unavailable": "Olay deposu yanıt vermiyor.",
+        "other": "Yanıt veremedi."
+      },
+      "monitored": "Engellerdi",
+      "monitoredSub": "izleme modu",
+      "topThreats": "Başlıca tehditler",
+      "noThreats": "Yok",
+      "fwLede": "Tüm kümelerde güvenlik duvarı. Açmak için bir küme seçin.",
+      "traffic": "Trafik ve tehditler",
+      "topCountries": "Başlıca ülkeler",
+      "topReasons": "Engelleme nedeni"
+    }
+  },
+  "events": {
+    "report": {
+      "download": "İndir",
+      "label": "Şu biçimde indir",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "Rapor oluşturulamadı.",
+      "empty": "Bu filtrelere uyan olay yok."
+    }
+  }
+}

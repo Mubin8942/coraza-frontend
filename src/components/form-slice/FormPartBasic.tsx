@@ -1,0 +1,117 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import type { ComboboxItem } from '@mantine/core';
+import { type PropsWithChildren, type ReactNode, useMemo } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import type { APISIXType } from '@/types/schema/apisix';
+import { APISIXCommon } from '@/types/schema/apisix/common';
+import { useNamePrefix } from '@/utils/useNamePrefix';
+
+import { useHasFirewall } from '../firewall/useFirewall';
+import { FormItemLabels } from '../form/Labels';
+import { FormItemProject } from '../form/Project';
+import { PROJECT_LABEL } from '../form/project-label';
+import { FormItemSelect } from '../form/Select';
+import { FormItemTextarea } from '../form/Textarea';
+import { FormItemTextInput } from '../form/TextInput';
+import { FormSection, type FormSectionProps } from './FormSection';
+
+const FormItemStatus = () => {
+  const { control } = useFormContext<APISIXType['Basic']>();
+  const { t } = useTranslation();
+  const np = useNamePrefix();
+  const options = useMemo(
+    (): ComboboxItem[] =>
+      APISIXCommon.Status.options.map((v) => ({
+        value: String(v.value),
+        label: t(`form.basic.statusOption.${v.value}`),
+      })),
+    [t]
+  );
+  return (
+    <FormItemSelect
+      control={control}
+      name={np('status')}
+      label={t('form.basic.status')}
+      defaultValue={APISIXCommon.Status.options[1].value}
+      data={options}
+      from={String}
+      to={Number}
+    />
+  );
+};
+
+const HIDDEN = [PROJECT_LABEL];
+
+export type FormPartBasicProps = Omit<FormSectionProps, 'form'> &
+  PropsWithChildren & {
+    before?: ReactNode;
+    showStatus?: boolean;
+    showName?: boolean;
+    showDesc?: boolean;
+    showLabels?: boolean;
+    /** the Project dropdown: the object's label project=<name> */
+    showProject?: boolean;
+  };
+
+export const FormPartBasic = (props: FormPartBasicProps) => {
+  const {
+    before,
+    children,
+    showStatus = false,
+    showName = true,
+    showDesc = true,
+    showLabels = true,
+    showProject = true,
+    ...restProps
+  } = props;
+  const { control } = useFormContext<APISIXType['Basic']>();
+  const { t } = useTranslation();
+  const np = useNamePrefix();
+  // projects come from the console server; with an admin key alone there are none to choose.
+  // A part nested in another form (a route's own upstream) belongs to that form's project.
+  const nested = np('labels') !== 'labels';
+  const hasProjects = useHasFirewall() && showProject && showLabels && !nested;
+
+  return (
+    <FormSection legend={t('form.basic.title')} {...restProps}>
+      {before}
+      {showName && (
+        <FormItemTextInput
+          name={np('name')}
+          label={t('form.basic.name')}
+          control={control}
+        />
+      )}
+      {showDesc && (
+        <FormItemTextarea
+          name={np('desc')}
+          label={t('form.basic.desc')}
+          control={control}
+        />
+      )}
+      {hasProjects && <FormItemProject name={np('labels')} control={control} />}
+      {showLabels && (
+        <FormItemLabels name={np('labels')} control={control} hiddenKeys={hasProjects ? HIDDEN : undefined} />
+      )}
+      {showStatus && <FormItemStatus />}
+      {children}
+    </FormSection>
+  );
+};

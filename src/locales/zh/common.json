@@ -1,0 +1,2363 @@
+{
+  "apisix": {
+    "dashboard": "APISIX Dashboard",
+    "logo": "APISIX Logo"
+  },
+  "consumerGroups": {
+    "singular": "消费者组"
+  },
+  "consumers": {
+    "singular": "消费者"
+  },
+  "credentials": {
+    "singular": "凭证"
+  },
+  "docs": "文档",
+  "empty": {
+    "description": "还没有{{name}}"
+  },
+  "form": {
+    "basic": {
+      "desc": "描述",
+      "labels": {
+        "errorFormat": "标签格式错误，应为 `key:value`",
+        "key": "Key",
+        "placeholder": "输入类似 `key:value` 的文本，然后回车或失去焦点",
+        "title": "标签",
+        "value": "值",
+        "ownField": "Choose {{key}} in its own field above."
+      },
+      "name": "名字",
+      "status": "状态",
+      "statusOption": {
+        "0": "已禁用",
+        "1": "已启用"
+      },
+      "title": "基本信息"
+    },
+    "btn": {
+      "add": "新增",
+      "addARow": "新增一行",
+      "cancel": "取消",
+      "copied": "已复制",
+      "copy": "复制",
+      "delete": "删除",
+      "edit": "编辑",
+      "save": "保存",
+      "upload": "上传",
+      "view": "查看"
+    },
+    "consumers": {
+      "groupId": "分组 ID",
+      "username": "用户名"
+    },
+    "disabled": "已禁用，点击开关启用",
+    "general": {
+      "title": "常规"
+    },
+    "info": {
+      "create_time": "创建时间",
+      "id": "ID",
+      "idHint": "留空则自动生成。可使用字母、数字、- _ 和 .（最多 64 个字符）。创建后不可修改。",
+      "idPlaceholder": "例如 orders-api",
+      "idTaken": "ID \"{{id}}\" 已被使用，请换一个。",
+      "title": "信息",
+      "update_time": "更新时间"
+    },
+    "json": {
+      "parseError": "JSON格式无效"
+    },
+    "plugins": {
+      "addPlugin": "添加插件",
+      "configId": "插件配置ID",
+      "docsFor": "{{name}} 文档",
+      "editPlugin": "编辑插件",
+      "hideSecrets": "隐藏密钥",
+      "label": "插件",
+      "searchForSelectedPlugins": "搜索所选插件",
+      "selectPlugins": {
+        "title": "选择插件"
+      },
+      "showSecrets": "显示密钥",
+      "viewPlugin": "查看插件"
+    },
+    "protos": {
+      "content": "内容",
+      "contentPlaceholder": "粘贴或上传 {{fileTypes}} 文件"
+    },
+    "ref": {
+      "view": "查看{{name}}",
+      "viewNamed": "查看{{resource}}：{{name}}",
+      "missing": "没有此 ID 的{{name}}",
+      "choose": "从列表中选择",
+      "none": "没有匹配项"
+    },
+    "routes": {
+      "enableWebsocket": "启用WebSocket",
+      "filterFunc": "过滤函数",
+      "host": "主机",
+      "hosts": "主机列表",
+      "matchRules": "匹配规则",
+      "methods": "HTTP方法",
+      "priority": "优先级",
+      "remoteAddr": "远程地址",
+      "remoteAddrs": "远程地址列表",
+      "service": "服务",
+      "uri": "URI",
+      "uris": "URI 列表",
+      "vars": "变量"
+    },
+    "search": "搜索",
+    "secrets": {
+      "aws": {
+        "access_key_id": "访问密钥ID",
+        "endpoint_url": "端点URL",
+        "region": "区域",
+        "secret_access_key": "访问密钥",
+        "session_token": "会话 Token"
+      },
+      "gcp": {
+        "auth": "认证",
+        "auth_config": "身份认证配置",
+        "auth_file": "身份认证文件",
+        "client_email": "客户端邮箱",
+        "entries_uri": "Entries URI",
+        "private_key": "私钥",
+        "project_id": "项目 ID",
+        "scope": "范围",
+        "ssl_verify": "SSL验证",
+        "token_uri": "Token URI"
+      },
+      "manager": "密钥管理器",
+      "managerConfig": "管理器配置",
+      "title": "密钥配置",
+      "vault": {
+        "namespace": "命名空间",
+        "prefix": "前缀",
+        "token": "Token",
+        "uri": "URI"
+      }
+    },
+    "services": {
+      "enableWebsocket": "启用WebSocket",
+      "hosts": "主机列表",
+      "script": "脚本",
+      "settings": "服务设置"
+    },
+    "ssls": {
+      "cert": "证书",
+      "cert_key_list": {
+        "add": "新增一对",
+        "delete": "删除该对",
+        "title": "证书和密钥对"
+      },
+      "client": {
+        "ca": "客户端CA证书",
+        "depth": "校验深度",
+        "skipMtlsUriRegex": "跳过 mTLS URI 正则表达式",
+        "title": "客户端"
+      },
+      "key": "私钥",
+      "keyHidden": "••••••",
+      "keyHint": "网关不会返回私钥。保存任何修改都需要重新填入私钥。",
+      "sni": "SNI",
+      "snis": "SNI 列表",
+      "ssl_protocols": "SSL协议",
+      "type": "证书类型"
+    },
+    "streamRoutes": {
+      "protocol": {
+        "conf": "配置",
+        "logger": "日志",
+        "name": "协议名称",
+        "superiorId": "Superior ID",
+        "title": "协议信息"
+      },
+      "remoteAddr": "远程地址",
+      "server": "服务器",
+      "serverAddr": "服务器地址",
+      "serverPort": "服务器端口",
+      "sni": "SNI"
+    },
+    "tagsInput": {
+      "placeholder": "输入文本，然后回车或失去焦点"
+    },
+    "upload": {
+      "fileOverSize": "文件尺寸太大",
+      "readError": "文件读取错误："
+    },
+    "upstreams": {
+      "checks": {
+        "active": {
+          "concurrency": "并发",
+          "healthy": {
+            "http_statuses": "HTTP状态",
+            "interval": "间隔",
+            "successes": "成功次数",
+            "title": "健康"
+          },
+          "host": "主机",
+          "http_path": "HTTP路径",
+          "http_request_headers": "HTTP请求头",
+          "https_verify_certificate": "Https验证证书",
+          "port": "端口",
+          "timeout": "超时时间",
+          "title": "主动检查",
+          "type": "类型",
+          "unhealthy": {
+            "http_failures": "HTTP 失败数",
+            "http_statuses": "HTTP 状态码",
+            "interval": "间隔",
+            "tcp_failures": "TCP 失败数",
+            "timeouts": "超时次数",
+            "title": "不健康"
+          }
+        },
+        "passive": {
+          "healthy": {
+            "http_statuses": "HTTP 状态码",
+            "successes": "成功次数",
+            "title": "健康"
+          },
+          "title": "被动检查",
+          "type": "类型",
+          "unhealthy": {
+            "http_failures": "HTTP 失败数",
+            "http_statuses": "HTTP 状态码",
+            "tcp_failures": "TCP 失败数",
+            "timeouts": "超时次数",
+            "title": "不健康"
+          }
+        },
+        "title": "健康检查"
+      },
+      "connectionConfiguration": "连接配置",
+      "discoveryArgs": {
+        "title": "发现参数"
+      },
+      "discoveryType": {
+        "title": "发现类型"
+      },
+      "findUpstreamFrom": "从以下来源查找上游",
+      "hashOn": "哈希依据",
+      "hashOnDesc": "`type` 为 `chash` 时生效",
+      "identifier": "上游标识符",
+      "inline": "内联上游配置",
+      "keepalivePool": {
+        "idleTimeout": "空闲超时时间",
+        "requests": "请求数",
+        "size": "大小",
+        "title": "Keepalive 连接池"
+      },
+      "key": "Key",
+      "keyDesc": "`type` 为 `chash` 时生效",
+      "loadBalancing": "负载均衡",
+      "nodes": {
+        "action": {
+          "title": "操作"
+        },
+        "add": "添加节点",
+        "host": {
+          "title": "主机"
+        },
+        "port": {
+          "title": "端口"
+        },
+        "priority": {
+          "title": "优先级"
+        },
+        "title": "节点",
+        "weight": {
+          "title": "权重"
+        }
+      },
+      "passHost": "传递 Host",
+      "retries": "重试次数",
+      "retry": "重试",
+      "retryTimeout": "重试超时时间",
+      "scheme": "协议",
+      "serviceDiscovery": {
+        "serviceName": "服务名称",
+        "title": "服务发现"
+      },
+      "serviceId": "服务ID",
+      "serviceName": {
+        "title": "服务名称"
+      },
+      "timeout": {
+        "connect": "连接",
+        "read": "读取",
+        "send": "发送",
+        "title": "超时设置"
+      },
+      "title": "上游",
+      "tls": {
+        "clientCert": "客户端证书",
+        "clientCertId": "客户端证书ID",
+        "clientCertKeyPair": "客户端证书密钥对",
+        "clientKey": "客户端密钥",
+        "title": "TLS",
+        "verify": "校验"
+      },
+      "type": "类型",
+      "updateTime": "更新时间",
+      "upstreamHost": "上游主机名",
+      "upstreamHostDesc": "`pass_host` 为 `rewrite` 时设置",
+      "upstreamId": "上游ID"
+    }
+  },
+  "globalRules": {
+    "singular": "全局规则"
+  },
+  "help-us-translate": "帮助我们进行翻译!",
+  "info": {
+    "add": {
+      "success": "添加 {{name}} 成功",
+      "title": "添加 {{name}}"
+    },
+    "delete": {
+      "content": "是否要删除 {{name}}",
+      "success": "删除 {{name}} 成功",
+      "title": "删除 {{name}}",
+      "confirm": "确定要删除 <0>{{name}}</0> 吗？"
+    },
+    "detail": {
+      "title": "{{name}} 详情",
+      "titleWithId": "{{name}} · {{id}}"
+    },
+    "edit": {
+      "success": "编辑 {{name}} 成功",
+      "title": "编辑 {{name}}"
+    },
+    "unsaved": {
+      "confirm": "放弃更改",
+      "content": "您有未保存的更改，确定要关闭吗？",
+      "title": "未保存的更改"
+    }
+  },
+  "mark": {
+    "question": "?"
+  },
+  "noData": "无数据",
+  "or": "OR",
+  "pluginConfigs": {
+    "singular": "插件配置"
+  },
+  "pluginMetadata": {
+    "search": "搜索插件元数据",
+    "singular": "插件元数据"
+  },
+  "protos": {
+    "singular": "Proto"
+  },
+  "routes": {
+    "singular": "路由",
+    "status": {
+      "column": "状态",
+      "toggle": "开启或关闭路由 {{name}}",
+      "disable": "禁用路由",
+      "confirmTitle": "禁用路由 {{name}}？",
+      "confirmBody": "<0>{{name}}</0> 将不再处理请求。其 URI、上游、插件和防火墙策略都会保留，可随时重新启用。",
+      "fallback": "以下已启用的路由也匹配其路径，将接收这些请求，而不是返回 404：",
+      "orphaned": "这些路径目前只由此路由响应，因为对应的路由未包含不带结尾斜杠的路径。禁用后将返回 404 Route Not Found。如需保留，请把该路径（例如在 /WebGoat/* 旁加上 /WebGoat）添加到其路由的 URI 中：",
+      "enabled": "路由 {{name}} 已启用",
+      "disabled": "路由 {{name}} 已禁用",
+      "banner": "此路由已禁用。网关不会处理它，其配置保持不变。可在路由列表或 编辑 › 状态 中重新启用。",
+      "bannerTitle": "路由已禁用",
+      "more": "还有 {{count}} 个"
+    }
+  },
+  "seconds": "秒",
+  "secrets": {
+    "singular": "Secret"
+  },
+  "services": {
+    "singular": "服务"
+  },
+  "settings": {
+    "adminKey": "管理员密钥",
+    "title": "设置",
+    "ui-commit-sha": "UI Commit SHA"
+  },
+  "sources": {
+    "consumerGroups": "消费者组",
+    "consumers": "消费者",
+    "credentials": "凭据",
+    "globalRules": "全局规则",
+    "pluginConfigs": "插件配置",
+    "pluginMetadata": "插件元数据",
+    "protos": "Proto",
+    "routes": "路由",
+    "secrets": "Secrets",
+    "services": "服务",
+    "ssls": "SSLs",
+    "streamRoutes": "流路由",
+    "upstreams": "上游",
+    "dashboard": "概览",
+    "pluginManagement": "Plugin Management",
+    "customPlugins": "Custom Plugins",
+    "projects": "Projects"
+  },
+  "ssls": {
+    "singular": "SSL"
+  },
+  "streamRoutes": {
+    "singular": "流路由"
+  },
+  "table": {
+    "actions": "操作",
+    "disabled": "已禁用",
+    "enabled": "已启用"
+  },
+  "test": {
+    "title": "测试请求",
+    "entry": "测试",
+    "gatewayUrl": "网关地址",
+    "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
+    "gatewayUrlRequired": "请先填写网关地址",
+    "method": "方法",
+    "path": "路径",
+    "wildcardHint": "请将通配符/正则替换为具体路径",
+    "headers": "请求头",
+    "addHeader": "添加请求头",
+    "removeHeader": "删除请求头",
+    "body": "请求体",
+    "curl": "curl",
+    "copy": "复制",
+    "copied": "已复制",
+    "send": "发送请求",
+    "response": "响应",
+    "responseHeaders": "响应头",
+    "blocked": "浏览器无法读取响应(很可能是跨域或不可达)。请复制上面的命令到终端运行。"
+  },
+  "upstreams": {
+    "singular": "上游"
+  },
+  "error": {
+    "title": "出错了",
+    "retry": "重试",
+    "notFound": {
+      "description": "该{{name}}不存在，可能已被删除。",
+      "back": "返回{{name}}"
+    }
+  },
+  "a11y": {
+    "clearSearch": "清除搜索",
+    "close": "关闭",
+    "openSettings": "打开设置",
+    "selectLanguage": "选择语言",
+    "toggleNavigation": "切换导航"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · API 安全",
+    "headline1": "每一个请求，",
+    "headline2": "都经过检查。",
+    "brandLede": "在一个地方管理 API 网关的路由、上游和 WAF 策略。",
+    "console": "API Firewall Console",
+    "signIn": "登录",
+    "lede": "使用您的 Robi Microsoft 账号继续。",
+    "ledeLocalOnly": "使用您的账号登录以继续。",
+    "continueMicrosoft": "使用 Microsoft 继续",
+    "useLocal": "使用本地账号",
+    "username": "用户名",
+    "password": "密码",
+    "usernamePlaceholder": "您的用户名",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "submit": "登录",
+    "signingIn": "正在登录…",
+    "authorizedOnly": "仅限授权用户",
+    "robiLogo": "Robi",
+    "loading": "加载中…",
+    "buildLabel": "构建",
+    "errors": {
+      "invalid_credentials": "用户名或密码错误。",
+      "locked": "失败次数过多，请在 {{minutes}} 分钟后重试。",
+      "store_unavailable": "登录服务暂时不可用，请稍后再试。",
+      "network": "无法连接服务器，请检查网络后重试。",
+      "invalid_request": "请输入用户名和密码。",
+      "azure_denied": "已取消 Microsoft 登录。",
+      "azure_forbidden": "您的 Microsoft 账号无权使用此控制台。",
+      "azure_state": "登录尝试已过期，请重试。",
+      "azure_failed": "Microsoft 登录失败，请重试。",
+      "azure_unavailable": "Microsoft 登录当前不可用。",
+      "unknown": "出现错误，请重试。"
+    },
+    "change": {
+      "title": "设置新密码",
+      "forcedLede": "继续之前必须修改默认密码。",
+      "lede": "为 {{name}} 设置新密码。",
+      "current": "当前密码",
+      "new": "新密码",
+      "confirm": "确认新密码",
+      "submit": "更新密码",
+      "saving": "正在保存…",
+      "cancel": "取消",
+      "signOut": "退出登录",
+      "rulesTitle": "新密码要求",
+      "rules": {
+        "length": "至少 12 个字符",
+        "mix": "包含小写、大写、数字、符号中的三种",
+        "username": "不包含用户名"
+      },
+      "errors": {
+        "mismatch": "两次输入的新密码不一致。",
+        "wrong_current_password": "当前密码错误。",
+        "too_short": "至少使用 12 个字符。",
+        "too_long": "最多使用 128 个字符。",
+        "too_simple": "至少包含小写、大写、数字、符号中的三种。",
+        "contains_username": "密码不能包含用户名。",
+        "same_as_current": "新密码不能与当前密码相同。"
+      },
+      "done": "密码已更新。"
+    },
+    "user": {
+      "menu": "账号",
+      "changePassword": "修改密码",
+      "signOut": "退出登录",
+      "viaMicrosoft": "Microsoft 账号",
+      "localAccount": "本地账号"
+    },
+    "role": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "none": "No role",
+      "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE",
+      "central": "CENTRAL"
+    }
+  },
+  "overview": {
+    "eyebrow": "Overview",
+    "title": "Gateway at a glance",
+    "refresh": "Refresh",
+    "updated": "Updated {{time}}",
+    "unavailable": "Not available on this gateway.",
+    "waf": {
+      "title": "Firewall coverage",
+      "protected": "{{n}} of {{total}} routes inspected",
+      "none": "No routes yet.",
+      "global": "The API firewall inspects every request on this gateway.",
+      "allGood": "Every route is inspected.",
+      "missingTitle": "Routes without inspection",
+      "more": "+{{n}} more",
+      "blocking": "{{n}} of {{total}} routes are in blocking mode; the others only log.",
+      "switched": "The emergency switch is on.",
+      "manage": "Protected routes"
+    },
+    "ssl": {
+      "title": "SSL certificates",
+      "empty": "No certificates.",
+      "expiresIn": "expires in {{days}} d",
+      "expired": "expired",
+      "noDate": "no expiry date"
+    },
+    "recent": {
+      "title": "Recent changes",
+      "empty": "Nothing changed yet."
+    },
+    "plugins": {
+      "title": "Plugins in use",
+      "empty": "No plugins enabled yet."
+    },
+    "upstreams": {
+      "title": "Upstreams",
+      "empty": "No upstreams yet.",
+      "nodes_one": "{{count}} node",
+      "nodes_other": "{{count}} nodes",
+      "totalNodes_one": "{{count}} backend node",
+      "totalNodes_other": "{{count}} backend nodes"
+    },
+    "sections": {
+      "security": "Security",
+      "gateway": "Gateway configuration"
+    },
+    "security": {
+      "kpi": {
+        "requests": "Requests",
+        "blocked": "Blocked",
+        "blockedSub": "{{pct}} of requests",
+        "allowed": "Let through",
+        "allowedSub": "would have been blocked; the policy only monitors",
+        "allowedNone": "no request was let through",
+        "inspection": "Inspection, p95",
+        "inspectionSub": "added to each inspected request · median {{p50}} ms",
+        "inspectionNone": "no request was inspected in this period",
+        "inspected_one": "{{n}} request inspected",
+        "inspected_other": "{{n}} requests inspected",
+        "gaps": "Inspection gaps",
+        "gapsOk": "every request got a verdict",
+        "gapsBad": "forwarded without a verdict from the engine",
+        "loading": "Loading"
+      },
+      "threat": {
+        "blocked": "Blocked",
+        "allowed": "Let through",
+        "flagged": "Flagged"
+      },
+      "threatHint": {
+        "blocked": "Stopped by the WAF, an access list or a rate limit",
+        "allowed": "Would have been stopped, but the policy or the emergency switch only monitors",
+        "flagged": "Rules matched below the blocking threshold, or only staged rules would have blocked"
+      },
+      "timeline": {
+        "title": "Traffic and threats",
+        "requests": "Requests",
+        "threats": "Threats",
+        "aside": "{{n}} threats · {{pct}} of requests",
+        "empty": "No requests in this period",
+        "label": "Requests and threats in each step of the period"
+      },
+      "posture": {
+        "title": "Protection",
+        "figure": "of {{total}} routes block attacks",
+        "label": "Routes by the mode their requests are inspected in",
+        "unknown": "Not known",
+        "none": "No routes yet.",
+        "switched": "The emergency switch is on: every route is in {{mode}}.",
+        "exposed": "Routes that let threats through",
+        "exposedNone": "No route let a threat through in this period.",
+        "letThrough": "{{n}} let through",
+        "manage": "Protected routes"
+      },
+      "categories": {
+        "title": "Attack types",
+        "empty": "No attacks in this period."
+      },
+      "category": {
+        "sqli": "SQL injection",
+        "xss": "Cross-site scripting",
+        "rce": "Command injection",
+        "lfi": "Path traversal",
+        "rfi": "Remote file inclusion",
+        "ssrf": "Server-side request forgery",
+        "xxe": "XML external entity",
+        "php-injection": "PHP injection",
+        "java-injection": "Java injection",
+        "generic-injection": "Other injection",
+        "ldap-injection": "LDAP injection",
+        "session-fixation": "Session fixation",
+        "multipart": "Malformed multipart",
+        "protocol": "Protocol violation",
+        "scanner": "Scanners and bots",
+        "generic": "Other",
+        "data-leakage": "Data leakage",
+        "rate_limit": "Rate limit",
+        "access": "Access list"
+      },
+      "reasons": {
+        "title": "Why requests were stopped",
+        "empty": "Nothing was stopped in this period."
+      },
+      "reason": {
+        "waf": "Attack signatures (WAF)",
+        "ip_denied": "IP access list",
+        "geo_denied": "Country access list",
+        "rate_limit": "Rate limit",
+        "rate_limit_unavailable": "Rate limit could not be counted",
+        "body_too_large": "Body over the size limit",
+        "body_encoding_unsupported": "Body encoding not supported",
+        "body_undecodable": "Body could not be decoded",
+        "engine_unavailable": "No verdict from the engine"
+      },
+      "countries": {
+        "title": "Where threats come from",
+        "empty": "No country is known for this period's threats.",
+        "hint": "Where the client's address is registered, not where the person is."
+      },
+      "routes": {
+        "title": "Most targeted routes",
+        "empty": "No route saw a threat in this period.",
+        "noProject": "no project"
+      },
+      "rules": {
+        "title": "Rules matched most",
+        "empty": "No rule matched in this period.",
+        "own": "policy rule"
+      },
+      "off": {
+        "title": "Security events are not connected",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
+        "link": "See what is missing"
+      }
+    }
+  },
+  "dashboard": {
+    "singular": "概览"
+  },
+  "pluginManagement": {
+    "singular": "Plugin Management",
+    "title": "Plugin Management",
+    "lede": "Reusable plugin bundles, global plugin settings and your own Lua — in one place.",
+    "tabs": {
+      "configs": "Plugin Configs",
+      "metadata": "Plugin Metadata",
+      "custom": "Custom Plugins"
+    },
+    "hints": {
+      "configs": "Bundles of plugin settings. Attach one to many routes; change it once and every route follows.",
+      "metadata": "Global settings per plugin, shared by every route that uses it — for example a logger's log format.",
+      "custom": "Your own Lua, live in seconds — no image build, no restart. Snippets attach to routes as plugin configs; full plugins appear in every route's plugin list like built-in ones."
+    }
+  },
+  "customPlugins": {
+    "singular": "Custom Plugin",
+    "add": "Add Custom Plugin",
+    "edit": "Edit Custom Plugin",
+    "table": {
+      "name": "Name",
+      "runsAt": "Runs at",
+      "usedBy": "Used by",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions",
+      "type": "Type"
+    },
+    "usedBy_one": "{{count}} route",
+    "usedBy_other": "{{count}} routes",
+    "notUsed": "not attached",
+    "live": "Live",
+    "editBtn": "Edit",
+    "empty": "No custom plugins yet. Add one to run your own Lua on the gateway.",
+    "note": "Custom plugins run with the gateway's full rights. Only paste code you have reviewed.",
+    "form": {
+      "plugin": "Plugin",
+      "name": "Name",
+      "namePlaceholder": "block-scanners",
+      "nameHint": "Letters, digits, dot, dash and underscore. Also the plugin config ID used to attach it.",
+      "desc": "Description",
+      "descPlaceholder": "What this plugin does",
+      "runsAt": "Runs at",
+      "code": "Lua code",
+      "save": "Save & go live",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "howTitle": "How it works",
+      "how": "Your code is saved to the gateway's etcd and every APISIX node picks it up within seconds.",
+      "how1": "Write return function(conf, ctx) … end",
+      "how2": "Return a status (and body) to stop the request",
+      "how3": "Use apisix.core for headers, logging and JSON",
+      "how4": "Attach it to routes on the route page, under Plugin Config (ID = the name above)",
+      "warnTitle": "Full gateway rights.",
+      "warnBody": "This code can read and change any request. Only paste code you have reviewed.",
+      "kind": "Type",
+      "moduleNameHint": "Lowercase letters, digits, dash and underscore. Must match name = \"…\" in the code.",
+      "moduleNamePlaceholder": "bola-guard",
+      "moduleCode": "Plugin module (Lua)",
+      "moduleHow1": "Write a module: local _M = { version, priority, name, schema } … return _M",
+      "moduleHow2": "Add phase functions such as _M.access(conf, ctx) or _M.header_filter(conf, ctx)",
+      "moduleHow3": "Pick a priority no other plugin uses; higher runs earlier",
+      "moduleHow4": "Enable it on a route, service or global rule from the plugin list, with per-route settings checked against your schema",
+      "moduleHow5": "Saving again replaces the code on every node, without a restart"
+    },
+    "errors": {
+      "name": "Use 1–64 letters, digits, dot, dash or underscore for the name.",
+      "empty": "Paste the Lua code.",
+      "noFunction": "The code must return a function: return function(conf, ctx) … end",
+      "exists": "A plugin config with this name already exists. Choose another name.",
+      "save": "The gateway rejected the code:",
+      "notFound": "This custom plugin does not exist.",
+      "moduleName": "Use 1–64 lowercase letters, digits, dash or underscore, starting with a letter or digit.",
+      "noModule": "The code must be a plugin module with a priority that ends with return _M.",
+      "saveModule": "The gateway rejected the plugin:"
+    },
+    "saved": "Custom plugin saved. It is live within a few seconds.",
+    "kind": {
+      "snippet": "Snippet",
+      "module": "Full plugin",
+      "snippetHint": "One Lua function run in a single phase. Attach it to routes as a plugin config.",
+      "moduleHint": "A complete APISIX plugin module with its own schema, priority and phases. It appears in every route's plugin list, like a built-in plugin.",
+      "moduleUnavailable": "Full plugins need the coraza-backend gateway image with dynamic plugins turned on."
+    },
+    "priority": "p{{value}}",
+    "usedByPlaces_one": "{{count}} place",
+    "usedByPlaces_other": "{{count}} places",
+    "savedModule": "Plugin saved. Within a few seconds it is live and listed in every route's plugins."
+  },
+  "pageHeader": {
+    "new": "New",
+    "detail": "Detail",
+    "sections": {
+      "traffic": "Traffic",
+      "access": "Access",
+      "security": "Security",
+      "plugins": "Plugins"
+    }
+  },
+  "access": {
+    "signedInAs": "Signed in as",
+    "checkAgain": "Check again",
+    "toDashboard": "Back to dashboard",
+    "inactive": {
+      "eyebrow": "Account pending",
+      "title": "Waiting for activation",
+      "text": "Your account was created when you signed in, but an administrator has to activate it and give it a role before you can use the console. You don't need to do anything else. Once it's activated, press \"Check again\" or sign in again."
+    },
+    "noRole": {
+      "eyebrow": "No role yet",
+      "title": "No role assigned",
+      "text": "Your account is active, but it doesn't have a role yet, so there is nothing you can see. Ask an administrator to give you the Viewer, Editor or Admin role, then press \"Check again\"."
+    },
+    "readOnly": {
+      "eyebrow": "Read-only",
+      "title": "You can't add things",
+      "text": "Your role can view and test everything, but not add or change it. Ask an administrator for the Editor role if you need to."
+    },
+    "adminOnly": {
+      "eyebrow": "Administrators only",
+      "title": "Admin Area is for admins",
+      "text": "Only users with the Admin role can open the Admin Area."
+    },
+    "firewallEvents": {
+      "eyebrow": "Events",
+      "title": "Not for your role",
+      "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "新控制台",
+      "title": "尚未设置",
+      "text": "管理员需要登录一次并选择此控制台的类型。然后点击“再次检查”。"
+    }
+  },
+  "admin": {
+    "navGroup": "Administration",
+    "title": "Admin Area",
+    "lede": "Console settings, security and the people who can use it.",
+    "pendingBadge_one": "{{count}} account waiting for activation",
+    "pendingBadge_other": "{{count}} accounts waiting for activation",
+    "tabs": {
+      "general": "General",
+      "security": "Security",
+      "users": "User Management",
+      "engine": "Coraza 引擎",
+      "aiEngine": "AI Shield 引擎",
+      "central": "Central 访问",
+      "clusters": "集群"
+    },
+    "hints": {
+      "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
+      "security": "What each role may do. The console checks this on every request.",
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "此控制台在何处找到网关、事件存储和 Coraza 引擎，以及它们各自的状态。",
+      "aiEngine": "此控制台在何处找到 AI Shield 引擎（open-appsec），以及它们各自的状态。",
+      "central": "哪些 Central 控制台可以访问此集群，以及各自的权限范围。",
+      "clusters": "此 Central 控制台通过各集群自己的 Edge 控制台管理的集群。"
+    },
+    "general": {
+      "consoleTitle": "Console",
+      "gatewayUrl": "Gateway URL for route tests",
+      "gatewayUrlHint": "Where the Test button on a route sends requests. Users can still change it for themselves in the test panel.",
+      "microsoftTitle": "Microsoft sign-in",
+      "microsoftOff": "Microsoft sign-in is not configured for this deployment. These settings apply once it is.",
+      "requireApproval": "Require approval for new accounts",
+      "requireApprovalHint": "When on, someone who signs in with Microsoft for the first time waits until an administrator activates them in User Management.",
+      "defaultRole": "Role for new accounts",
+      "defaultRoleHintApproval": "Pre-selected for new accounts, so you only need to activate them. You can still change it per user.",
+      "defaultRoleHintAuto": "New accounts get this role right away. Administrators are always chosen by hand.",
+      "allowedDomains": "Allowed e-mail domains",
+      "allowedDomainsHint": "Only Microsoft accounts from these domains can sign in. Leave empty to allow anyone in the tenant.",
+      "allowedDomainsPlaceholder": "e.g. robi.com.bd (press Enter)",
+      "sessionsTitle": "Sessions",
+      "sessionHours": "Session length",
+      "sessionHoursHint": "How long a sign-in lasts before the user must sign in again (1 to 24 hours). Applies to new sign-ins.",
+      "hours": "hours",
+      "save": "Save changes",
+      "discard": "Discard",
+      "unsaved": "You have unsaved changes.",
+      "saved": "Settings saved.",
+      "saveFailed": "Settings not saved. Check the highlighted field.",
+      "errors": {
+        "gatewayUrl": "Enter an http:// or https:// address without a path query or password.",
+        "requireApproval": "Not a valid value.",
+        "defaultRole": "Pick a role: without approval, new accounts need one.",
+        "allowedDomains": "Enter domains like robi.com.bd (up to 20).",
+        "sessionHours": "Between 1 and 24 hours."
+      }
+    },
+    "security": {
+      "rolesTitle": "Roles",
+      "rolesText": "The console server checks the role on every request to the gateway, so hiding a button is never the only protection.",
+      "permission": "Can",
+      "perms": {
+        "view": "View",
+        "test": "Test routes",
+        "add": "Add",
+        "edit": "Edit",
+        "delete": "Delete",
+        "manageUsers": "Manage users",
+        "events": "See security events",
+        "code": "Save Lua code",
+        "firewall": "Control the firewall"
+      },
+      "permsHint": {
+        "view": "See every resource and setting",
+        "test": "Send test requests from a route's page",
+        "add": "Create routes, services, plugins and more",
+        "edit": "Change existing resources",
+        "delete": "Remove anything",
+        "manageUsers": "Use the Admin Area",
+        "events": "Requests with client addresses, under Firewall",
+        "code": "Custom plugins, serverless functions and anything else that runs Lua",
+        "firewall": "Blocking mode, emergency switch, access lists and the global rule"
+      },
+      "allowed": "Allowed",
+      "denied": "Not allowed",
+      "noRoleText": "A user that is not active, or active without a role, can't see anything.",
+      "on": "On",
+      "off": "Off"
+    },
+    "users": {
+      "you": "You",
+      "never": "Never",
+      "search": "Search users",
+      "filter": {
+        "all": "All",
+        "pending": "Inactive",
+        "active": "Active"
+      },
+      "pendingTitle_one": "{{count}} account is waiting for activation.",
+      "pendingTitle_other": "{{count}} accounts are waiting for activation.",
+      "pendingText": "They signed in with Microsoft and can't see anything until you activate them and pick a role.",
+      "showPending": "Show them",
+      "table": {
+        "user": "User",
+        "signIn": "Sign-in",
+        "status": "Status",
+        "role": "Role",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "source": {
+        "azure": "Microsoft",
+        "local": "Local"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Waiting for activation",
+        "deactivated": "Deactivated"
+      },
+      "roleFor": "Role for {{user}}",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "resetPassword": "Reset password",
+      "empty": "No users match.",
+      "add": {
+        "button": "Add local user",
+        "title": "Add local user",
+        "username": "Username",
+        "usernameHint": "Letters, digits, . _ @ - (up to 64)",
+        "how": "The console creates a one-time password for you to pass on. The user must replace it at first sign-in.",
+        "submit": "Create user"
+      },
+      "tempPassword": {
+        "titleNew": "User created",
+        "titleReset": "Password reset",
+        "text": "One-time password for {{user}}:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "once": "This is shown only once. The user must choose a new password at first sign-in."
+      },
+      "delete": {
+        "title": "Delete user",
+        "text_local": "Delete the local account {{user}}? They are signed out at once.",
+        "text_azure": "Remove {{user}}? They are signed out. If they sign in with Microsoft again, they come back as a new, inactive account."
+      },
+      "done": {
+        "activated": "{{user}} is active.",
+        "activatedNoRole": "{{user}} is active but has no role yet. Pick one so they can see things.",
+        "deactivated": "{{user}} is deactivated.",
+        "role": "{{user}} is now {{role}}.",
+        "deleted": "{{user}} was removed."
+      },
+      "errors": {
+        "self": "You can't change or remove your own account here.",
+        "last_admin": "This would leave no active administrator.",
+        "exists": "A user with this name already exists.",
+        "invalid_request": "That value isn't allowed.",
+        "forbidden": "Only administrators can do this.",
+        "local_disabled": "Local sign-in is turned off.",
+        "not_found": "This user no longer exists.",
+        "username": "Use letters, digits, . _ @ - (up to 64).",
+        "load": "Couldn't load users.",
+        "unknown": "Something went wrong. Try again."
+      }
+    },
+    "connections": {
+      "title": "连接",
+      "lede": "每个连接在保存前都会经过测试。只有管理员可以查看和更改。",
+      "connection": "连接",
+      "address": "地址",
+      "stateHead": "状态",
+      "actions": "操作",
+      "kind": {
+        "gateway": "网关 Admin API",
+        "events": "事件存储（OpenSearch）",
+        "engine": "Coraza 引擎",
+        "appsec": "AI Shield 引擎"
+      },
+      "hint": {
+        "gateway": "此控制台所管理网关的 Admin API 及其密钥。",
+        "events": "网关保存安全事件的位置。事件和概览页面从这里读取。",
+        "engine": "引擎的状态地址。一个名称可以对应多个引擎：找到的每一个都会列出。",
+        "appsec": "AI Shield 引擎的状态地址。一个名称可以对应多个引擎：找到的每一个都会列出。未安装 AI Shield 的集群无需添加。"
+      },
+      "state": {
+        "none": "未添加",
+        "checking": "检查中",
+        "ok": "已连接",
+        "failed": "未连接",
+        "unreadable": "请重新输入密钥",
+        "ready": "{{total}} 个中 {{ready}} 个就绪"
+      },
+      "imported": "来自部署设置",
+      "savedBy": "由 {{by}} 保存，{{at}}",
+      "add": "添加",
+      "edit": "编辑",
+      "remove": "移除",
+      "cancel": "取消",
+      "save": "保存",
+      "saved": "已保存。",
+      "testButton": "测试连接",
+      "addTitle": "添加：{{name}}",
+      "editTitle": "编辑：{{name}}",
+      "removeTitle": "移除：{{name}}",
+      "removeText": {
+        "events": "在重新添加之前，事件和概览页面将为空。不会删除任何事件，网关继续提供保护。",
+        "engine": "此控制台不再显示引擎状态。引擎继续运行并提供保护。",
+        "appsec": "此控制台不再显示 AI Shield 引擎状态。AI Shield 继续运行：如需关闭，请使用 AI Shield > 调优。"
+      },
+      "key": "Admin API 密钥",
+      "user": "用户",
+      "password": "密码",
+      "keep": "已保存。留空则保持不变。",
+      "again": "此更改需要重新输入。",
+      "verify": "检查服务器证书",
+      "verifyHint": "仅对使用自签证书的测试集群关闭。",
+      "ca": "证书颁发机构（可选）",
+      "caHint": "如果证书来自您自己的颁发机构，请粘贴于此。",
+      "cluster": {
+        "title": "此集群",
+        "name": "集群名称",
+        "environment": "环境",
+        "environmentExample": "开发"
+      },
+      "test": {
+        "reached": "{{ms}} 毫秒内连通",
+        "routes": "密钥有效，找到 {{n}} 条路由",
+        "version": "OpenSearch {{version}}，已登录",
+        "engines_one": "找到 {{count}} 个引擎：{{list}}",
+        "engines_other": "找到 {{count}} 个引擎：{{list}}",
+        "coraza": "Coraza {{version}}，规则集 {{crs}}",
+        "notReady": "目前 {{total}} 个中 {{ready}} 个就绪",
+        "dns": "集群中不存在此名称。请检查地址。",
+        "refused": "此端口没有响应。请检查端口。",
+        "timeout": "未能及时响应。可能被网络策略阻止。",
+        "tls": "证书未被接受。请粘贴其颁发机构，或确认该地址是否需要 https。",
+        "http": "返回 HTTP {{status}}。请检查地址。",
+        "bad_key": "网关不接受此密钥。",
+        "bad_login": "用户名或密码未被接受。",
+        "wrong_service": "此地址响应的是其他服务。请确认服务是否正确。",
+        "forbidden_address": "不能使用此地址。",
+        "failed": "连接失败。"
+      },
+      "errors": {
+        "load": "无法读取连接。",
+        "generic": "操作未成功，请重试。",
+        "changed": "其间有人更改了连接。现已更新：请重新保存。",
+        "no_encryption_key": "无法保存连接：此控制台没有用于加密的 SESSION_SECRET。正在使用部署设置。",
+        "secret_key": "请输入密钥。已保存的密钥仅用于相同地址。",
+        "secret_password": "请输入密码。已保存的密码仅用于相同的地址、用户和证书检查设置。",
+        "url": "请输入不含密码和查询参数的 http:// 或 https:// 地址。",
+        "key": "密钥无效。",
+        "user": "用户名无效。",
+        "password": "密码无效。",
+        "ca": "请粘贴从 BEGIN CERTIFICATE 到 END CERTIFICATE 的证书。",
+        "name": "请使用字母、数字、空格、点、连字符和下划线（最多 64 个）。",
+        "environment": "环境名称无效。"
+      }
+    },
+    "central": {
+      "title": "令牌",
+      "lede": "Central 只能通过此控制台并使用此列表中的令牌访问该集群。网关、etcd 和 OpenSearch 均保留在集群内部。每个请求都会记录使用 Central 的人员姓名。",
+      "empty": "尚无令牌。创建一个以将此集群添加到 Central 控制台。",
+      "create": "创建令牌",
+      "editTitle": "编辑令牌：{{name}}",
+      "name": "名称",
+      "permission": "权限：Central 在此集群中的最高权限",
+      "roleHint": {
+        "viewer": "仅查看。不能更改，也看不到事件详情。",
+        "editor": "添加和更改路由、服务、上游、策略规则和 AI Shield 例外；读取事件。不能删除、更改模式、使用紧急开关或保存 Lua 代码。",
+        "admin": "此集群中的所有操作：删除、阻断或监控模式、访问列表、紧急开关、开启或关闭 AI Shield。"
+      },
+      "expires": "到期",
+      "inDays": "{{count}} 天后",
+      "sources": "仅允许来自（可选）",
+      "sourcesHint": "此控制台所看到的地址或网段。",
+      "never": "无论何种权限，Central 都不能更改此控制台自身的用户、连接或令牌。这些只能在此处更改。",
+      "created": {
+        "title": "令牌已创建",
+        "text": "请立即复制：仅显示一次。然后在 Central 中使用这两个值添加此集群。",
+        "token": "{{name}} 的令牌 · {{role}} · {{date}} 到期",
+        "address": "此控制台的地址（供 Central 使用）",
+        "done": "完成",
+        "tokenNever": "{{name}} 的令牌 · {{role}} · 永不过期"
+      },
+      "changed": "{{name}} 已更改。令牌本身保持不变。",
+      "token": "令牌",
+      "most": "最高权限",
+      "createdHead": "创建时间",
+      "lastUsed": "上次使用",
+      "from": "仅来自 {{list}}",
+      "left_one": "剩余 {{count}} 天",
+      "left_other": "剩余 {{count}} 天",
+      "expired": "已于 {{date}} 过期",
+      "revoked": "已于 {{date}} 吊销",
+      "revoke": "吊销",
+      "revokeTitle": "吊销令牌：{{name}}",
+      "revokeText": "Central 将在数秒内失去对此集群的访问权限。此操作无法撤销；您可以创建新令牌。网关继续运行并提供保护。",
+      "revokedDone": "{{name}} 已吊销。",
+      "lower": "使用 Central 的人员将获得自身角色与令牌角色中较低的权限：管理员使用查看者令牌时只能查看。",
+      "errors": {
+        "load": "无法读取令牌。",
+        "generic": "操作未成功，请重试。",
+        "name": "以字母或数字开头，其后可用字母、数字、空格、点、连字符和下划线（最多 40 个）。",
+        "expiresAt": "请选择新的到期日期。",
+        "sources": "请输入类似 10.20.4.11 的地址或 10.20.0.0/16 的网段。",
+        "exists": "已存在同名令牌。",
+        "too_many": "已有 20 个令牌。请先吊销一个。",
+        "token_revoked": "此令牌已被吊销。",
+        "not_found": "此令牌已不存在。"
+      },
+      "neverExpires": "永不",
+      "neverHint": "在被吊销之前一直有效。请限制其使用来源。"
+    }
+  },
+  "prefs": {
+    "eyebrow": "Personal",
+    "title": "Settings",
+    "lede": "Your own preferences for this console. Changes save on their own and follow you to any browser.",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeHint": "Light, dark, or the same as your computer.",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "preferences": "Preferences",
+    "startPage": "Start page",
+    "startPageHint": "The page you see after signing in.",
+    "pages": {
+      "dashboard": "Dashboard",
+      "routes": "Routes",
+      "services": "Services",
+      "upstreams": "Upstreams",
+      "consumers": "Consumers",
+      "plugin_configs": "Plugin Management"
+    },
+    "pageSize": "Rows per page",
+    "pageSizeHint": "How many items lists show at a time.",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "rows": "{{count}} rows",
+    "gatewayUrl": "Gateway URL for route tests",
+    "gatewayUrlHint": "Where the Test button on a route sends requests. Leave empty to use the console default.",
+    "gatewayUrlDefault": "Empty: uses {{url}}",
+    "gatewayUrlError": "Enter an http:// or https:// address, for example https://dev-rbs.robi.com.bd",
+    "account": "Account",
+    "name": "Name",
+    "signedInAs": "Signed in as",
+    "role": "Role",
+    "signInMethod": "Sign-in",
+    "connection": "Connection",
+    "about": "About",
+    "version": "Console version",
+    "unknown": "unknown",
+    "saved": "Saved.",
+    "saveFailed": "Not saved. Try again."
+  },
+  "firewall": {
+    "navGroup": "Firewall",
+    "nav": {
+      "overview": "Overview",
+      "policies": "Policies",
+      "bindings": "Protected Routes",
+      "events": "Events",
+      "access": "Access Lists",
+      "switch": "Emergency Switch"
+    },
+    "policySingular": "Policy",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "none": "None",
+    "reason": "Reason",
+    "reasonHint": "Why, for example the incident number. Stored with your name.",
+    "by": "by {{name}}, {{when}}",
+    "mode": {
+      "monitor": "Monitor",
+      "staging": "Staging",
+      "blocking": "Blocking",
+      "off": "Off",
+      "none": "Normal"
+    },
+    "modeHint": {
+      "monitor": "Nothing is blocked. Every request is inspected and logged, with what would have been blocked.",
+      "staging": "Only the rules listed under Enforce only can block.",
+      "blocking": "Everything blocks except the staged rules."
+    },
+    "via": {
+      "route": "its own",
+      "plugin_config": "its plugin config",
+      "service": "its service",
+      "default": "the cluster default"
+    },
+    "errors": {
+      "load": "The firewall could not be read from the gateway.",
+      "generic": "That did not work.",
+      "forbidden": "Your role cannot do this.",
+      "mode_admin_only": "Only administrators decide whether a policy blocks. Keep its modes as they are, or ask an administrator.",
+      "policy_refused": "The policy was not saved. The rule compiler says:",
+      "invalid_policy": "The policy is not complete. Check its ID, mode and WAF section.",
+      "invalid_request": "This value is not valid:",
+      "exists": "A policy with this ID already exists.",
+      "changed": "Someone else changed this policy while you were editing. Reload the page and make your change again.",
+      "gone": "This policy was deleted in the meantime.",
+      "id_taken": "This ID is used by a plugin config that is not a policy. Choose another.",
+      "in_use": "The policy is still in use:",
+      "policy_not_found": "This policy does not exist.",
+      "not_found": "Not found.",
+      "admin_api_unavailable": "The gateway's Admin API does not answer.",
+      "admin_api_refused": "The gateway refused the change:",
+      "checker_busy": "Other policies are being checked right now. Try again in a moment.",
+      "checker_failed": "The rule compiler did not work, so nothing was saved:",
+      "events_not_configured": "No event store is configured for this console.",
+      "events_unavailable": "The event store does not answer.",
+      "yaml": "The YAML cannot be read:",
+      "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "该项目仍包含：",
+      "rename_failed": "重命名失败，所有更改均已撤销：",
+      "gateway_not_configured": "此控制台尚未连接网关。请由管理员在管理区 > Coraza 引擎中添加。",
+      "cluster_unavailable": "Central 当前无法访问此集群，或其令牌已失效。请查看集群页面。"
+    },
+    "banner": {
+      "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
+      "off": "Emergency switch is on: the firewall inspects nothing on the whole gateway.",
+      "open": "Open the switch"
+    },
+    "overview": {
+      "title": "API Firewall",
+      "lede": "Coraza and the OWASP Core Rule Set in front of every route.",
+      "state": "State",
+      "running": "Running",
+      "notInstalled": "Not active",
+      "disabled": "Disabled",
+      "notInstalledHint": "The gateway has no global rule named apifw, so no request is inspected. It is created by the chart's firewall-bootstrap job.",
+      "switch": "Emergency switch",
+      "default": "Default policy",
+      "policies": "Policies",
+      "today": "Last 24 hours",
+      "eventsOff": "No event store is configured.",
+      "engines": "Coraza engines",
+      "enginesHint": "One runs beside each gateway pod.",
+      "enginesOff": "尚未添加 Coraza 引擎（管理区 > Coraza 引擎）。",
+      "noEngines": "No engine was found:",
+      "engine": {
+        "address": "地址",
+        "state": "State",
+        "coraza": "Coraza",
+        "crs": "Rule sets",
+        "geo": "Country database",
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "unreachable": "No answer",
+        "yes": "Loaded",
+        "no": "None"
+      },
+      "rejected": "Policy {{id}} was refused by this engine; the previous version stays in force: {{why}}",
+      "settings": "Behaviour",
+      "setting": {
+        "onError": "Engine not running",
+        "onTimeout": "Engine too slow or busy",
+        "bodyLimit": "Largest body inspected",
+        "limitsStore": "Rate-limit counters",
+        "events": "Security events",
+        "pass": "Request passes, logged as uninspected",
+        "reject": "Request is refused with 503",
+        "kib": "{{n}} KiB",
+        "sent": "Sent to the event store",
+        "notSent": "Not sent"
+      },
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "规则集更新",
+        "hint": "按此计划获取新的 Core Rule Set 版本，使用 CRS 项目的签名校验并测试后，策略才能使用。策略会保留其指定的版本，直到您修改。",
+        "offHint": "未启用定时同步：使用镜像内置的规则集，新版本随新镜像发布。在引擎上设置 APIFW_CRS_SYNC_ENABLED、在控制台上设置 CRS_SYNC_ENABLED 以启用。",
+        "source": "位置",
+        "schedule": "计划",
+        "last": "上次运行",
+        "result": "结果",
+        "next": "下次运行",
+        "checker": "控制台（策略检查）",
+        "off": "关闭：仅使用镜像内置规则集",
+        "daily": "每天 {{at}}",
+        "running": "运行中",
+        "failed": "失败",
+        "notYet": "尚未运行",
+        "added": "已添加 {{list}}",
+        "nothing": "已是最新（最新 {{latest}}）"
+      }
+    },
+    "disposition": {
+      "clean": "Clean",
+      "bypassed": "Bypassed",
+      "flagged": "Flagged",
+      "staged": "Staged",
+      "monitored": "Would block",
+      "uninspected": "Uninspected",
+      "blocked": "Blocked",
+      "rejected": "Rejected"
+    },
+    "policies": {
+      "lede": "What the firewall checks, how strictly, and whether it blocks. Bind a policy to routes and services.",
+      "add": "Add Policy",
+      "table": {
+        "policy": "Policy",
+        "mode": "Mode",
+        "crs": "Rule set",
+        "paranoia": "Level",
+        "limits": "Rate limits",
+        "exclusions": "Exclusions",
+        "usedBy": "Used by",
+        "updated": "Updated",
+        "actions": "Actions",
+        "kind": "Kind",
+        "project": "Project"
+      },
+      "isDefault": "default",
+      "usedBy_one": "{{count}} place",
+      "usedBy_other": "{{count}} places",
+      "empty": "The gateway holds no policy yet. Requests get the engine's built-in one, which only monitors.",
+      "searchHint": "Policy ID, name, exclusion or limit",
+      "anyKind": "Base and add-on",
+      "followsBase": "the base's",
+      "shared": "Shared",
+      "deleteDefault": "默认策略无法删除。请先在概览中选择其他默认策略。",
+      "deleteInUse": "正被 {{list}} 使用。请先在受保护的路由中解除绑定。"
+    },
+    "bindings": {
+      "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
+      "services": "Services",
+      "routes": "Routes",
+      "table": {
+        "route": "Route",
+        "service": "Service",
+        "uri": "Path",
+        "policy": "Policy",
+        "from": "From",
+        "mode": "Mode",
+        "change": "Own policy",
+        "base": "Base policy",
+        "addons": "Add-on policies",
+        "project": "Project"
+      },
+      "inherit": "No own policy",
+      "missing": "{{id}} does not exist; the default applies",
+      "notInstalled": "The firewall is not active on this gateway, so no policy applies yet.",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "empty": "No routes yet.",
+      "panel": "Firewall policy",
+      "panelHint": "Takes effect within seconds. Everything else on this page stays as it is.",
+      "searchHint": "Route name, ID, path or policy",
+      "anyPolicy": "Any policy",
+      "anyMode": "Any mode",
+      "count": "{{count}} of {{total}} routes",
+      "inherited": "{{policy}} · from {{via}}"
+    },
+    "switch": {
+      "lede": "Stops the firewall on the whole gateway with one change. It stays on until someone turns it off.",
+      "now": "Now",
+      "options": {
+        "none": "Normal: each policy decides.",
+        "monitor": "Monitor: nothing is blocked; requests are still inspected and logged. Use this first.",
+        "off": "Off: nothing is inspected. Only when inspection itself is the problem."
+      },
+      "confirm": "Type {{word}} to confirm",
+      "apply": "Apply",
+      "adminOnly": "Only administrators can use the switch.",
+      "saved": "Done. Every gateway pod follows within about a second."
+    },
+    "access": {
+      "lede": "Who may reach anything behind this gateway, before any policy. A policy can have lists of its own.",
+      "trusted": "Trusted addresses",
+      "trustedHint": "None of the lists below apply to them.",
+      "ipDeny": "Refused addresses",
+      "ipDenyHint": "Addresses or networks, for example 203.0.113.0/24.",
+      "ipAllow": "Only these addresses",
+      "ipAllowHint": "When this is not empty, everyone else is refused.",
+      "geoDeny": "Refused countries",
+      "geoDenyHint": "Two capital letters, for example KP.",
+      "geoAllow": "Only these countries",
+      "geoAllowHint": "When this is not empty, every other country is refused.",
+      "unknown": "Country not known",
+      "unknownHint": "Private addresses are always unknown.",
+      "allow": "Let through",
+      "deny": "Refuse",
+      "enforce": "Lists are enforced",
+      "enforceHint": "Off: they only report what they would do.",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "lockout": "This refuses every address that is not on the list, on every route.",
+      "test": "Try an address",
+      "testBtn": "Try",
+      "passes": "Served, as far as the lists go.",
+      "trustedResult": "Trusted: no list applies.",
+      "refused": "Refused by {{list}}.",
+      "wouldRefuse": "Would be refused by {{list}}, but the lists only monitor.",
+      "country": "Country: {{code}}",
+      "noCountry": "Country: not known",
+      "credit": "IP Geolocation by DB-IP"
+    },
+    "events": {
+      "lede": "One entry per request, newest first. Matched values are masked.",
+      "filter": {
+        "time": "Time",
+        "h1": "Last hour",
+        "h24": "Last 24 hours",
+        "d7": "Last 7 days",
+        "d30": "Last 30 days",
+        "result": "Result",
+        "incident": "Incident ID",
+        "ip": "Client address",
+        "route": "Route ID",
+        "rule": "Rule",
+        "policy": "Policy",
+        "search": "Search",
+        "method": "方法",
+        "anyMethod": "任意",
+        "path": "路径",
+        "status": "状态"
+      },
+      "table": {
+        "time": "Time",
+        "result": "Result",
+        "request": "Request",
+        "client": "Client",
+        "policy": "Policy",
+        "rules": "Rules",
+        "status": "Status",
+        "took": "耗时"
+      },
+      "total_one": "{{count}} event",
+      "total_other": "{{count}} events",
+      "empty": "No events match.",
+      "delivery": {
+        "title": "Why are there no events?",
+        "lede": "Each step an event takes from the gateway to this page.",
+        "gateway": "The gateway sends events",
+        "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
+        "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
+        "store": "This console reaches the event store",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
+        "stream": "Events have arrived",
+        "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
+        "stream_count": "{{count}} stored, the newest at {{latest}}.",
+        "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
+        "check": "Check again"
+      },
+      "detail": {
+        "title": "Event",
+        "incident": "Incident",
+        "reason": "Reason",
+        "score": "Score",
+        "upstream": "Upstream",
+        "agent": "User agent",
+        "duration": "Duration",
+        "engine": "Engine",
+        "exclusions": "Exclusions used",
+        "findings": "Findings",
+        "noFindings": "No rule matched.",
+        "exclude": "Exclude here",
+        "raw": "Full event"
+      },
+      "timing": {
+        "title": "处理耗时",
+        "total": "总计",
+        "upstream": "上游（后端）",
+        "gateway": "网关",
+        "firewall": "防火墙，策略 {{policy}}",
+        "engine": "其中检查引擎",
+        "plugins": "插件",
+        "none": "此事件没有耗时记录：它早于此版本，或请求在任何插件运行前就已结束。",
+        "note": "插件耗时由网关以微秒精度测量；总计和上游来自 nginx，精度为毫秒。",
+        "dropped": "另有 {{count}} 个处理器未列出。",
+        "short": "防火墙 {{ms}}"
+      },
+      "live": {
+        "auto": "实时",
+        "refresh": "刷新",
+        "updated": "更新于 {{time}}",
+        "paused": "查看事件时已暂停 · 更新于 {{time}}"
+      },
+      "showing": "第 {{from}}–{{to}} 条，共",
+      "capped": "仅可翻阅最新的 {{n}} 条；请缩小筛选范围以查看更早的事件。",
+      "pages": "页",
+      "points": {
+        "title": "按攻击类型划分的分数",
+        "rule": "共 {{total}} 分；此策略达到 {{threshold}} 分即拦截。",
+        "points": "{{count}} 分",
+        "fields": "{{each}} × {{fields}} 个字段",
+        "detection": "高于策略的拦截偏执级别：仅报告，不计分。",
+        "staged": "预发布规则：仅报告，不计分。",
+        "own_rule": "策略自有规则：直接生效，不通过分数。",
+        "not_scored": "此规则不计分。",
+        "estimate": "这些分数为估算值：与记录的总分不一致。"
+      }
+    },
+    "form": {
+      "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
+      "tabs": {
+        "general": "General",
+        "waf": "WAF",
+        "exclusions": "Exclusions",
+        "limits": "Rate limits",
+        "access": "Access lists",
+        "yaml": "YAML"
+      },
+      "id": "ID",
+      "idHint": "Lower-case letters, digits and hyphens. Cannot be changed later.",
+      "name": "Name",
+      "description": "Description",
+      "mode": "Mode",
+      "modeLocked": "Only administrators decide whether a policy blocks.",
+      "wafOff": "Signature inspection",
+      "wafOffHint": "Off: no attack is looked for; limits and access lists still apply.",
+      "crs": "Rule set",
+      "crsHint": "4.25.2 is the long-term release.",
+      "paranoia": "Paranoia level",
+      "paranoiaHint": "1 is the level to start with. 3 and 4 refuse most Bangla text.",
+      "detection": "Also log up to level",
+      "detectionHint": "Higher rules are logged and never block.",
+      "inbound": "Score that blocks",
+      "inboundHint": "5 is one critical finding.",
+      "bodyLimit": "Largest body (bytes)",
+      "bodyLimitHint": "A larger body is refused with 413 when the policy blocks.",
+      "args": "Most fields in a request",
+      "methods": "Methods allowed",
+      "types": "Content types allowed",
+      "typesHint": "Empty: the rule set's own list.",
+      "disabled": "Rules switched off",
+      "staged": "Staged rules",
+      "stagedHint": "In blocking mode: logged, never block.",
+      "enforceOnly": "Enforce only",
+      "enforceOnlyHint": "In staging mode: the only rules that block.",
+      "rulesAfter": "Own rules",
+      "rulesAfterHint": "ModSecurity rules with IDs 1 to 99999.",
+      "addExclusion": "Add exclusion",
+      "noExclusions": "No exclusions. Add one when a rule blocks a good request.",
+      "exRules": "Rule IDs",
+      "exTags": "or rule tags",
+      "exTargets": "Only for these fields",
+      "exTargetsHint": "For example ARGS:json.password. Empty removes the rules completely for these requests.",
+      "path": "Exact path",
+      "prefix": "or path prefix",
+      "expires": "Expires",
+      "expiresHint": "For example 2027-03-01T00:00:00Z",
+      "addLimit": "Add rate limit",
+      "noLimits": "No rate limits.",
+      "key": "Count by",
+      "keyHint": "client_ip, header:NAME, body:msisdn, consumer, route, all …",
+      "limit": "Requests",
+      "window": "In",
+      "windowHint": "30s, 1m, 1h, 1d",
+      "burst": "Most in one second",
+      "sliding": "Sliding window",
+      "store": "If Redis is down",
+      "storeOpt": {
+        "local": "Count in this pod",
+        "allow": "Let through",
+        "deny": "Refuse with 503"
+      },
+      "limitMode": "Mode",
+      "limitModeOpt": {
+        "policy": "Follows the policy",
+        "enforce": "Always enforce",
+        "monitor": "Only monitor"
+      },
+      "accessMode": "Mode",
+      "check": "Check",
+      "checked": "The policy compiles:",
+      "notCompiled": "The document looks complete. Its rules were not compiled.",
+      "saved": "Policy saved.",
+      "savedNotCompiled": "Policy saved. Its rules were not compiled first; look at the engines on the overview.",
+      "usedBy": "Used by",
+      "unused": "Not used yet. Bind it under Protected Routes.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the policy {{id}}?",
+      "deleted": "Policy deleted.",
+      "scopeMethods": "Only these methods",
+      "kind": "Kind",
+      "kindHint": "A base policy decides how a route is inspected. An add-on brings exclusions, rules, rate limits and access lists to any number of routes.",
+      "kindFixed": "A policy keeps its kind; make a new one for the other kind.",
+      "addonHint": "An add-on has no mode: it follows the base policy of each route it is added to.",
+      "addonWafHint": "An add-on adds to the base policy's inspection. Mode, rule set, paranoia, thresholds and limits stay the base policy's.",
+      "project": "Project",
+      "projectHint": "Groups the policy with its project's routes. Leave empty for a policy every project shares."
+    },
+    "kind": {
+      "base": "Base",
+      "addon": "Add-on"
+    },
+    "addons": {
+      "title": "Add-on policies",
+      "lede": "Merged into the base policy {{base}} and inspected once. An add-on can add exclusions, rules, rate limits and access lists; it cannot change the base's mode, rule set, paranoia, thresholds or limits.",
+      "none": "There are no add-on policies yet. Make one under Policies, with the kind Add-on.",
+      "check": "Check before attaching",
+      "checking": "Checking…",
+      "fits": "No clash, and it compiles",
+      "notCompiled": "No clash. The rules were not compiled: this console has no rule compiler.",
+      "attach_one": "Attach {{count}} add-on",
+      "attach_other": "Attach {{count}} add-ons",
+      "detachAll": "Remove all add-ons",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "add": "Add-on",
+      "edit": "Change add-ons",
+      "remove": "Remove {{id}}",
+      "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "被拦截的原因",
+        "rejected": "被拒绝的原因",
+        "monitored": "被放行的原因",
+        "staged": "被放行的原因",
+        "flagged": "被处理的原因",
+        "uninspected": "未被检查的原因",
+        "bypassed": "未被检查的原因",
+        "clean": "被处理的原因",
+        "refusedLater": "被拒绝的原因"
+      },
+      "level": {
+        "cluster": "网关的",
+        "policy": "策略的"
+      },
+      "rate_limit": "超出限流规则 {{limit}}（{{rate}}）：在检查前以 {{status}} 拒绝。客户端可在 Retry-After 指定的时间后重试。",
+      "list": {
+        "ip": {
+          "deny": "客户端地址 {{ip}} 在{{level}}拒绝地址列表中。",
+          "allow": "客户端地址 {{ip}} 不在{{level}}允许地址列表中。"
+        },
+        "geo": {
+          "deny": "客户端所在国家 {{country}} 在{{level}}拒绝国家列表中。",
+          "allow": "客户端所在国家 {{country}} 不在{{level}}允许国家列表中。",
+          "unknown": "客户端所在国家未知，{{level}}列表拒绝未知国家。"
+        },
+        "other": "被{{level}}访问列表 {{list}} 拒绝。",
+        "status": "在检查前以 {{status}} 拒绝。"
+      },
+      "waf": {
+        "score": "WAF 异常分数达到 {{score}}，不低于策略 {{policy}} 的拦截分数 {{threshold}}：以 {{status}} 拒绝。",
+        "plain": "WAF 在策略 {{policy}} 下发现攻击：以 {{status}} 拒绝。",
+        "own": "自定义规则 {{rule}} 会直接拒绝匹配的请求：返回 {{status}}。"
+      },
+      "rules": "命中：{{rules}}。",
+      "rejected": {
+        "body_too_large": "请求体超过策略允许的大小：在检查前以 413 拒绝。",
+        "body_encoding_unsupported": "请求体的压缩方式网关无法解码：以 415 拒绝。",
+        "body_undecodable": "请求体与其 Content-Encoding 不符：以 400 拒绝。",
+        "engine_unavailable": "检查引擎未及时响应（{{engine}}），网关拒绝此类请求：503。",
+        "rate_limit_unavailable": "无法对请求计数（计数存储未响应），此时限流规则会拒绝：503。",
+        "other": "被网关拒绝（{{reason}}）：{{status}}。"
+      },
+      "monitored": {
+        "switch": "应急开关处于“监控”：任何地方都不拦截。",
+        "mode": "策略 {{policy}} 处于监控模式：只报告，不拦截。",
+        "body": "若策略为拦截模式，其请求体会被拒绝（{{reason}}）。",
+        "limit": "超出了仅监控的限流规则 {{limit}}（{{rate}}）。",
+        "list": "某个访问列表会拒绝它，但该列表仅监控：",
+        "waf": "WAF 异常分数 {{score}} 达到拦截分数 {{threshold}}。",
+        "other": "某个控制本会拒绝它，但未启用强制。"
+      },
+      "staged": "只有灰度规则会拦截它。灰度规则只记录、从不拦截：{{rules}}。",
+      "flagged": {
+        "score": "有规则命中，但异常分数 {{score}} 低于拦截分数 {{threshold}}。",
+        "plain": "有规则命中，但低于拦截分数。"
+      },
+      "uninspected": {
+        "engine": "检查引擎未给出结论（{{status}}），此时网关放行请求。请在概览中查看引擎。",
+        "not_run": "请求在防火墙运行前就已结束，例如前面的插件已作出响应。"
+      },
+      "bypassed": "应急开关处于“关闭”：不检查任何请求。",
+      "clean": "已按策略 {{policy}} 检查；没有规则命中。",
+      "exclusions": "使用的排除项：{{exclusions}}。",
+      "answered": {
+        "plugin": "随后插件 {{plugin}} 在请求到达后端之前以 {{status}} 拒绝了它。",
+        "gateway": "随后网关在未到达后端的情况下返回 {{status}}：没有匹配的路由，或某个插件拒绝了它。",
+        "upstream": "后端返回了 {{status}}。"
+      }
+    },
+    "monitor": {
+      "title": "防火墙概览",
+      "lede": "防火墙如何处理您的流量，以及其背后的 Coraza 引擎运行情况。",
+      "updated": "实时 · 更新于 {{time}}",
+      "engines": "引擎（{{n}}）",
+      "kpi": {
+        "engines": "就绪引擎",
+        "allReady": "全部响应且就绪",
+        "someDown": "{{n}} 个未就绪",
+        "rate": "检测",
+        "now": "每秒，当前",
+        "p95": "引擎耗时 p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "每个请求的防火墙耗时",
+        "addedSub": "平均值，策略与引擎合计",
+        "failed": "失败的检测",
+        "failedSub": "占时间窗口内 {{total}} 次的 {{pct}}%",
+        "inflight": "处理中 / 容量",
+        "inflightSub": "CPU {{cpu}} 核 · 内存 {{mem}}"
+      },
+      "chart": {
+        "title": "检测次数与耗时",
+        "inspections": "检测",
+        "ok": "已检测",
+        "failed": "失败或超时",
+        "p95": "引擎耗时 p95（毫秒）",
+        "p50": "引擎耗时 p50（毫秒）",
+        "firewall": "每个请求的防火墙耗时（毫秒）",
+        "empty": "此时间窗口内没有检测。",
+        "noEvents": "未配置事件存储或其无响应：下方的实时数据仍来自引擎。"
+      },
+      "engine": {
+        "noAnswer": "无响应：{{why}}",
+        "inflight": "处理中",
+        "cpu": "CPU",
+        "cores": "{{n}} 核",
+        "memory": "内存",
+        "rate": "检测",
+        "failedRate": "失败",
+        "queue": "排队等待（平均）",
+        "total": "自启动以来",
+        "failedTotal": "{{n}} 次失败",
+        "policies": "策略",
+        "policiesValue": "已加载 {{n}} · 拒绝 {{rejected}}",
+        "sync": "上次策略同步",
+        "ago": "{{time}} 前",
+        "firewall": "网关全局规则",
+        "applied": "已应用",
+        "notApplied": "未应用",
+        "crs": "规则集",
+        "geo": "国家数据库",
+        "runtime": "运行时",
+        "runtimeValue": "{{goroutines}} 个 goroutine · 堆 {{heap}} · {{conns}} 个连接",
+        "noMetrics": "引擎的指标无响应；仅显示其状态。",
+        "sub": "已运行 {{time}} · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 分钟",
+        "1h": "1 小时",
+        "6h": "6 小时",
+        "24h": "24 小时",
+        "7d": "7 天",
+        "30d": "30 天",
+        "60d": "60 天",
+        "label": "时间范围",
+        "prev": {
+          "30m": "前 30 分钟",
+          "1h": "前一小时",
+          "6h": "前 6 小时",
+          "24h": "前一天",
+          "7d": "前一周",
+          "30d": "前 30 天",
+          "60d": "前 60 天"
+        }
+      },
+      "results": {
+        "title": "结果 · 最近 {{range}}",
+        "summary": "{{total}} 个请求 · 拦截 {{stopped}} 个（{{pct}}）",
+        "share": "占请求的 {{pct}}",
+        "chart": "按结果统计的请求"
+      }
+    }
+  },
+  "search": {
+    "label": "Search",
+    "noMatch": "Nothing matches the search.",
+    "byName": "Search by name"
+  },
+  "projects": {
+    "singular": "Project",
+    "none": "Unassigned",
+    "picker": "Project",
+    "lede": "Each project's traffic, threats and protection. A project is the label project=<name> on its routes, services, upstreams and policies.",
+    "searchHint": "Project name",
+    "routes": "routes",
+    "services": "services",
+    "policies": "policies",
+    "new": "New project",
+    "name": "Name",
+    "nameHint": "Letters, digits, . _ and -. Label routes, services and upstreams with project:<name> to put them in it.",
+    "nameInvalid": "Letters, digits, . _ and - only, starting with a letter or digit.",
+    "description": "Description",
+    "create": "Create project",
+    "created": "Project {{name}} created.",
+    "empty": "No projects yet. Create one, or label a route with project:<name>.",
+    "fieldHint": "Groups it with its project's routes, services and policies. Projects are made on the Projects page.",
+    "noneChosen": "No project",
+    "noneYet": "No projects yet: make one on the Projects page",
+    "kpi": {
+      "projects": "Projects",
+      "requests": "Requests",
+      "threats": "Threats",
+      "allowed": "Let through",
+      "routes_one": "{{count}} route in projects",
+      "routes_other": "{{count}} routes in projects",
+      "share": "{{pct}} of their requests",
+      "allowedSub": "would have been blocked"
+    },
+    "heat": {
+      "title": "Threat activity by project",
+      "hint": "Threats through each project's routes in each step: blocked, let through and flagged.",
+      "empty": "No project has routes yet.",
+      "threats_one": "threat",
+      "threats_other": "threats",
+      "requests_one": "request",
+      "requests_other": "requests",
+      "total": "{{n}} req"
+    },
+    "card": {
+      "requests": "requests",
+      "blocked": "blocked",
+      "allowed": "let through",
+      "routes": "routes",
+      "traffic": "Requests",
+      "threats": "Threats",
+      "protection": "{{n}} of {{total}} routes block",
+      "noRoutes": "No routes in this project yet",
+      "quiet": "No threats in this period",
+      "eventsOff": "Events are not connected",
+      "services_one": "{{count}} service",
+      "services_other": "{{count}} services",
+      "policies_one": "{{count}} policy",
+      "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "删除",
+      "title": "删除项目 {{name}}",
+      "confirm": "删除项目 {{name}}？只有在没有任何对象（路由、服务、上游、消费者、消费者组、插件配置、SSL 或策略）带有其标签时才能删除。",
+      "done": "项目 {{name}} 已删除。",
+      "inUse": "只有在没有任何对象带有该项目标签时才能删除。请先移动或删除其路由、服务和策略。",
+      "labelOnly": "此项目仅以对象上的标签存在，没有可删除的内容。"
+    },
+    "menu": "项目 {{name}} 的操作",
+    "edit": "编辑",
+    "rename": {
+      "title": "编辑项目 {{name}}",
+      "name": "项目名称",
+      "hint": "字母、数字、点、短横线和下划线；最多 64 个字符，以字母或数字开头。",
+      "same": "请输入不同的名称。",
+      "save": "保存",
+      "done": "项目 {{name}} 已重命名为 {{to}}。",
+      "moves": "所有带有此项目标签的对象（路由、服务、上游、消费者、策略等）都将改用新名称。设置、策略和事件历史保持不变。"
+    }
+  },
+  "charts": {
+    "range": {
+      "label": "Period",
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days"
+    },
+    "period": {
+      "1h": "the previous hour",
+      "24h": "the previous 24 h",
+      "7d": "the previous 7 days"
+    },
+    "delta": {
+      "new": "none in {{period}}",
+      "same": "same as {{period}}",
+      "vs": "vs {{period}}"
+    },
+    "soFar": "so far",
+    "time": "Time",
+    "fewer": "Fewer",
+    "more": "More",
+    "last": {
+      "1h": "in the last hour",
+      "24h": "in the last 24 hours",
+      "7d": "in the last 7 days"
+    }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "概览",
+      "events": "AI Shield 事件",
+      "tuning": "调优"
+    },
+    "decision": {
+      "blocked": "已拦截",
+      "would_block": "将会拦截",
+      "detected": "低于阈值",
+      "passed_late": "迟到放行",
+      "clean": "Clean",
+      "not_inspected": "未检查"
+    },
+    "mode": {
+      "off": "关闭",
+      "monitor": "监控",
+      "blocking": "拦截"
+    },
+    "confidence": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "very_high": "很高"
+    },
+    "threshold": {
+      "medium": "中及以上",
+      "high": "高及以上",
+      "critical": "仅严重"
+    },
+    "action": {
+      "accept": "放行",
+      "skip": "跳过该参数",
+      "suppress_log": "停止记录",
+      "drop": "始终拦截"
+    },
+    "would": {
+      "block": "（本会拦截）",
+      "pass": "（本会放行）",
+      "unknown": "（未检测）"
+    },
+    "late": {
+      "timeout": "未及时得出结论",
+      "overloaded": "AI Shield 繁忙",
+      "unavailable": "无法连接 AI Shield"
+    },
+    "range": {
+      "1h": "最近一小时",
+      "24h": "最近 24 小时",
+      "7d": "最近 7 天"
+    },
+    "errors": {
+      "forbidden": "您的角色无权执行此操作。",
+      "reason_required": "请说明您做此更改的原因。",
+      "conflict": "在您打开之后，有人更改了 AI Shield 的设置。请重新加载后再次更改。",
+      "invalid_settings": "设置无效",
+      "invalid_request": "请求无效",
+      "not_found": "未找到。",
+      "admin_api_unavailable": "无法连接网关。",
+      "admin_api_refused": "网关拒绝了此更改。",
+      "events_not_configured": "此控制台未配置事件存储。",
+      "events_unavailable": "无法连接事件存储。",
+      "generic": "出了点问题。",
+      "gateway_not_configured": "此控制台尚未连接网关。请由管理员在管理区 > Coraza 引擎中添加。"
+    },
+    "banner": {
+      "monitor": "集群开关处于监控：AI Shield 不拦截任何请求，并记录本会拦截的请求。",
+      "off": "集群开关已关闭：AI Shield 不检测任何请求。",
+      "openSwitch": "打开开关",
+      "disabled": "AI Shield 已关闭：在启用之前不检测任何请求。",
+      "openTuning": "打开调优"
+    },
+    "reason": "原因",
+    "reasonHint": "与设置一起保存，并记录您的姓名和时间。",
+    "save": "保存",
+    "remove": "移除",
+    "refresh": "刷新",
+    "overview": {
+      "lede": "AI Shield（与 Coraza 并列的机器学习引擎）检测、拦截和放行了什么，以及它拦截了哪些 Coraza 未拦截的请求。",
+      "mode": "默认模式：",
+      "timeline": "随时间变化的发现",
+      "empty": "此期间没有发现。",
+      "coverage": "与 Coraza 对比",
+      "aiOnly": "仅由 AI Shield 发现",
+      "aiOnlySub": "占 AI Shield 所发现的 {{pct}}：Coraza 认为这些请求干净，或只做了标记",
+      "both": "两者都发现",
+      "bothSub": "Coraza 也拦截了这些请求，或本会拦截",
+      "types": "攻击类型",
+      "none": "此期间没有内容。",
+      "confidence": "发现的置信度",
+      "routes": "路由",
+      "sources": "客户端",
+      "health": "AI Shield 无法处理的请求",
+      "overloaded": "因繁忙而拒绝",
+      "unavailable": "未应答",
+      "kpi": {
+        "inspected": "已检测",
+        "inspectedSub": "{{blocking}} 个在响应前，{{observed}} 个在响应后",
+        "blocked": "已拦截",
+        "wouldBlock": "本会拦截",
+        "detected": "低于阈值",
+        "detectedSub": "已记录，从不拦截",
+        "late": "迟到放行",
+        "lateSub": "其中 {{n}} 个本会被拦截",
+        "agent": "代理耗时（中位数）",
+        "agentSub": "第 95 百分位 {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "到达 AI Shield 的每个请求、它的发现，以及 Coraza 对同一请求的判断。打开一条发现即可据此创建例外。",
+      "live": "实时",
+      "updated": "更新于 {{time}}",
+      "empty": "没有匹配的 AI Shield 事件。",
+      "total_one": "{{count}} 个事件",
+      "total_other": "{{count}} 个事件",
+      "pages": "事件分页",
+      "filter": {
+        "time": "时间",
+        "decision": "结论",
+        "confidence": "置信度",
+        "type": "攻击类型",
+        "route": "路由",
+        "policy": "策略",
+        "ip": "客户端地址",
+        "q": "搜索文本",
+        "search": "搜索",
+        "method": "方法",
+        "anyMethod": "任意",
+        "path": "路径"
+      },
+      "table": {
+        "time": "时间",
+        "decision": "结论",
+        "type": "攻击类型",
+        "confidence": "置信度",
+        "request": "请求",
+        "client": "客户端",
+        "policy": "策略",
+        "coraza": "Coraza",
+        "took": "耗时"
+      },
+      "detail": {
+        "title": "AI Shield 事件",
+        "type": "攻击类型",
+        "where": "位置",
+        "sample": "匹配内容（已脱敏）",
+        "indicators": "模型看到的特征",
+        "score": "评分",
+        "reputation": "信誉",
+        "late": "为何放行",
+        "override": "生效的例外",
+        "incident": "事件 ID",
+        "coraza": "Coraza 的判断",
+        "wait": "增加到请求的时间",
+        "waitValue": "{{ms}} ms",
+        "details": "详情",
+        "unavailable": "代理的发现从未到达；只知道它的结论。",
+        "raw": "存储的原始事件",
+        "clean": "AI Shield 检查了此请求，未发现问题。",
+        "not_inspected": "AI Shield 未检查此请求：其代理已停止或响应过慢，或队列已满。",
+        "took": "代理耗时",
+        "final": "最终",
+        "falsePositive": "误报",
+        "keywords": "关键字",
+        "threatLevel": "威胁级别"
+      },
+      "why": {
+        "title": "原因",
+        "generic": "一次攻击",
+        "someConfidence": "一定",
+        "blocked": "AI Shield 以{{conf}}置信度识别出可能的 {{type}} 尝试——达到或超过策略的拦截阈值——因此请求被拒绝。",
+        "wouldBlock": "AI Shield 以{{conf}}置信度识别出可能的 {{type}} 尝试——达到或超过拦截阈值。此处未拒绝（监控模式、集群开关处于监控，或 Coraza 已先行判定），但在拦截模式下将会被拒绝。",
+        "detected": "AI Shield 发现可能的 {{type}} 迹象，但置信度仅为{{conf}}——低于拦截阈值——因此仅记录并放行。",
+        "lateBlock": "AI Shield 未在期限内返回判定，请求被放行并在之后检查。它本应被拦截（{{type}}，{{conf}}置信度）。",
+        "latePass": "AI Shield 未在期限内返回判定，请求被放行并在之后检查。它本应被放行。"
+      }
+    },
+    "suppress": {
+      "title": "创建例外",
+      "what": {
+        "param": "此参数",
+        "url": "此路径",
+        "source": "此客户端",
+        "quiet": "停止记录"
+      },
+      "explain": {
+        "param": "AI Shield 不再检测此路径上的此参数。请求中的其他内容仍会被检测。",
+        "url": "AI Shield 放行此路径的所有请求，无论其内容如何。",
+        "source": "AI Shield 放行来自此客户端地址的所有请求。",
+        "quiet": "AI Shield 继续检测和拦截此路径，但不再记录在其中的发现。"
+      },
+      "scope": {
+        "policy": "仅策略 {{policy}}",
+        "all": "所有策略"
+      },
+      "expiry": "持续多久",
+      "days_one": "{{count}} 天",
+      "days_other": "{{count}} 天",
+      "forever": "直到移除",
+      "preview": "在最近 {{days}} 天的 {{examined}} 个发现中，它本会适用于 {{matched}} 个。",
+      "previewing": "正在统计它本会适用的发现…",
+      "add": "添加例外",
+      "added": "已添加例外 {{id}}。代理会在数秒内应用它。",
+      "undo": "撤销"
+    },
+    "tuning": {
+      "lede": "AI Shield 是否检测、如何处理它的发现，以及对它设置的例外。",
+      "general": "集群",
+      "enabled": "AI Shield 检测请求",
+      "mode": "模式",
+      "modeHint": "监控在响应之后检测，从不拦截；拦截在转发到上游之前、与 Coraza 并行检测。",
+      "confidence": "拦截起点",
+      "confidenceHint": "低于此置信度的发现记录为低于阈值，从不拦截。",
+      "adminOnly": "启用或关闭 AI Shield、它的模式以及绕过列表只限管理员。",
+      "policies": "按策略",
+      "policiesHint": "策略自己的模式和阈值。带附加策略的路由遵循其基础策略。",
+      "policy": "策略",
+      "inherit": "与集群相同",
+      "exceptions": "例外",
+      "exceptionsHint": "AI Shield 放行、跳过或停止记录的内容。例外由代理自己应用。",
+      "noExceptions": "没有例外。",
+      "allPolicies": "所有策略",
+      "until": "直到 {{date}}",
+      "addFromEvents": "可在 AI Shield 事件页面根据某个发现添加例外。",
+      "bypass": "从不检测",
+      "bypassHint": "网关从不发送给 AI Shield 的请求，每行一个。",
+      "bypassRoutes": "路由 ID",
+      "bypassPaths": "路径（每条覆盖其下的路径）",
+      "bypassSources": "客户端地址和网段",
+      "trusted": "可信来源",
+      "trustedHint": "代理以更高信任度从其流量中学习的客户端，每行一个。",
+      "saved": "已保存。网关立即应用模式；代理会在数秒内加载其余设置。",
+      "last": "最近由 {{by}} 于 {{at}} 更改：{{reason}}",
+      "history": "历史",
+      "noHistory": "尚无更改。",
+      "historyBy": "由 {{by}}",
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "移除例外",
+      "removeExceptionConfirm": "移除例外 {{id}}？保存后生效。",
+      "ex": {
+        "title": "添加例外",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "操作",
+        "expires": "过期",
+        "path": "路径",
+        "pathHint": "Request path (regex)",
+        "parameter": "参数名",
+        "parameterHint": "Parameter name (regex)",
+        "value": "参数值",
+        "valueHint": "Parameter value (regex)",
+        "client": "客户端",
+        "clientHint": "Address or network",
+        "country": "国家/地区",
+        "countryHint": "Two-letter ISO code",
+        "policies": "策略",
+        "policiesHint": "Empty = every policy",
+        "add": "添加例外",
+        "needMatch": "请至少填写上面一个字段。",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
+    },
+    "engine": {
+      "unreachable": "无法访问",
+      "running": "运行中",
+      "stopped": "已停止",
+      "emulated": "模拟运行：其耗时不是生产数据",
+      "pending": "正在加载 {{revision}}",
+      "behind": "控制台中为 {{revision}}",
+      "workers": "工作线程",
+      "minute": "最近一分钟",
+      "agent": "代理",
+      "stateName": {
+        "ready": "就绪",
+        "warming_up": "预热中",
+        "registering": "注册中",
+        "starting": "启动中",
+        "agent_down": "代理已停止"
+      },
+      "address": "地址",
+      "state": "状态",
+      "on": "开启",
+      "off": "关闭",
+      "mode": "模式",
+      "exceptions": "例外",
+      "engines": "引擎",
+      "enginesHint": "每个网关旁边都运行一个 AI Shield 引擎。",
+      "version": "版本",
+      "restarts": "重启次数",
+      "policy": "设置",
+      "upToDate": "最新",
+      "workersValue": "阻断 {{blocking}} 个，监控 {{observe}} 个",
+      "minuteHint": "每个引擎在最近一分钟内的工作情况，以及代理的耗时。",
+      "inspected": "已检查",
+      "drops": "将阻断",
+      "late": "延迟放行",
+      "turnedAway": "被拒收",
+      "p50": "中位数",
+      "p95": "第 95 百分位",
+      "ms": "{{n}} 毫秒"
+    }
+  },
+  "clusters": {
+    "title": "集群",
+    "pageLede": "每个集群的状态以及您在其中的权限。",
+    "lede": "Central 没有自己的网关、etcd 或 OpenSearch：它通过各集群的 Edge 控制台，使用在那里创建的令牌经 HTTPS 访问集群。",
+    "add": "添加集群",
+    "editTitle": "编辑集群：{{name}}",
+    "empty": "尚无集群。在集群自己的控制台中打开管理区 > Central 访问并创建令牌，然后在此添加集群。",
+    "emptyOther": "尚无集群。由管理员添加。",
+    "cluster": "集群",
+    "name": "名称",
+    "address": "Edge 地址",
+    "token": "令牌",
+    "tokenHint": "来自该集群的管理区 > Central 访问。",
+    "tokenKeep": "留空以保留已保存的令牌。",
+    "ca": "证书颁发机构（可选，用于私有 CA）",
+    "test": "测试",
+    "testAgain": "再次测试",
+    "version": "Edge 版本",
+    "yourRole": "您的权限",
+    "connected": "已连接 · {{ms}} 毫秒",
+    "lastSeen": "上次连接：{{when}}",
+    "expires": "{{date}} 到期",
+    "neverExpires": "永不过期",
+    "addedDone": "已添加 {{name}}。",
+    "changedDone": "{{name}} 已更改。",
+    "removedDone": "已移除 {{name}}。",
+    "removeTitle": "移除集群：{{name}}",
+    "removeText": "Central 将忘记此集群及其令牌。集群本身不会有任何变化。请同时在该集群的 Central 访问中吊销令牌。",
+    "step": {
+      "reachable": "可通过 HTTPS 访问",
+      "reachableOk": "{{ms}} 毫秒，证书已接受",
+      "edge": "是 Edge 控制台",
+      "token": "令牌已接受",
+      "tokenUntil": "最高允许 {{role}}，{{date}} 到期",
+      "tokenNever": "最高允许 {{role}}，永不过期",
+      "tokenRole": "最高允许 {{role}}"
+    },
+    "probe": {
+      "dns": "此处无法识别该名称。请检查地址。",
+      "refused": "该地址和端口没有响应。",
+      "timeout": "未及时响应。Central 与该集群之间的防火墙可能阻止了连接。",
+      "tls": "证书未被接受。若为私有颁发机构，请粘贴其证书。",
+      "forbidden_address": "不能使用此地址。",
+      "failed": "连接失败。",
+      "not_edge": "此处没有 Edge 控制台响应。请检查地址，并确认那里的控制台已更新。",
+      "http": "返回 HTTP {{status}}。请检查地址。",
+      "token_invalid": "Edge 无法识别此令牌。",
+      "token_revoked": "此令牌已被吊销。请在该集群中创建新令牌。",
+      "token_expired": "此令牌已过期。请在该集群的 Central 访问中续期。",
+      "source_not_allowed": "不允许从此控制台的地址使用该令牌。",
+      "source_from": "不允许从 {{ip}} 使用该令牌。请在该集群的 Central 访问中允许此地址。",
+      "unreadable": "无法读取已保存的令牌：此控制台的加密密钥已更改。请重新输入令牌。",
+      "down": "Edge 控制台当前没有响应（HTTP {{status}}）。请确认它正在运行。"
+    },
+    "errors": {
+      "load": "无法读取集群。",
+      "generic": "操作未成功，请重试。",
+      "changed": "其他人已更改此集群。请关闭此窗口并重新打开。",
+      "not_found": "此集群已被移除。",
+      "too_many": "已有 50 个集群。",
+      "no_encryption_key": "无法添加集群：此控制台没有用于加密令牌的 SESSION_SECRET。",
+      "name": "使用字母、数字、空格、点、连字符和下划线（最多 64 个）。",
+      "url": "请输入 Edge 控制台的 https:// 地址，例如 https://dev-rbs.robi.com.bd/ui。",
+      "token": "这不是 Edge 控制台的令牌。令牌以 edge_ 开头。",
+      "token_again": "请输入令牌。已保存的令牌仅用于相同地址。",
+      "ca": "请粘贴证书，从 BEGIN CERTIFICATE 到 END CERTIFICATE。",
+      "exists_name": "已存在同名集群。",
+      "exists_url": "已存在使用此地址的集群。"
+    },
+    "setup": {
+      "eyebrow": "首次启动 · 仅限管理员",
+      "title": "设置此控制台",
+      "lede": "选择此控制台的类型。您将在下一页进行连接。在连接任何内容之前，可在管理区 > 常规中更改。",
+      "edge": {
+        "title": "Edge：管理一个集群",
+        "text": "安装在每个集群中，连接该集群的网关、事件存储和引擎。",
+        "p1": "在界面中输入连接",
+        "p2": "一切都保留在此集群内",
+        "p3": "可通过可吊销的令牌允许 Central 访问",
+        "go": "以 Edge 继续"
+      },
+      "central": {
+        "title": "Central：管理多个集群",
+        "text": "一个控制台管理所有集群。它从不直接连接集群的网关、etcd 或 OpenSearch。",
+        "p1": "通过 Edge 地址和令牌添加每个集群",
+        "p2": "仅通过 HTTPS 与各集群的 Edge 通信",
+        "p3": "任何人的权限都不会超过集群令牌所允许的范围",
+        "go": "以 Central 继续"
+      }
+    },
+    "heldBy": {
+      "none": "尚未连接任何内容，因此仍可更改此控制台的类型。",
+      "connections": "它已连接到集群，因此保持为 Edge。如需 Central，请另行安装控制台。",
+      "clusters": "它正在管理集群。移除所有集群后才能更改此控制台的类型。"
+    },
+    "change": {
+      "edge": "更改为 Edge",
+      "central": "更改为 Central"
+    },
+    "open": {
+      "choose": "选择集群",
+      "all": "所有集群",
+      "awayTitle": "当前无法访问此集群。",
+      "goneTitle": "此集群已不存在。",
+      "goneText": "管理员已将其从 Central 中移除。集群本身仍在运行。"
+    },
+    "every": {
+      "title": "集群总览",
+      "lede": "并排显示所有集群。无响应的集群会如实标出，其他集群照常加载。",
+      "answering": "有响应",
+      "counted": "来自 {{total}} 个集群中的 {{n}} 个",
+      "requests": "请求",
+      "blocked": "已拦截",
+      "engines": "引擎",
+      "enginesSub": "就绪（已知范围内）",
+      "routes": "路由",
+      "top": "最多",
+      "monitorOnly": "{{n}} 条路由仅监控",
+      "tokenSoon": "令牌将在 {{n}} 天后过期",
+      "notInstalled": "未安装",
+      "noAnswer": "无响应",
+      "open": "打开集群 →",
+      "notShown": "未包含在内。",
+      "eventsLede": "来自每个有响应的集群，最新的在前。",
+      "aiEventsLede": "所有集群中到达 AI Shield 的每个请求，最新的在前。",
+      "aiLede": "每个集群中的第二个引擎 open-appsec。其事件独立存放，不在防火墙的事件页面中。",
+      "engine": "引擎",
+      "engineLede": "每个集群中的每个 AI Shield 引擎，按地址列出。",
+      "ready": "{{total}} 个中 {{n}} 个就绪",
+      "showing": "第 {{from}}–{{to}} 条，共 {{total}} 条",
+      "newer": "较新",
+      "older": "较旧",
+      "eventsOf": "{{name}} 的全部事件 →",
+      "exception": "在 {{name}} 中创建例外",
+      "why": {
+        "cluster_unavailable": "Central 目前无法访问它，或其令牌已失效。",
+        "cluster_gone": "它已从 Central 中移除。",
+        "forbidden": "您在那里的权限不包含此项。",
+        "gateway_not_configured": "其 Edge 尚未连接网关。",
+        "events_not_configured": "其 Edge 没有事件存储。",
+        "events_unavailable": "其事件存储无响应。",
+        "other": "它无法应答。"
+      },
+      "monitored": "将会拦截",
+      "monitoredSub": "监控模式",
+      "topThreats": "主要威胁",
+      "noThreats": "无",
+      "fwLede": "所有集群的防火墙。选择一个集群以打开。",
+      "traffic": "流量与威胁",
+      "topCountries": "主要国家/地区",
+      "topReasons": "拦截原因"
+    }
+  },
+  "events": {
+    "report": {
+      "download": "下载",
+      "label": "下载为",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "无法生成报告。",
+      "empty": "没有符合这些筛选条件的事件。"
+    }
+  }
+}

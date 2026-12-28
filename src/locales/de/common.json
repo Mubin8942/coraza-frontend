@@ -1,0 +1,2363 @@
+{
+  "apisix": {
+    "dashboard": "APISIX Dashboard",
+    "logo": "APISIX Logo"
+  },
+  "consumerGroups": {
+    "singular": "Konsumenten-Gruppe"
+  },
+  "consumers": {
+    "singular": "Konsument"
+  },
+  "credentials": {
+    "singular": "Anmeldeinformation"
+  },
+  "docs": "Dokumentation",
+  "empty": {
+    "description": "Noch keine {{name}}"
+  },
+  "form": {
+    "basic": {
+      "desc": "Beschreibung",
+      "labels": {
+        "errorFormat": "Das Format des Labels ist falsch, es sollte `key:value` sein",
+        "key": "Key",
+        "placeholder": "Text wie `key:value` eingeben, dann mit Enter oder Fokus verlassen",
+        "title": "Labels",
+        "value": "Wert",
+        "ownField": "Choose {{key}} in its own field above."
+      },
+      "name": "Name",
+      "status": "Status",
+      "statusOption": {
+        "0": "Deaktiviert",
+        "1": "Aktiviert"
+      },
+      "title": "Basisinformation"
+    },
+    "btn": {
+      "add": "Hinzufügen",
+      "addARow": "Zeile hinzufügen",
+      "cancel": "Abbrechen",
+      "copied": "Kopiert",
+      "copy": "Kopieren",
+      "delete": "Löschen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "upload": "Hochladen",
+      "view": "Anzeigen"
+    },
+    "consumers": {
+      "groupId": "Gruppen ID",
+      "username": "Benutzername"
+    },
+    "disabled": "Deaktiviert, zum Aktivieren Schalter klicken",
+    "general": {
+      "title": "Allgemein"
+    },
+    "info": {
+      "create_time": "Erstellt am",
+      "id": "ID",
+      "idHint": "Leer lassen, um eine zu erzeugen. Buchstaben, Ziffern, - _ und . (bis 64). Kann später nicht geändert werden.",
+      "idPlaceholder": "z. B. orders-api",
+      "idTaken": "Die ID \"{{id}}\" wird bereits verwendet. Bitte eine andere wählen.",
+      "title": "Information",
+      "update_time": "Geändert am"
+    },
+    "json": {
+      "parseError": "JSON Format ist ungültig"
+    },
+    "plugins": {
+      "addPlugin": "Plugin hinzufügen",
+      "configId": "Plugin-Konfigurations-ID",
+      "docsFor": "Dokumentation zu {{name}}",
+      "editPlugin": "Plugin bearbeiten",
+      "hideSecrets": "Geheimnisse verbergen",
+      "label": "Plugins",
+      "searchForSelectedPlugins": "Nach ausgewählten Plugins suchen",
+      "selectPlugins": {
+        "title": "Plugins auswählen"
+      },
+      "showSecrets": "Geheimnisse anzeigen",
+      "viewPlugin": "Plugin anzeigen"
+    },
+    "protos": {
+      "content": "Inhalt",
+      "contentPlaceholder": "Datei {{fileTypes}} einfügen oder hochladen"
+    },
+    "ref": {
+      "view": "{{name}} anzeigen",
+      "viewNamed": "{{resource}} anzeigen: {{name}}",
+      "missing": "{{name}} mit dieser ID existiert nicht",
+      "choose": "Aus der Liste wählen",
+      "none": "Keine Treffer"
+    },
+    "routes": {
+      "enableWebsocket": "WebSocket aktivieren",
+      "filterFunc": "Filterfunktion",
+      "host": "Host",
+      "hosts": "Hosts",
+      "matchRules": "Übereinstimmungsregeln",
+      "methods": "HTTP Methoden",
+      "priority": "Priorität",
+      "remoteAddr": "Remote Adresse",
+      "remoteAddrs": "Remote Adressen",
+      "service": "Service",
+      "uri": "URI",
+      "uris": "URIs",
+      "vars": "Variablen"
+    },
+    "search": "Suche",
+    "secrets": {
+      "aws": {
+        "access_key_id": "Access Key ID",
+        "endpoint_url": "Endpoint URL",
+        "region": "Region",
+        "secret_access_key": "Secret Access Key",
+        "session_token": "Session Token"
+      },
+      "gcp": {
+        "auth": "Auth",
+        "auth_config": "Auth Konfiguration",
+        "auth_file": "Auth Datei",
+        "client_email": "Client E-Mail",
+        "entries_uri": "Einträge URI",
+        "private_key": "Private Key",
+        "project_id": "Projekt ID",
+        "scope": "Scope",
+        "ssl_verify": "SSL Überprüfung",
+        "token_uri": "Token URI"
+      },
+      "manager": "Secret Manager",
+      "managerConfig": "Manager Konfiguration",
+      "title": "Secret Konfiguration",
+      "vault": {
+        "namespace": "Namespace",
+        "prefix": "Präfix",
+        "token": "Token",
+        "uri": "URI"
+      }
+    },
+    "services": {
+      "enableWebsocket": "WebSocket aktivieren",
+      "hosts": "Hosts",
+      "script": "Skript",
+      "settings": "Service Einstellungen"
+    },
+    "ssls": {
+      "cert": "Zertifikat",
+      "cert_key_list": {
+        "add": "Paar hinzufügen",
+        "delete": "Paar löschen",
+        "title": "Zertifikate und Schlüsselpaare"
+      },
+      "client": {
+        "ca": "Client CA Zertifikate",
+        "depth": "Verifikationstiefe",
+        "skipMtlsUriRegex": "mTLS URI-Regex überspringen",
+        "title": "Client"
+      },
+      "key": "Private Key",
+      "keyHidden": "••••••",
+      "keyHint": "Das Gateway gibt private Schlüssel nie zurück. Geben Sie den Schlüssel erneut ein, um Änderungen zu speichern.",
+      "sni": "SNI",
+      "snis": "SNIs",
+      "ssl_protocols": "SSL Protokolle",
+      "type": "Zertifikatstyp"
+    },
+    "streamRoutes": {
+      "protocol": {
+        "conf": "Konfiguration",
+        "logger": "Logger",
+        "name": "Protokollname",
+        "superiorId": "Übergeordnete ID",
+        "title": "Protokollinformation"
+      },
+      "remoteAddr": "Remote Adresse",
+      "server": "Server",
+      "serverAddr": "Server Adresse",
+      "serverPort": "Server Port",
+      "sni": "SNI"
+    },
+    "tagsInput": {
+      "placeholder": "Text eingeben, dann mit Enter oder Fokus verlassen"
+    },
+    "upload": {
+      "fileOverSize": "Dateigrösse ist zu gross",
+      "readError": "Dateilesefehler:"
+    },
+    "upstreams": {
+      "checks": {
+        "active": {
+          "concurrency": "Concurrency",
+          "healthy": {
+            "http_statuses": "HTTP Status",
+            "interval": "Intervall",
+            "successes": "Erfolgreiche",
+            "title": "Healthy"
+          },
+          "host": "Host",
+          "http_path": "HTTP Pfad",
+          "http_request_headers": "HTTP Request Headers",
+          "https_verify_certificate": "HTTPS Zertifikat überprüfen",
+          "port": "Port",
+          "timeout": "Timeout",
+          "title": "Aktiv",
+          "type": "Typ",
+          "unhealthy": {
+            "http_failures": "HTTP Fehler",
+            "http_statuses": "HTTP Status",
+            "interval": "Intervall",
+            "tcp_failures": "TCP Fehler",
+            "timeouts": "Timeouts",
+            "title": "Unhealthy"
+          }
+        },
+        "passive": {
+          "healthy": {
+            "http_statuses": "HTTP Status",
+            "successes": "Erfolgreiche",
+            "title": "Healthy"
+          },
+          "title": "Passiv",
+          "type": "Typ",
+          "unhealthy": {
+            "http_failures": "HTTP Fehler",
+            "http_statuses": "HTTP Status",
+            "tcp_failures": "TCP Fehler",
+            "timeouts": "Timeouts",
+            "title": "Unhealthy"
+          }
+        },
+        "title": "Health Checks"
+      },
+      "connectionConfiguration": "Verbindungskonfiguration",
+      "discoveryArgs": {
+        "title": "Discovery Argumente"
+      },
+      "discoveryType": {
+        "title": "Discovery Typ"
+      },
+      "findUpstreamFrom": "Upstream finden von",
+      "hashOn": "Hash auf",
+      "hashOnDesc": "Gültig, wenn Typ den Wert `chash` hat",
+      "identifier": "Upstream Identifikator",
+      "inline": "Inline Upstream Konfiguration",
+      "keepalivePool": {
+        "idleTimeout": "IDLE Timeout",
+        "requests": "Requests",
+        "size": "Grösse",
+        "title": "Keepalive Pool"
+      },
+      "key": "Key",
+      "keyDesc": "Gültig, wenn Typ den Wert `chash` hat",
+      "loadBalancing": "Load Balancing",
+      "nodes": {
+        "action": {
+          "title": "Aktion"
+        },
+        "add": "Node hinzufügen",
+        "host": {
+          "title": "Host"
+        },
+        "port": {
+          "title": "Port"
+        },
+        "priority": {
+          "title": "Priorität"
+        },
+        "title": "Nodes",
+        "weight": {
+          "title": "Gewicht"
+        }
+      },
+      "passHost": "Host übergeben",
+      "retries": "Wiederholungen",
+      "retry": "Wiederholen",
+      "retryTimeout": "Retry Timeout",
+      "scheme": "Schema",
+      "serviceDiscovery": {
+        "serviceName": "Service Name",
+        "title": "Service Discovery"
+      },
+      "serviceId": "Service ID",
+      "serviceName": {
+        "title": "Service Name"
+      },
+      "timeout": {
+        "connect": "Verbinden",
+        "read": "Lesen",
+        "send": "Senden",
+        "title": "Timeout"
+      },
+      "title": "Upstream",
+      "tls": {
+        "clientCert": "Client Zertifikat",
+        "clientCertId": "Client Zertifikat ID",
+        "clientCertKeyPair": "Client-Zertifikatschlüsselpaar",
+        "clientKey": "Client Key",
+        "title": "TLS",
+        "verify": "Überprüfen"
+      },
+      "type": "Typ",
+      "updateTime": "Aktualisierungszeit",
+      "upstreamHost": "Upstream Host",
+      "upstreamHostDesc": "Setzen Sie dies, wenn `pass_host` den Wert `rewrite` hat",
+      "upstreamId": "Upstream ID"
+    }
+  },
+  "globalRules": {
+    "singular": "Globale Regel"
+  },
+  "help-us-translate": "Helfen Sie uns übersetzen!",
+  "info": {
+    "add": {
+      "success": "{{name}} erfolgreich hinzugefügt",
+      "title": "{{name}} hinzufügen"
+    },
+    "delete": {
+      "content": "Möchten Sie {{name}} löschen?",
+      "success": "{{name}} erfolgreich gelöscht",
+      "title": "{{name}} löschen",
+      "confirm": "Möchten Sie <0>{{name}}</0> wirklich löschen?"
+    },
+    "detail": {
+      "title": "{{name}} Detail",
+      "titleWithId": "{{name}} · {{id}}"
+    },
+    "edit": {
+      "success": "{{name}} erfolgreich bearbeitet",
+      "title": "{{name}} bearbeiten"
+    },
+    "unsaved": {
+      "confirm": "Änderungen verwerfen",
+      "content": "Sie haben nicht gespeicherte Änderungen. Möchten Sie wirklich schließen?",
+      "title": "Nicht gespeicherte Änderungen"
+    }
+  },
+  "mark": {
+    "question": "?"
+  },
+  "noData": "Keine Daten",
+  "or": "ODER",
+  "pluginConfigs": {
+    "singular": "Plugin Konfiguration"
+  },
+  "pluginMetadata": {
+    "search": "Plugin Metadaten durchsuchen",
+    "singular": "Plugin Metadaten"
+  },
+  "protos": {
+    "singular": "Proto"
+  },
+  "routes": {
+    "singular": "Route",
+    "status": {
+      "column": "Status",
+      "toggle": "Route {{name}} ein- oder ausschalten",
+      "disable": "Route deaktivieren",
+      "confirmTitle": "Route {{name}} deaktivieren?",
+      "confirmBody": "<0>{{name}}</0> bedient keine Anfragen mehr. URI, Upstream, Plugins und Firewall-Richtlinie bleiben erhalten; Sie können die Route jederzeit wieder einschalten.",
+      "fallback": "Diese aktiven Routen passen ebenfalls auf ihre Pfade und übernehmen ihre Anfragen statt eines 404:",
+      "orphaned": "Diese Pfade werden heute nur von dieser Route beantwortet, weil ihre Routen den Pfad ohne abschließenden Schrägstrich nicht enthalten. Sie erhalten dann 404 Route Not Found. Um einen zu behalten, fügen Sie ihn (z. B. /WebGoat neben /WebGoat/*) den URIs seiner Route hinzu:",
+      "enabled": "Route {{name}} ist aktiviert",
+      "disabled": "Route {{name}} ist deaktiviert",
+      "banner": "Diese Route ist deaktiviert. Das Gateway bedient sie nicht; ihre Einrichtung bleibt erhalten. Schalten Sie sie in der Routenliste oder unter Bearbeiten › Status wieder ein.",
+      "bannerTitle": "Route deaktiviert",
+      "more": "und {{count}} weitere"
+    }
+  },
+  "seconds": "Sekunden",
+  "secrets": {
+    "singular": "Secret"
+  },
+  "services": {
+    "singular": "Service"
+  },
+  "settings": {
+    "adminKey": "Admin Key",
+    "title": "Einstellungen",
+    "ui-commit-sha": "UI Commit SHA"
+  },
+  "sources": {
+    "consumerGroups": "Konsumenten-Gruppen",
+    "consumers": "Konsumenten",
+    "credentials": "Anmeldeinformationen",
+    "globalRules": "Globale Regeln",
+    "pluginConfigs": "Plugin Konfigurationen",
+    "pluginMetadata": "Plugin Metadaten",
+    "protos": "Protos",
+    "routes": "Routen",
+    "secrets": "Secrets",
+    "services": "Services",
+    "ssls": "SSLs",
+    "streamRoutes": "Stream Routen",
+    "upstreams": "Upstreams",
+    "dashboard": "Übersicht",
+    "pluginManagement": "Plugin Management",
+    "customPlugins": "Custom Plugins",
+    "projects": "Projects"
+  },
+  "ssls": {
+    "singular": "SSL"
+  },
+  "streamRoutes": {
+    "singular": "Stream Route"
+  },
+  "table": {
+    "actions": "Aktionen",
+    "disabled": "Deaktiviert",
+    "enabled": "Aktiviert"
+  },
+  "test": {
+    "title": "Test request",
+    "entry": "Test",
+    "gatewayUrl": "Gateway URL",
+    "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
+    "gatewayUrlRequired": "Set the gateway URL first",
+    "method": "Method",
+    "path": "Path",
+    "wildcardHint": "Replace the wildcard/regex with a concrete path",
+    "headers": "Headers",
+    "addHeader": "Add header",
+    "removeHeader": "Remove header",
+    "body": "Body",
+    "curl": "curl",
+    "copy": "Copy",
+    "copied": "Copied",
+    "send": "Send request",
+    "response": "Response",
+    "responseHeaders": "Headers",
+    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+  },
+  "upstreams": {
+    "singular": "Upstream"
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "retry": "Erneut versuchen",
+    "notFound": {
+      "description": "{{name}} existiert nicht oder wurde gelöscht.",
+      "back": "Zurück zu {{name}}"
+    }
+  },
+  "a11y": {
+    "clearSearch": "Suche zurücksetzen",
+    "close": "Schließen",
+    "openSettings": "Open settings",
+    "selectLanguage": "Select language",
+    "toggleNavigation": "Toggle navigation"
+  },
+  "auth": {
+    "brandEyebrow": "Robi · API-Sicherheit",
+    "headline1": "Jede Anfrage,",
+    "headline2": "geprüft.",
+    "brandLede": "Routen, Upstreams und WAF-Richtlinien des API-Gateways an einem Ort verwalten.",
+    "console": "API Firewall Console",
+    "signIn": "Anmelden",
+    "lede": "Melden Sie sich mit Ihrem Robi-Microsoft-Konto an.",
+    "ledeLocalOnly": "Melden Sie sich mit Ihrem Konto an.",
+    "continueMicrosoft": "Weiter mit Microsoft",
+    "useLocal": "Lokales Konto verwenden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "usernamePlaceholder": "ihr.benutzername",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "submit": "Anmelden",
+    "signingIn": "Anmeldung…",
+    "authorizedOnly": "Nur für berechtigte Benutzer",
+    "robiLogo": "Robi",
+    "loading": "Wird geladen…",
+    "buildLabel": "Build",
+    "errors": {
+      "invalid_credentials": "Benutzername oder Passwort ist falsch.",
+      "locked": "Zu viele Fehlversuche. Versuchen Sie es in {{minutes}} Min. erneut.",
+      "store_unavailable": "Die Anmeldung ist vorübergehend nicht verfügbar.",
+      "network": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung.",
+      "invalid_request": "Geben Sie Benutzername und Passwort ein.",
+      "azure_denied": "Die Microsoft-Anmeldung wurde abgebrochen.",
+      "azure_forbidden": "Ihr Microsoft-Konto ist für diese Konsole nicht zugelassen.",
+      "azure_state": "Der Anmeldeversuch ist abgelaufen. Bitte erneut versuchen.",
+      "azure_failed": "Die Microsoft-Anmeldung ist fehlgeschlagen.",
+      "azure_unavailable": "Die Microsoft-Anmeldung ist derzeit nicht verfügbar.",
+      "unknown": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    },
+    "change": {
+      "title": "Neues Passwort festlegen",
+      "forcedLede": "Das Standardpasswort muss geändert werden, bevor Sie fortfahren.",
+      "lede": "Neues Passwort für {{name}} wählen.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "confirm": "Neues Passwort bestätigen",
+      "submit": "Passwort ändern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "signOut": "Abmelden",
+      "rulesTitle": "Ihr neues Passwort braucht",
+      "rules": {
+        "length": "Mindestens 12 Zeichen",
+        "mix": "Drei von: Klein-, Großbuchstabe, Ziffer, Sonderzeichen",
+        "username": "Keinen Teil Ihres Benutzernamens"
+      },
+      "errors": {
+        "mismatch": "Die neuen Passwörter stimmen nicht überein.",
+        "wrong_current_password": "Das aktuelle Passwort ist falsch.",
+        "too_short": "Mindestens 12 Zeichen verwenden.",
+        "too_long": "Höchstens 128 Zeichen verwenden.",
+        "too_simple": "Drei von: Klein-, Großbuchstabe, Ziffer, Sonderzeichen verwenden.",
+        "contains_username": "Das Passwort darf den Benutzernamen nicht enthalten.",
+        "same_as_current": "Wählen Sie ein anderes als das aktuelle Passwort."
+      },
+      "done": "Passwort geändert."
+    },
+    "user": {
+      "menu": "Konto",
+      "changePassword": "Passwort ändern",
+      "signOut": "Abmelden",
+      "viaMicrosoft": "Microsoft-Konto",
+      "localAccount": "Lokales Konto"
+    },
+    "role": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "viewer": "Viewer",
+      "none": "No role",
+      "pending": "Pending"
+    },
+    "mode": {
+      "edge": "EDGE",
+      "central": "CENTRAL"
+    }
+  },
+  "overview": {
+    "eyebrow": "Overview",
+    "title": "Gateway at a glance",
+    "refresh": "Refresh",
+    "updated": "Updated {{time}}",
+    "unavailable": "Not available on this gateway.",
+    "waf": {
+      "title": "Firewall coverage",
+      "protected": "{{n}} of {{total}} routes inspected",
+      "none": "No routes yet.",
+      "global": "The API firewall inspects every request on this gateway.",
+      "allGood": "Every route is inspected.",
+      "missingTitle": "Routes without inspection",
+      "more": "+{{n}} more",
+      "blocking": "{{n}} of {{total}} routes are in blocking mode; the others only log.",
+      "switched": "The emergency switch is on.",
+      "manage": "Protected routes"
+    },
+    "ssl": {
+      "title": "SSL certificates",
+      "empty": "No certificates.",
+      "expiresIn": "expires in {{days}} d",
+      "expired": "expired",
+      "noDate": "no expiry date"
+    },
+    "recent": {
+      "title": "Recent changes",
+      "empty": "Nothing changed yet."
+    },
+    "plugins": {
+      "title": "Plugins in use",
+      "empty": "No plugins enabled yet."
+    },
+    "upstreams": {
+      "title": "Upstreams",
+      "empty": "No upstreams yet.",
+      "nodes_one": "{{count}} node",
+      "nodes_other": "{{count}} nodes",
+      "totalNodes_one": "{{count}} backend node",
+      "totalNodes_other": "{{count}} backend nodes"
+    },
+    "sections": {
+      "security": "Security",
+      "gateway": "Gateway configuration"
+    },
+    "security": {
+      "kpi": {
+        "requests": "Requests",
+        "blocked": "Blocked",
+        "blockedSub": "{{pct}} of requests",
+        "allowed": "Let through",
+        "allowedSub": "would have been blocked; the policy only monitors",
+        "allowedNone": "no request was let through",
+        "inspection": "Inspection, p95",
+        "inspectionSub": "added to each inspected request · median {{p50}} ms",
+        "inspectionNone": "no request was inspected in this period",
+        "inspected_one": "{{n}} request inspected",
+        "inspected_other": "{{n}} requests inspected",
+        "gaps": "Inspection gaps",
+        "gapsOk": "every request got a verdict",
+        "gapsBad": "forwarded without a verdict from the engine",
+        "loading": "Loading"
+      },
+      "threat": {
+        "blocked": "Blocked",
+        "allowed": "Let through",
+        "flagged": "Flagged"
+      },
+      "threatHint": {
+        "blocked": "Stopped by the WAF, an access list or a rate limit",
+        "allowed": "Would have been stopped, but the policy or the emergency switch only monitors",
+        "flagged": "Rules matched below the blocking threshold, or only staged rules would have blocked"
+      },
+      "timeline": {
+        "title": "Traffic and threats",
+        "requests": "Requests",
+        "threats": "Threats",
+        "aside": "{{n}} threats · {{pct}} of requests",
+        "empty": "No requests in this period",
+        "label": "Requests and threats in each step of the period"
+      },
+      "posture": {
+        "title": "Protection",
+        "figure": "of {{total}} routes block attacks",
+        "label": "Routes by the mode their requests are inspected in",
+        "unknown": "Not known",
+        "none": "No routes yet.",
+        "switched": "The emergency switch is on: every route is in {{mode}}.",
+        "exposed": "Routes that let threats through",
+        "exposedNone": "No route let a threat through in this period.",
+        "letThrough": "{{n}} let through",
+        "manage": "Protected routes"
+      },
+      "categories": {
+        "title": "Attack types",
+        "empty": "No attacks in this period."
+      },
+      "category": {
+        "sqli": "SQL injection",
+        "xss": "Cross-site scripting",
+        "rce": "Command injection",
+        "lfi": "Path traversal",
+        "rfi": "Remote file inclusion",
+        "ssrf": "Server-side request forgery",
+        "xxe": "XML external entity",
+        "php-injection": "PHP injection",
+        "java-injection": "Java injection",
+        "generic-injection": "Other injection",
+        "ldap-injection": "LDAP injection",
+        "session-fixation": "Session fixation",
+        "multipart": "Malformed multipart",
+        "protocol": "Protocol violation",
+        "scanner": "Scanners and bots",
+        "generic": "Other",
+        "data-leakage": "Data leakage",
+        "rate_limit": "Rate limit",
+        "access": "Access list"
+      },
+      "reasons": {
+        "title": "Why requests were stopped",
+        "empty": "Nothing was stopped in this period."
+      },
+      "reason": {
+        "waf": "Attack signatures (WAF)",
+        "ip_denied": "IP access list",
+        "geo_denied": "Country access list",
+        "rate_limit": "Rate limit",
+        "rate_limit_unavailable": "Rate limit could not be counted",
+        "body_too_large": "Body over the size limit",
+        "body_encoding_unsupported": "Body encoding not supported",
+        "body_undecodable": "Body could not be decoded",
+        "engine_unavailable": "No verdict from the engine"
+      },
+      "countries": {
+        "title": "Where threats come from",
+        "empty": "No country is known for this period's threats.",
+        "hint": "Where the client's address is registered, not where the person is."
+      },
+      "routes": {
+        "title": "Most targeted routes",
+        "empty": "No route saw a threat in this period.",
+        "noProject": "no project"
+      },
+      "rules": {
+        "title": "Rules matched most",
+        "empty": "No rule matched in this period.",
+        "own": "policy rule"
+      },
+      "off": {
+        "title": "Security events are not connected",
+        "text": "The charts read the gateway's events from the event store (OpenSearch). An administrator adds it under Admin Area > Coraza Engine, and the firewall's global rule needs an events address.",
+        "link": "See what is missing"
+      }
+    }
+  },
+  "dashboard": {
+    "singular": "Übersicht"
+  },
+  "pluginManagement": {
+    "singular": "Plugin Management",
+    "title": "Plugin Management",
+    "lede": "Reusable plugin bundles, global plugin settings and your own Lua — in one place.",
+    "tabs": {
+      "configs": "Plugin Configs",
+      "metadata": "Plugin Metadata",
+      "custom": "Custom Plugins"
+    },
+    "hints": {
+      "configs": "Bundles of plugin settings. Attach one to many routes; change it once and every route follows.",
+      "metadata": "Global settings per plugin, shared by every route that uses it — for example a logger's log format.",
+      "custom": "Your own Lua, live in seconds — no image build, no restart. Snippets attach to routes as plugin configs; full plugins appear in every route's plugin list like built-in ones."
+    }
+  },
+  "customPlugins": {
+    "singular": "Custom Plugin",
+    "add": "Add Custom Plugin",
+    "edit": "Edit Custom Plugin",
+    "table": {
+      "name": "Name",
+      "runsAt": "Runs at",
+      "usedBy": "Used by",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions",
+      "type": "Type"
+    },
+    "usedBy_one": "{{count}} route",
+    "usedBy_other": "{{count}} routes",
+    "notUsed": "not attached",
+    "live": "Live",
+    "editBtn": "Edit",
+    "empty": "No custom plugins yet. Add one to run your own Lua on the gateway.",
+    "note": "Custom plugins run with the gateway's full rights. Only paste code you have reviewed.",
+    "form": {
+      "plugin": "Plugin",
+      "name": "Name",
+      "namePlaceholder": "block-scanners",
+      "nameHint": "Letters, digits, dot, dash and underscore. Also the plugin config ID used to attach it.",
+      "desc": "Description",
+      "descPlaceholder": "What this plugin does",
+      "runsAt": "Runs at",
+      "code": "Lua code",
+      "save": "Save & go live",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "howTitle": "How it works",
+      "how": "Your code is saved to the gateway's etcd and every APISIX node picks it up within seconds.",
+      "how1": "Write return function(conf, ctx) … end",
+      "how2": "Return a status (and body) to stop the request",
+      "how3": "Use apisix.core for headers, logging and JSON",
+      "how4": "Attach it to routes on the route page, under Plugin Config (ID = the name above)",
+      "warnTitle": "Full gateway rights.",
+      "warnBody": "This code can read and change any request. Only paste code you have reviewed.",
+      "kind": "Type",
+      "moduleNameHint": "Lowercase letters, digits, dash and underscore. Must match name = \"…\" in the code.",
+      "moduleNamePlaceholder": "bola-guard",
+      "moduleCode": "Plugin module (Lua)",
+      "moduleHow1": "Write a module: local _M = { version, priority, name, schema } … return _M",
+      "moduleHow2": "Add phase functions such as _M.access(conf, ctx) or _M.header_filter(conf, ctx)",
+      "moduleHow3": "Pick a priority no other plugin uses; higher runs earlier",
+      "moduleHow4": "Enable it on a route, service or global rule from the plugin list, with per-route settings checked against your schema",
+      "moduleHow5": "Saving again replaces the code on every node, without a restart"
+    },
+    "errors": {
+      "name": "Use 1–64 letters, digits, dot, dash or underscore for the name.",
+      "empty": "Paste the Lua code.",
+      "noFunction": "The code must return a function: return function(conf, ctx) … end",
+      "exists": "A plugin config with this name already exists. Choose another name.",
+      "save": "The gateway rejected the code:",
+      "notFound": "This custom plugin does not exist.",
+      "moduleName": "Use 1–64 lowercase letters, digits, dash or underscore, starting with a letter or digit.",
+      "noModule": "The code must be a plugin module with a priority that ends with return _M.",
+      "saveModule": "The gateway rejected the plugin:"
+    },
+    "saved": "Custom plugin saved. It is live within a few seconds.",
+    "kind": {
+      "snippet": "Snippet",
+      "module": "Full plugin",
+      "snippetHint": "One Lua function run in a single phase. Attach it to routes as a plugin config.",
+      "moduleHint": "A complete APISIX plugin module with its own schema, priority and phases. It appears in every route's plugin list, like a built-in plugin.",
+      "moduleUnavailable": "Full plugins need the coraza-backend gateway image with dynamic plugins turned on."
+    },
+    "priority": "p{{value}}",
+    "usedByPlaces_one": "{{count}} place",
+    "usedByPlaces_other": "{{count}} places",
+    "savedModule": "Plugin saved. Within a few seconds it is live and listed in every route's plugins."
+  },
+  "pageHeader": {
+    "new": "New",
+    "detail": "Detail",
+    "sections": {
+      "traffic": "Traffic",
+      "access": "Access",
+      "security": "Security",
+      "plugins": "Plugins"
+    }
+  },
+  "access": {
+    "signedInAs": "Signed in as",
+    "checkAgain": "Check again",
+    "toDashboard": "Back to dashboard",
+    "inactive": {
+      "eyebrow": "Account pending",
+      "title": "Waiting for activation",
+      "text": "Your account was created when you signed in, but an administrator has to activate it and give it a role before you can use the console. You don't need to do anything else. Once it's activated, press \"Check again\" or sign in again."
+    },
+    "noRole": {
+      "eyebrow": "No role yet",
+      "title": "No role assigned",
+      "text": "Your account is active, but it doesn't have a role yet, so there is nothing you can see. Ask an administrator to give you the Viewer, Editor or Admin role, then press \"Check again\"."
+    },
+    "readOnly": {
+      "eyebrow": "Read-only",
+      "title": "You can't add things",
+      "text": "Your role can view and test everything, but not add or change it. Ask an administrator for the Editor role if you need to."
+    },
+    "adminOnly": {
+      "eyebrow": "Administrators only",
+      "title": "Admin Area is for admins",
+      "text": "Only users with the Admin role can open the Admin Area."
+    },
+    "firewallEvents": {
+      "eyebrow": "Events",
+      "title": "Not for your role",
+      "text": "Security events hold client addresses, so your role can't see them. Ask an administrator for the Editor role if you need them."
+    },
+    "setup": {
+      "eyebrow": "Neue Konsole",
+      "title": "Noch nicht eingerichtet",
+      "text": "Ein Administrator muss sich einmal anmelden und festlegen, was diese Konsole ist. Drücken Sie danach „Erneut prüfen“."
+    }
+  },
+  "admin": {
+    "navGroup": "Administration",
+    "title": "Admin Area",
+    "lede": "Console settings, security and the people who can use it.",
+    "pendingBadge_one": "{{count}} account waiting for activation",
+    "pendingBadge_other": "{{count}} accounts waiting for activation",
+    "tabs": {
+      "general": "General",
+      "security": "Security",
+      "users": "User Management",
+      "engine": "Coraza-Engine",
+      "aiEngine": "AI-Shield-Engine",
+      "central": "Central-Zugang",
+      "clusters": "Cluster"
+    },
+    "hints": {
+      "general": "Settings for everyone who uses this console. Changes apply to all users when you save.",
+      "security": "What each role may do. The console checks this on every request.",
+      "users": "Everyone who has signed in. New Microsoft accounts start inactive: activate them and pick a role.",
+      "engine": "Wo diese Konsole das Gateway, den Ereignisspeicher und die Coraza-Engines findet, und deren Zustand.",
+      "aiEngine": "Wo diese Konsole die AI-Shield-Engines (open-appsec) findet, und deren Zustand.",
+      "central": "Welche Central-Konsolen diesen Cluster erreichen dürfen und wie viel sie hier dürfen.",
+      "clusters": "Die Cluster, die diese Central-Konsole verwaltet, jeder über seine eigene Edge-Konsole."
+    },
+    "general": {
+      "consoleTitle": "Console",
+      "gatewayUrl": "Gateway URL for route tests",
+      "gatewayUrlHint": "Where the Test button on a route sends requests. Users can still change it for themselves in the test panel.",
+      "microsoftTitle": "Microsoft sign-in",
+      "microsoftOff": "Microsoft sign-in is not configured for this deployment. These settings apply once it is.",
+      "requireApproval": "Require approval for new accounts",
+      "requireApprovalHint": "When on, someone who signs in with Microsoft for the first time waits until an administrator activates them in User Management.",
+      "defaultRole": "Role for new accounts",
+      "defaultRoleHintApproval": "Pre-selected for new accounts, so you only need to activate them. You can still change it per user.",
+      "defaultRoleHintAuto": "New accounts get this role right away. Administrators are always chosen by hand.",
+      "allowedDomains": "Allowed e-mail domains",
+      "allowedDomainsHint": "Only Microsoft accounts from these domains can sign in. Leave empty to allow anyone in the tenant.",
+      "allowedDomainsPlaceholder": "e.g. robi.com.bd (press Enter)",
+      "sessionsTitle": "Sessions",
+      "sessionHours": "Session length",
+      "sessionHoursHint": "How long a sign-in lasts before the user must sign in again (1 to 24 hours). Applies to new sign-ins.",
+      "hours": "hours",
+      "save": "Save changes",
+      "discard": "Discard",
+      "unsaved": "You have unsaved changes.",
+      "saved": "Settings saved.",
+      "saveFailed": "Settings not saved. Check the highlighted field.",
+      "errors": {
+        "gatewayUrl": "Enter an http:// or https:// address without a path query or password.",
+        "requireApproval": "Not a valid value.",
+        "defaultRole": "Pick a role: without approval, new accounts need one.",
+        "allowedDomains": "Enter domains like robi.com.bd (up to 20).",
+        "sessionHours": "Between 1 and 24 hours."
+      }
+    },
+    "security": {
+      "rolesTitle": "Roles",
+      "rolesText": "The console server checks the role on every request to the gateway, so hiding a button is never the only protection.",
+      "permission": "Can",
+      "perms": {
+        "view": "View",
+        "test": "Test routes",
+        "add": "Add",
+        "edit": "Edit",
+        "delete": "Delete",
+        "manageUsers": "Manage users",
+        "events": "See security events",
+        "code": "Save Lua code",
+        "firewall": "Control the firewall"
+      },
+      "permsHint": {
+        "view": "See every resource and setting",
+        "test": "Send test requests from a route's page",
+        "add": "Create routes, services, plugins and more",
+        "edit": "Change existing resources",
+        "delete": "Remove anything",
+        "manageUsers": "Use the Admin Area",
+        "events": "Requests with client addresses, under Firewall",
+        "code": "Custom plugins, serverless functions and anything else that runs Lua",
+        "firewall": "Blocking mode, emergency switch, access lists and the global rule"
+      },
+      "allowed": "Allowed",
+      "denied": "Not allowed",
+      "noRoleText": "A user that is not active, or active without a role, can't see anything.",
+      "on": "On",
+      "off": "Off"
+    },
+    "users": {
+      "you": "You",
+      "never": "Never",
+      "search": "Search users",
+      "filter": {
+        "all": "All",
+        "pending": "Inactive",
+        "active": "Active"
+      },
+      "pendingTitle_one": "{{count}} account is waiting for activation.",
+      "pendingTitle_other": "{{count}} accounts are waiting for activation.",
+      "pendingText": "They signed in with Microsoft and can't see anything until you activate them and pick a role.",
+      "showPending": "Show them",
+      "table": {
+        "user": "User",
+        "signIn": "Sign-in",
+        "status": "Status",
+        "role": "Role",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "source": {
+        "azure": "Microsoft",
+        "local": "Local"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Waiting for activation",
+        "deactivated": "Deactivated"
+      },
+      "roleFor": "Role for {{user}}",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "resetPassword": "Reset password",
+      "empty": "No users match.",
+      "add": {
+        "button": "Add local user",
+        "title": "Add local user",
+        "username": "Username",
+        "usernameHint": "Letters, digits, . _ @ - (up to 64)",
+        "how": "The console creates a one-time password for you to pass on. The user must replace it at first sign-in.",
+        "submit": "Create user"
+      },
+      "tempPassword": {
+        "titleNew": "User created",
+        "titleReset": "Password reset",
+        "text": "One-time password for {{user}}:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "once": "This is shown only once. The user must choose a new password at first sign-in."
+      },
+      "delete": {
+        "title": "Delete user",
+        "text_local": "Delete the local account {{user}}? They are signed out at once.",
+        "text_azure": "Remove {{user}}? They are signed out. If they sign in with Microsoft again, they come back as a new, inactive account."
+      },
+      "done": {
+        "activated": "{{user}} is active.",
+        "activatedNoRole": "{{user}} is active but has no role yet. Pick one so they can see things.",
+        "deactivated": "{{user}} is deactivated.",
+        "role": "{{user}} is now {{role}}.",
+        "deleted": "{{user}} was removed."
+      },
+      "errors": {
+        "self": "You can't change or remove your own account here.",
+        "last_admin": "This would leave no active administrator.",
+        "exists": "A user with this name already exists.",
+        "invalid_request": "That value isn't allowed.",
+        "forbidden": "Only administrators can do this.",
+        "local_disabled": "Local sign-in is turned off.",
+        "not_found": "This user no longer exists.",
+        "username": "Use letters, digits, . _ @ - (up to 64).",
+        "load": "Couldn't load users.",
+        "unknown": "Something went wrong. Try again."
+      }
+    },
+    "connections": {
+      "title": "Verbindungen",
+      "lede": "Jede Verbindung wird vor dem Speichern getestet. Nur Administratoren können sie sehen und ändern.",
+      "connection": "Verbindung",
+      "address": "Adresse",
+      "stateHead": "Zustand",
+      "actions": "Aktionen",
+      "kind": {
+        "gateway": "Gateway-Admin-API",
+        "events": "Ereignisspeicher (OpenSearch)",
+        "engine": "Coraza-Engine",
+        "appsec": "AI-Shield-Engine"
+      },
+      "hint": {
+        "gateway": "Die Admin-API des Gateways, das diese Konsole verwaltet, und ihr Schlüssel.",
+        "events": "Wo das Gateway seine Sicherheitsereignisse ablegt. Die Seiten Ereignisse und Übersicht lesen daraus.",
+        "engine": "Die Statusadresse der Engines. Ein Name kann für mehrere Engines stehen: jede gefundene wird aufgeführt.",
+        "appsec": "Die Statusadresse der AI-Shield-Engines. Ein Name kann für mehrere Engines stehen: jede gefundene wird aufgeführt. In einem Cluster ohne AI Shield bleibt sie leer."
+      },
+      "state": {
+        "none": "Nicht hinzugefügt",
+        "checking": "Wird geprüft",
+        "ok": "Verbunden",
+        "failed": "Nicht verbunden",
+        "unreadable": "Geheimnis erneut eingeben",
+        "ready": "{{ready}} von {{total}} bereit"
+      },
+      "imported": "Aus den Deployment-Einstellungen",
+      "savedBy": "Gespeichert von {{by}}, {{at}}",
+      "add": "Hinzufügen",
+      "edit": "Bearbeiten",
+      "remove": "Entfernen",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "testButton": "Verbindung testen",
+      "addTitle": "Hinzufügen: {{name}}",
+      "editTitle": "Bearbeiten: {{name}}",
+      "removeTitle": "Entfernen: {{name}}",
+      "removeText": {
+        "events": "Die Seiten Ereignisse und Übersicht bleiben leer, bis er wieder hinzugefügt wird. Kein Ereignis wird gelöscht, und das Gateway schützt weiter.",
+        "engine": "Diese Konsole zeigt den Zustand der Engines nicht mehr an. Die Engines laufen und schützen weiter.",
+        "appsec": "Diese Konsole zeigt den Zustand der AI-Shield-Engines nicht mehr an. AI Shield läuft weiter: zum Ausschalten AI Shield > Feinabstimmung verwenden."
+      },
+      "key": "Admin-API-Schlüssel",
+      "user": "Benutzer",
+      "password": "Passwort",
+      "keep": "Gespeichert. Leer lassen, um es zu behalten.",
+      "again": "Für diese Änderung erneut eingeben.",
+      "verify": "Zertifikat des Servers prüfen",
+      "verifyHint": "Nur für einen Testcluster mit eigenem Zertifikat ausschalten.",
+      "ca": "Zertifizierungsstelle (optional)",
+      "caHint": "Einfügen, wenn das Zertifikat von einer eigenen Stelle stammt.",
+      "cluster": {
+        "title": "Dieser Cluster",
+        "name": "Clustername",
+        "environment": "Umgebung",
+        "environmentExample": "Entwicklung"
+      },
+      "test": {
+        "reached": "In {{ms}} ms erreicht",
+        "routes": "Schlüssel akzeptiert, {{n}} Routen gefunden",
+        "version": "OpenSearch {{version}}, angemeldet",
+        "engines_one": "{{count}} Engine gefunden: {{list}}",
+        "engines_other": "{{count}} Engines gefunden: {{list}}",
+        "coraza": "Coraza {{version}}, Regelsätze {{crs}}",
+        "notReady": "{{ready}} von {{total}} derzeit bereit",
+        "dns": "Dieser Name ist im Cluster nicht bekannt. Prüfen Sie die Adresse.",
+        "refused": "An diesem Port antwortet nichts. Prüfen Sie den Port.",
+        "timeout": "Keine rechtzeitige Antwort. Eine Netzwerkrichtlinie blockiert sie möglicherweise.",
+        "tls": "Das Zertifikat wurde nicht akzeptiert. Fügen Sie die Zertifizierungsstelle ein oder prüfen Sie, ob die Adresse https braucht.",
+        "http": "Antwort: HTTP {{status}}. Prüfen Sie die Adresse.",
+        "bad_key": "Das Gateway hat diesen Schlüssel nicht akzeptiert.",
+        "bad_login": "Benutzer oder Passwort wurde nicht akzeptiert.",
+        "wrong_service": "Unter dieser Adresse antwortet etwas anderes. Prüfen Sie, ob es der richtige Dienst ist.",
+        "forbidden_address": "Diese Adresse kann nicht verwendet werden.",
+        "failed": "Die Verbindung ist fehlgeschlagen."
+      },
+      "errors": {
+        "load": "Die Verbindungen konnten nicht gelesen werden.",
+        "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+        "changed": "Jemand anderes hat die Verbindungen inzwischen geändert. Sie sind jetzt aktuell: speichern Sie erneut.",
+        "no_encryption_key": "Verbindungen können nicht gespeichert werden: Dieser Konsole fehlt SESSION_SECRET zum Verschlüsseln. Es gelten die Deployment-Einstellungen.",
+        "secret_key": "Geben Sie den Schlüssel ein. Ein gespeicherter Schlüssel gilt nur für dieselbe Adresse.",
+        "secret_password": "Geben Sie das Passwort ein. Ein gespeichertes Passwort gilt nur für dieselbe Adresse, denselben Benutzer und dieselbe Zertifikatsprüfung.",
+        "url": "Geben Sie eine http://- oder https://-Adresse ohne Passwort und Abfrage ein.",
+        "key": "Das ist kein gültiger Schlüssel.",
+        "user": "Das ist kein gültiger Benutzername.",
+        "password": "Das ist kein gültiges Passwort.",
+        "ca": "Fügen Sie ein Zertifikat ein, von BEGIN CERTIFICATE bis END CERTIFICATE.",
+        "name": "Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 64).",
+        "environment": "Das ist kein gültiger Umgebungsname."
+      }
+    },
+    "central": {
+      "title": "Token",
+      "lede": "Central erreicht diesen Cluster nur über diese Konsole, mit einem Token aus dieser Liste. Gateway, etcd und OpenSearch bleiben im Cluster. Jede Anfrage wird mit dem Namen der Person protokolliert, die Central benutzt.",
+      "empty": "Noch keine Token. Erstellen Sie eines, um diesen Cluster in Central hinzuzufügen.",
+      "create": "Token erstellen",
+      "editTitle": "Token bearbeiten: {{name}}",
+      "name": "Name",
+      "permission": "Berechtigung: das Höchste, was Central in diesem Cluster darf",
+      "roleHint": {
+        "viewer": "Nur ansehen. Keine Änderungen und keine Ereignisdetails.",
+        "editor": "Routen, Services, Upstreams, Richtlinienregeln und AI-Shield-Ausnahmen hinzufügen und ändern; Ereignisse lesen. Kein Löschen, kein Moduswechsel, kein Notschalter, kein Lua-Code.",
+        "admin": "Alles in diesem Cluster: löschen, Blockier- oder Beobachtungsmodus, Zugriffslisten, Notschalter, AI Shield ein oder aus."
+      },
+      "expires": "Läuft ab",
+      "inDays": "In {{count}} Tagen",
+      "sources": "Nur zulassen von (optional)",
+      "sourcesHint": "Adressen oder Netze, wie diese Konsole sie sieht.",
+      "never": "Unabhängig von der Berechtigung kann Central nie die Benutzer, Verbindungen oder Token dieser Konsole ändern. Das geht nur hier.",
+      "created": {
+        "title": "Token erstellt",
+        "text": "Jetzt kopieren: Es wird nur einmal angezeigt. Fügen Sie dann diesen Cluster in Central mit beiden Werten hinzu.",
+        "token": "Token für {{name}} · {{role}} · läuft ab am {{date}}",
+        "address": "Adresse dieser Konsole, für Central",
+        "done": "Fertig",
+        "tokenNever": "Token für {{name}} · {{role}} · läuft nie ab"
+      },
+      "changed": "{{name}} wurde geändert. Das Token selbst bleibt gleich.",
+      "token": "Token",
+      "most": "Erlaubt höchstens",
+      "createdHead": "Erstellt",
+      "lastUsed": "Zuletzt benutzt",
+      "from": "Nur von {{list}}",
+      "left_one": "Noch {{count}} Tag",
+      "left_other": "Noch {{count}} Tage",
+      "expired": "Abgelaufen am {{date}}",
+      "revoked": "Widerrufen am {{date}}",
+      "revoke": "Widerrufen",
+      "revokeTitle": "Token widerrufen: {{name}}",
+      "revokeText": "Central verliert innerhalb von Sekunden den Zugang zu diesem Cluster. Das lässt sich nicht rückgängig machen; Sie können ein neues Token erstellen. Das Gateway läuft und schützt weiter.",
+      "revokedDone": "{{name}} wurde widerrufen.",
+      "lower": "Wer Central benutzt, erhält die niedrigere aus eigener Rolle und Token: Ein Administrator mit einem Betrachter-Token kann nur ansehen.",
+      "errors": {
+        "load": "Die Token konnten nicht gelesen werden.",
+        "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+        "name": "Mit Buchstabe oder Ziffer beginnen; danach Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 40).",
+        "expiresAt": "Wählen Sie ein neues Ablaufdatum.",
+        "sources": "Geben Sie Adressen wie 10.20.4.11 oder Netze wie 10.20.0.0/16 ein.",
+        "exists": "Ein Token mit diesem Namen gibt es bereits.",
+        "too_many": "Es gibt bereits 20 Token. Widerrufen Sie zuerst eines.",
+        "token_revoked": "Dieses Token wurde inzwischen widerrufen.",
+        "not_found": "Dieses Token existiert nicht mehr."
+      },
+      "neverExpires": "Nie",
+      "neverHint": "Es gilt, bis es widerrufen wird. Schränken Sie ein, von wo es benutzt werden darf."
+    }
+  },
+  "prefs": {
+    "eyebrow": "Personal",
+    "title": "Settings",
+    "lede": "Your own preferences for this console. Changes save on their own and follow you to any browser.",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeHint": "Light, dark, or the same as your computer.",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "preferences": "Preferences",
+    "startPage": "Start page",
+    "startPageHint": "The page you see after signing in.",
+    "pages": {
+      "dashboard": "Dashboard",
+      "routes": "Routes",
+      "services": "Services",
+      "upstreams": "Upstreams",
+      "consumers": "Consumers",
+      "plugin_configs": "Plugin Management"
+    },
+    "pageSize": "Rows per page",
+    "pageSizeHint": "How many items lists show at a time.",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "rows": "{{count}} rows",
+    "gatewayUrl": "Gateway URL for route tests",
+    "gatewayUrlHint": "Where the Test button on a route sends requests. Leave empty to use the console default.",
+    "gatewayUrlDefault": "Empty: uses {{url}}",
+    "gatewayUrlError": "Enter an http:// or https:// address, for example https://dev-rbs.robi.com.bd",
+    "account": "Account",
+    "name": "Name",
+    "signedInAs": "Signed in as",
+    "role": "Role",
+    "signInMethod": "Sign-in",
+    "connection": "Connection",
+    "about": "About",
+    "version": "Console version",
+    "unknown": "unknown",
+    "saved": "Saved.",
+    "saveFailed": "Not saved. Try again."
+  },
+  "firewall": {
+    "navGroup": "Firewall",
+    "nav": {
+      "overview": "Overview",
+      "policies": "Policies",
+      "bindings": "Protected Routes",
+      "events": "Events",
+      "access": "Access Lists",
+      "switch": "Emergency Switch"
+    },
+    "policySingular": "Policy",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "none": "None",
+    "reason": "Reason",
+    "reasonHint": "Why, for example the incident number. Stored with your name.",
+    "by": "by {{name}}, {{when}}",
+    "mode": {
+      "monitor": "Monitor",
+      "staging": "Staging",
+      "blocking": "Blocking",
+      "off": "Off",
+      "none": "Normal"
+    },
+    "modeHint": {
+      "monitor": "Nothing is blocked. Every request is inspected and logged, with what would have been blocked.",
+      "staging": "Only the rules listed under Enforce only can block.",
+      "blocking": "Everything blocks except the staged rules."
+    },
+    "via": {
+      "route": "its own",
+      "plugin_config": "its plugin config",
+      "service": "its service",
+      "default": "the cluster default"
+    },
+    "errors": {
+      "load": "The firewall could not be read from the gateway.",
+      "generic": "That did not work.",
+      "forbidden": "Your role cannot do this.",
+      "mode_admin_only": "Only administrators decide whether a policy blocks. Keep its modes as they are, or ask an administrator.",
+      "policy_refused": "The policy was not saved. The rule compiler says:",
+      "invalid_policy": "The policy is not complete. Check its ID, mode and WAF section.",
+      "invalid_request": "This value is not valid:",
+      "exists": "A policy with this ID already exists.",
+      "changed": "Someone else changed this policy while you were editing. Reload the page and make your change again.",
+      "gone": "This policy was deleted in the meantime.",
+      "id_taken": "This ID is used by a plugin config that is not a policy. Choose another.",
+      "in_use": "The policy is still in use:",
+      "policy_not_found": "This policy does not exist.",
+      "not_found": "Not found.",
+      "admin_api_unavailable": "The gateway's Admin API does not answer.",
+      "admin_api_refused": "The gateway refused the change:",
+      "checker_busy": "Other policies are being checked right now. Try again in a moment.",
+      "checker_failed": "The rule compiler did not work, so nothing was saved:",
+      "events_not_configured": "No event store is configured for this console.",
+      "events_unavailable": "The event store does not answer.",
+      "yaml": "The YAML cannot be read:",
+      "kind_changed": "A policy keeps its kind. Make a new policy of the other kind.",
+      "project_exists": "A project with this name exists already.",
+      "project_in_use": "Das Projekt enthält noch:",
+      "rename_failed": "Die Umbenennung ist fehlgeschlagen; alle Änderungen wurden zurückgenommen:",
+      "gateway_not_configured": "Diese Konsole ist noch mit keinem Gateway verbunden. Ein Administrator fügt es unter Adminbereich > Coraza-Engine hinzu.",
+      "cluster_unavailable": "Central erreicht diesen Cluster gerade nicht, oder sein Token gilt nicht mehr. Siehe die Seite Cluster."
+    },
+    "banner": {
+      "monitor": "Emergency switch is on: the firewall blocks nothing on the whole gateway.",
+      "off": "Emergency switch is on: the firewall inspects nothing on the whole gateway.",
+      "open": "Open the switch"
+    },
+    "overview": {
+      "title": "API Firewall",
+      "lede": "Coraza and the OWASP Core Rule Set in front of every route.",
+      "state": "State",
+      "running": "Running",
+      "notInstalled": "Not active",
+      "disabled": "Disabled",
+      "notInstalledHint": "The gateway has no global rule named apifw, so no request is inspected. It is created by the chart's firewall-bootstrap job.",
+      "switch": "Emergency switch",
+      "default": "Default policy",
+      "policies": "Policies",
+      "today": "Last 24 hours",
+      "eventsOff": "No event store is configured.",
+      "engines": "Coraza engines",
+      "enginesHint": "One runs beside each gateway pod.",
+      "enginesOff": "Die Coraza-Engine wurde noch nicht hinzugefügt (Adminbereich > Coraza-Engine).",
+      "noEngines": "No engine was found:",
+      "engine": {
+        "address": "Adresse",
+        "state": "State",
+        "coraza": "Coraza",
+        "crs": "Rule sets",
+        "geo": "Country database",
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "unreachable": "No answer",
+        "yes": "Loaded",
+        "no": "None"
+      },
+      "rejected": "Policy {{id}} was refused by this engine; the previous version stays in force: {{why}}",
+      "settings": "Behaviour",
+      "setting": {
+        "onError": "Engine not running",
+        "onTimeout": "Engine too slow or busy",
+        "bodyLimit": "Largest body inspected",
+        "limitsStore": "Rate-limit counters",
+        "events": "Security events",
+        "pass": "Request passes, logged as uninspected",
+        "reject": "Request is refused with 503",
+        "kib": "{{n}} KiB",
+        "sent": "Sent to the event store",
+        "notSent": "Not sent"
+      },
+      "noChecker": "Policies are saved without compiling their rules first: APIFWCTL_PATH is not set on the console.",
+      "sync": {
+        "title": "Regelsatz-Aktualisierungen",
+        "hint": "Neue Core-Rule-Set-Versionen werden nach diesem Zeitplan geladen, gegen die Signatur des CRS-Projekts geprüft und getestet, bevor eine Richtlinie sie nutzen kann. Richtlinien behalten ihre Version, bis Sie sie ändern.",
+        "offHint": "Keine geplante Synchronisierung: Es gelten die Regelsätze des Images; eine neue Version kommt mit einem neuen Image. Einschalten mit APIFW_CRS_SYNC_ENABLED auf den Engines und CRS_SYNC_ENABLED auf der Konsole.",
+        "source": "Wo",
+        "schedule": "Zeitplan",
+        "last": "Letzter Lauf",
+        "result": "Ergebnis",
+        "next": "Nächster Lauf",
+        "checker": "Konsole (Richtlinienprüfung)",
+        "off": "Aus: nur Regelsätze des Images",
+        "daily": "Täglich um {{at}}",
+        "running": "Läuft",
+        "failed": "Fehlgeschlagen",
+        "notYet": "Noch nicht gelaufen",
+        "added": "Hinzugefügt: {{list}}",
+        "nothing": "Aktuell (neueste {{latest}})"
+      }
+    },
+    "disposition": {
+      "clean": "Clean",
+      "bypassed": "Bypassed",
+      "flagged": "Flagged",
+      "staged": "Staged",
+      "monitored": "Would block",
+      "uninspected": "Uninspected",
+      "blocked": "Blocked",
+      "rejected": "Rejected"
+    },
+    "policies": {
+      "lede": "What the firewall checks, how strictly, and whether it blocks. Bind a policy to routes and services.",
+      "add": "Add Policy",
+      "table": {
+        "policy": "Policy",
+        "mode": "Mode",
+        "crs": "Rule set",
+        "paranoia": "Level",
+        "limits": "Rate limits",
+        "exclusions": "Exclusions",
+        "usedBy": "Used by",
+        "updated": "Updated",
+        "actions": "Actions",
+        "kind": "Kind",
+        "project": "Project"
+      },
+      "isDefault": "default",
+      "usedBy_one": "{{count}} place",
+      "usedBy_other": "{{count}} places",
+      "empty": "The gateway holds no policy yet. Requests get the engine's built-in one, which only monitors.",
+      "searchHint": "Policy ID, name, exclusion or limit",
+      "anyKind": "Base and add-on",
+      "followsBase": "the base's",
+      "shared": "Shared",
+      "deleteDefault": "Die Standardrichtlinie kann nicht gelöscht werden. Wählen Sie zuerst in der Übersicht eine andere.",
+      "deleteInUse": "Verwendet von {{list}}. Lösen Sie die Bindung zuerst unter Geschützte Routen."
+    },
+    "bindings": {
+      "lede": "Which policy each route gets. A route uses its own, then its plugin config's, its service's, and at last the default.",
+      "services": "Services",
+      "routes": "Routes",
+      "table": {
+        "route": "Route",
+        "service": "Service",
+        "uri": "Path",
+        "policy": "Policy",
+        "from": "From",
+        "mode": "Mode",
+        "change": "Own policy",
+        "base": "Base policy",
+        "addons": "Add-on policies",
+        "project": "Project"
+      },
+      "inherit": "No own policy",
+      "missing": "{{id}} does not exist; the default applies",
+      "notInstalled": "The firewall is not active on this gateway, so no policy applies yet.",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "empty": "No routes yet.",
+      "panel": "Firewall policy",
+      "panelHint": "Takes effect within seconds. Everything else on this page stays as it is.",
+      "searchHint": "Route name, ID, path or policy",
+      "anyPolicy": "Any policy",
+      "anyMode": "Any mode",
+      "count": "{{count}} of {{total}} routes",
+      "inherited": "{{policy}} · from {{via}}"
+    },
+    "switch": {
+      "lede": "Stops the firewall on the whole gateway with one change. It stays on until someone turns it off.",
+      "now": "Now",
+      "options": {
+        "none": "Normal: each policy decides.",
+        "monitor": "Monitor: nothing is blocked; requests are still inspected and logged. Use this first.",
+        "off": "Off: nothing is inspected. Only when inspection itself is the problem."
+      },
+      "confirm": "Type {{word}} to confirm",
+      "apply": "Apply",
+      "adminOnly": "Only administrators can use the switch.",
+      "saved": "Done. Every gateway pod follows within about a second."
+    },
+    "access": {
+      "lede": "Who may reach anything behind this gateway, before any policy. A policy can have lists of its own.",
+      "trusted": "Trusted addresses",
+      "trustedHint": "None of the lists below apply to them.",
+      "ipDeny": "Refused addresses",
+      "ipDenyHint": "Addresses or networks, for example 203.0.113.0/24.",
+      "ipAllow": "Only these addresses",
+      "ipAllowHint": "When this is not empty, everyone else is refused.",
+      "geoDeny": "Refused countries",
+      "geoDenyHint": "Two capital letters, for example KP.",
+      "geoAllow": "Only these countries",
+      "geoAllowHint": "When this is not empty, every other country is refused.",
+      "unknown": "Country not known",
+      "unknownHint": "Private addresses are always unknown.",
+      "allow": "Let through",
+      "deny": "Refuse",
+      "enforce": "Lists are enforced",
+      "enforceHint": "Off: they only report what they would do.",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "lockout": "This refuses every address that is not on the list, on every route.",
+      "test": "Try an address",
+      "testBtn": "Try",
+      "passes": "Served, as far as the lists go.",
+      "trustedResult": "Trusted: no list applies.",
+      "refused": "Refused by {{list}}.",
+      "wouldRefuse": "Would be refused by {{list}}, but the lists only monitor.",
+      "country": "Country: {{code}}",
+      "noCountry": "Country: not known",
+      "credit": "IP Geolocation by DB-IP"
+    },
+    "events": {
+      "lede": "One entry per request, newest first. Matched values are masked.",
+      "filter": {
+        "time": "Time",
+        "h1": "Last hour",
+        "h24": "Last 24 hours",
+        "d7": "Last 7 days",
+        "d30": "Last 30 days",
+        "result": "Result",
+        "incident": "Incident ID",
+        "ip": "Client address",
+        "route": "Route ID",
+        "rule": "Rule",
+        "policy": "Policy",
+        "search": "Search",
+        "method": "Methode",
+        "anyMethod": "Beliebig",
+        "path": "Pfad",
+        "status": "Status"
+      },
+      "table": {
+        "time": "Time",
+        "result": "Result",
+        "request": "Request",
+        "client": "Client",
+        "policy": "Policy",
+        "rules": "Rules",
+        "status": "Status",
+        "took": "Dauer"
+      },
+      "total_one": "{{count}} event",
+      "total_other": "{{count}} events",
+      "empty": "No events match.",
+      "delivery": {
+        "title": "Why are there no events?",
+        "lede": "Each step an event takes from the gateway to this page.",
+        "gateway": "The gateway sends events",
+        "gateway_off": "The firewall's global rule is not installed. Apply it (apifwctl gateway apply, or the bootstrap job) before any request is recorded.",
+        "gateway_no_uri": "The global rule has no events.uri, so the gateway records nothing. Set it to the log shipper, e.g. http://coraza-fluent-bit:9880/apifw.events.",
+        "store": "This console reaches the event store",
+        "store_off": "No event store is connected yet: add it under Admin Area > Coraza Engine.",
+        "store_error": "The event store refused or did not answer: {{error}}. Check its address and login under Admin Area > Coraza Engine, and the network policy.",
+        "stream": "Events have arrived",
+        "stream_missing": "Nothing has ever been stored. The gateway or the log shipper cannot deliver: look at the log shipper's log and at apifw_event_batches_total on the gateway.",
+        "stream_count": "{{count}} stored, the newest at {{latest}}.",
+        "stream_old": "Events are stored, but none in the time you searched. Widen the time or clear the filters.",
+        "check": "Check again"
+      },
+      "detail": {
+        "title": "Event",
+        "incident": "Incident",
+        "reason": "Reason",
+        "score": "Score",
+        "upstream": "Upstream",
+        "agent": "User agent",
+        "duration": "Duration",
+        "engine": "Engine",
+        "exclusions": "Exclusions used",
+        "findings": "Findings",
+        "noFindings": "No rule matched.",
+        "exclude": "Exclude here",
+        "raw": "Full event"
+      },
+      "timing": {
+        "title": "Zeit bis zur Antwort",
+        "total": "Gesamt",
+        "upstream": "Upstream (das Backend)",
+        "gateway": "Gateway",
+        "firewall": "Firewall, Richtlinie {{policy}}",
+        "engine": "davon Prüf-Engine",
+        "plugins": "Plugins",
+        "none": "Für dieses Ereignis wurde keine Zeit erfasst: Es ist älter als diese Version, oder die Anfrage endete, bevor ein Plugin lief.",
+        "note": "Plugin-Zeiten misst das Gateway auf die Mikrosekunde; Gesamt und Upstream stammen von nginx, auf die Millisekunde.",
+        "dropped": "{{count}} weitere Handler nicht aufgeführt.",
+        "short": "Firewall {{ms}}"
+      },
+      "live": {
+        "auto": "Live",
+        "refresh": "Aktualisieren",
+        "updated": "Aktualisiert {{time}}",
+        "paused": "Pausiert, solange ein Ereignis offen ist · aktualisiert {{time}}"
+      },
+      "showing": "{{from}}–{{to}} von",
+      "capped": "Nur die neuesten {{n}} sind blätterbar; grenzen Sie die Filter ein, um ältere zu sehen.",
+      "pages": "Seiten",
+      "points": {
+        "title": "Punkte nach Angriffsart",
+        "rule": "{{total}} Punkte; diese Richtlinie blockiert ab {{threshold}}.",
+        "points": "{{count}} Punkte",
+        "fields": "{{each}} × {{fields}} Felder",
+        "detection": "Über der blockierenden Paranoia-Stufe der Richtlinie: nur gemeldet, keine Punkte.",
+        "staged": "Regel in Erprobung: nur gemeldet, keine Punkte.",
+        "own_rule": "Eine eigene Regel der Richtlinie: Sie wirkt direkt, nicht über die Punkte.",
+        "not_scored": "Diese Regel vergibt keine Punkte.",
+        "estimate": "Diese Punkte sind eine Schätzung: Sie ergeben nicht die aufgezeichnete Summe."
+      }
+    },
+    "form": {
+      "lede": "Checked with the same rule compiler the engines use, then live within seconds.",
+      "tabs": {
+        "general": "General",
+        "waf": "WAF",
+        "exclusions": "Exclusions",
+        "limits": "Rate limits",
+        "access": "Access lists",
+        "yaml": "YAML"
+      },
+      "id": "ID",
+      "idHint": "Lower-case letters, digits and hyphens. Cannot be changed later.",
+      "name": "Name",
+      "description": "Description",
+      "mode": "Mode",
+      "modeLocked": "Only administrators decide whether a policy blocks.",
+      "wafOff": "Signature inspection",
+      "wafOffHint": "Off: no attack is looked for; limits and access lists still apply.",
+      "crs": "Rule set",
+      "crsHint": "4.25.2 is the long-term release.",
+      "paranoia": "Paranoia level",
+      "paranoiaHint": "1 is the level to start with. 3 and 4 refuse most Bangla text.",
+      "detection": "Also log up to level",
+      "detectionHint": "Higher rules are logged and never block.",
+      "inbound": "Score that blocks",
+      "inboundHint": "5 is one critical finding.",
+      "bodyLimit": "Largest body (bytes)",
+      "bodyLimitHint": "A larger body is refused with 413 when the policy blocks.",
+      "args": "Most fields in a request",
+      "methods": "Methods allowed",
+      "types": "Content types allowed",
+      "typesHint": "Empty: the rule set's own list.",
+      "disabled": "Rules switched off",
+      "staged": "Staged rules",
+      "stagedHint": "In blocking mode: logged, never block.",
+      "enforceOnly": "Enforce only",
+      "enforceOnlyHint": "In staging mode: the only rules that block.",
+      "rulesAfter": "Own rules",
+      "rulesAfterHint": "ModSecurity rules with IDs 1 to 99999.",
+      "addExclusion": "Add exclusion",
+      "noExclusions": "No exclusions. Add one when a rule blocks a good request.",
+      "exRules": "Rule IDs",
+      "exTags": "or rule tags",
+      "exTargets": "Only for these fields",
+      "exTargetsHint": "For example ARGS:json.password. Empty removes the rules completely for these requests.",
+      "path": "Exact path",
+      "prefix": "or path prefix",
+      "expires": "Expires",
+      "expiresHint": "For example 2027-03-01T00:00:00Z",
+      "addLimit": "Add rate limit",
+      "noLimits": "No rate limits.",
+      "key": "Count by",
+      "keyHint": "client_ip, header:NAME, body:msisdn, consumer, route, all …",
+      "limit": "Requests",
+      "window": "In",
+      "windowHint": "30s, 1m, 1h, 1d",
+      "burst": "Most in one second",
+      "sliding": "Sliding window",
+      "store": "If Redis is down",
+      "storeOpt": {
+        "local": "Count in this pod",
+        "allow": "Let through",
+        "deny": "Refuse with 503"
+      },
+      "limitMode": "Mode",
+      "limitModeOpt": {
+        "policy": "Follows the policy",
+        "enforce": "Always enforce",
+        "monitor": "Only monitor"
+      },
+      "accessMode": "Mode",
+      "check": "Check",
+      "checked": "The policy compiles:",
+      "notCompiled": "The document looks complete. Its rules were not compiled.",
+      "saved": "Policy saved.",
+      "savedNotCompiled": "Policy saved. Its rules were not compiled first; look at the engines on the overview.",
+      "usedBy": "Used by",
+      "unused": "Not used yet. Bind it under Protected Routes.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the policy {{id}}?",
+      "deleted": "Policy deleted.",
+      "scopeMethods": "Only these methods",
+      "kind": "Kind",
+      "kindHint": "A base policy decides how a route is inspected. An add-on brings exclusions, rules, rate limits and access lists to any number of routes.",
+      "kindFixed": "A policy keeps its kind; make a new one for the other kind.",
+      "addonHint": "An add-on has no mode: it follows the base policy of each route it is added to.",
+      "addonWafHint": "An add-on adds to the base policy's inspection. Mode, rule set, paranoia, thresholds and limits stay the base policy's.",
+      "project": "Project",
+      "projectHint": "Groups the policy with its project's routes. Leave empty for a policy every project shares."
+    },
+    "kind": {
+      "base": "Base",
+      "addon": "Add-on"
+    },
+    "addons": {
+      "title": "Add-on policies",
+      "lede": "Merged into the base policy {{base}} and inspected once. An add-on can add exclusions, rules, rate limits and access lists; it cannot change the base's mode, rule set, paranoia, thresholds or limits.",
+      "none": "There are no add-on policies yet. Make one under Policies, with the kind Add-on.",
+      "check": "Check before attaching",
+      "checking": "Checking…",
+      "fits": "No clash, and it compiles",
+      "notCompiled": "No clash. The rules were not compiled: this console has no rule compiler.",
+      "attach_one": "Attach {{count}} add-on",
+      "attach_other": "Attach {{count}} add-ons",
+      "detachAll": "Remove all add-ons",
+      "saved": "Saved. The gateway applies it within seconds.",
+      "add": "Add-on",
+      "edit": "Change add-ons",
+      "remove": "Remove {{id}}",
+      "ownFirst": "Give the route its own policy to add add-ons"
+    },
+    "why": {
+      "title": {
+        "blocked": "Warum blockiert",
+        "rejected": "Warum abgewiesen",
+        "monitored": "Warum durchgelassen",
+        "staged": "Warum durchgelassen",
+        "flagged": "Warum ausgeliefert",
+        "uninspected": "Warum nicht geprüft",
+        "bypassed": "Warum nicht geprüft",
+        "clean": "Warum ausgeliefert",
+        "refusedLater": "Warum abgewiesen"
+      },
+      "level": {
+        "cluster": "des Gateways",
+        "policy": "der Richtlinie"
+      },
+      "rate_limit": "Über dem Ratenlimit {{limit}} ({{rate}}): vor der Prüfung mit {{status}} abgewiesen. Der Client kann es nach der Zeit in Retry-After erneut versuchen.",
+      "list": {
+        "ip": {
+          "deny": "Die Client-Adresse {{ip}} steht auf der Liste {{level}} der abgewiesenen Adressen.",
+          "allow": "Die Client-Adresse {{ip}} steht nicht auf der Liste {{level}} der erlaubten Adressen."
+        },
+        "geo": {
+          "deny": "Das Land des Clients, {{country}}, steht auf der Liste {{level}} der abgewiesenen Länder.",
+          "allow": "Das Land des Clients, {{country}}, steht nicht auf der Liste {{level}} der erlaubten Länder.",
+          "unknown": "Das Land des Clients ist unbekannt, und die Listen {{level}} weisen unbekannte Länder ab."
+        },
+        "other": "Von der Zugriffsliste {{list}} {{level}} abgewiesen.",
+        "status": "Vor der Prüfung mit {{status}} abgewiesen."
+      },
+      "waf": {
+        "score": "Der Anomalie-Score der WAF erreichte {{score}}, mindestens den Sperr-Score {{threshold}} der Richtlinie {{policy}}: mit {{status}} abgewiesen.",
+        "plain": "Die WAF fand einen Angriff unter der Richtlinie {{policy}}: mit {{status}} abgewiesen.",
+        "own": "Die eigene Regel {{rule}} weist passende Anfragen selbst ab: beantwortet mit {{status}}."
+      },
+      "rules": "Getroffen: {{rules}}.",
+      "rejected": {
+        "body_too_large": "Der Anfrage-Body ist größer, als die Richtlinie erlaubt: vor der Prüfung mit 413 abgewiesen.",
+        "body_encoding_unsupported": "Der Body ist auf eine Weise komprimiert, die das Gateway nicht entpackt: mit 415 abgewiesen.",
+        "body_undecodable": "Der Body entspricht nicht seinem Content-Encoding: mit 400 abgewiesen.",
+        "engine_unavailable": "Die Prüf-Engine hat nicht rechtzeitig geantwortet ({{engine}}), und das Gateway weist solche Anfragen ab: 503.",
+        "rate_limit_unavailable": "Die Anfrage konnte nicht gezählt werden (der Zählerspeicher antwortete nicht), und das Limit weist dann ab: 503.",
+        "other": "Vom Gateway abgewiesen ({{reason}}): {{status}}."
+      },
+      "monitored": {
+        "switch": "Der Notschalter steht auf Überwachen: nirgends wird blockiert.",
+        "mode": "Die Richtlinie {{policy}} ist im Überwachungsmodus: sie meldet, sie blockiert nicht.",
+        "body": "Eine blockierende Richtlinie hätte den Body abgewiesen ({{reason}}).",
+        "limit": "Die Anfrage lag über dem Ratenlimit {{limit}} ({{rate}}), das nur überwacht.",
+        "list": "Eine Zugriffsliste würde sie abweisen, aber die Liste überwacht nur:",
+        "waf": "Der Anomalie-Score der WAF {{score}} erreichte den Sperr-Score {{threshold}}.",
+        "other": "Eine Kontrolle hätte sie abgewiesen, wird aber nicht durchgesetzt."
+      },
+      "staged": "Nur gestufte Regeln hätten sie blockiert. Gestufte Regeln werden protokolliert und blockieren nie: {{rules}}.",
+      "flagged": {
+        "score": "Regeln haben getroffen, aber der Anomalie-Score {{score}} blieb unter dem Sperr-Score {{threshold}}.",
+        "plain": "Regeln haben getroffen, unter dem Sperr-Score."
+      },
+      "uninspected": {
+        "engine": "Die Prüf-Engine gab kein Urteil ({{status}}), und das Gateway lässt Anfragen dann durch. Siehe die Engines in der Übersicht.",
+        "not_run": "Die Anfrage endete, bevor die Firewall lief, z. B. weil ein früheres Plugin sie beantwortet hat."
+      },
+      "bypassed": "Der Notschalter steht auf Aus: nichts wird geprüft.",
+      "clean": "Unter der Richtlinie {{policy}} geprüft; keine Regel hat getroffen.",
+      "exclusions": "Verwendete Ausnahmen: {{exclusions}}.",
+      "answered": {
+        "plugin": "Danach hat das Plugin {{plugin}} sie mit {{status}} abgewiesen, bevor sie das Backend erreichte.",
+        "gateway": "Danach hat das Gateway mit {{status}} geantwortet, ohne das Backend zu erreichen: keine Route passte, oder ein Plugin hat sie abgewiesen.",
+        "upstream": "Das Backend hat mit {{status}} geantwortet."
+      }
+    },
+    "monitor": {
+      "title": "Firewall-Übersicht",
+      "lede": "Was die Firewall mit Ihrem Verkehr gemacht hat und wie es den Coraza-Engines dahinter geht.",
+      "updated": "Live · aktualisiert {{time}}",
+      "engines": "Engines ({{n}})",
+      "kpi": {
+        "engines": "Engines bereit",
+        "allReady": "Alle antworten und sind bereit",
+        "someDown": "{{n}} nicht bereit",
+        "rate": "Prüfungen",
+        "now": "pro Sekunde, jetzt",
+        "p95": "Engine-Zeit p95",
+        "p50p99": "p50 {{p50}} · p99 {{p99}}",
+        "added": "Firewall-Zeit pro Anfrage",
+        "addedSub": "Durchschnitt, Richtlinie und Engine zusammen",
+        "failed": "Fehlgeschlagene Prüfungen",
+        "failedSub": "{{pct}} % von {{total}} im Zeitraum",
+        "inflight": "In Arbeit / Kapazität",
+        "inflightSub": "CPU {{cpu}} Kerne · Speicher {{mem}}"
+      },
+      "chart": {
+        "title": "Prüfungen und ihre Dauer",
+        "inspections": "Prüfungen",
+        "ok": "Geprüft",
+        "failed": "Fehlgeschlagen oder Zeitüberschreitung",
+        "p95": "Engine-Zeit p95 (ms)",
+        "p50": "Engine-Zeit p50 (ms)",
+        "firewall": "Firewall-Zeit pro Anfrage (ms)",
+        "empty": "Keine Prüfungen in diesem Zeitraum.",
+        "noEvents": "Kein Ereignisspeicher konfiguriert oder er antwortet nicht: Die Live-Werte unten kommen weiterhin von den Engines."
+      },
+      "engine": {
+        "noAnswer": "Keine Antwort: {{why}}",
+        "inflight": "In Arbeit",
+        "cpu": "CPU",
+        "cores": "{{n}} Kerne",
+        "memory": "Speicher",
+        "rate": "Prüfungen",
+        "failedRate": "Fehlgeschlagen",
+        "queue": "Wartezeit (Ø)",
+        "total": "Seit Start",
+        "failedTotal": "{{n}} fehlgeschlagen",
+        "policies": "Richtlinien",
+        "policiesValue": "{{n}} geladen · {{rejected}} abgelehnt",
+        "sync": "Letzte Richtlinien-Synchronisierung",
+        "ago": "vor {{time}}",
+        "firewall": "Globale Gateway-Regel",
+        "applied": "Angewendet",
+        "notApplied": "Nicht angewendet",
+        "crs": "Regelsätze",
+        "geo": "Länderdatenbank",
+        "runtime": "Laufzeit",
+        "runtimeValue": "{{goroutines}} Goroutinen · Heap {{heap}} · {{conns}} Verbindungen",
+        "noMetrics": "Die Metriken der Engine antworten nicht; nur ihr Status wird gezeigt.",
+        "sub": "Läuft seit {{time}} · Coraza {{coraza}} · {{version}}"
+      },
+      "range": {
+        "30m": "30 Min.",
+        "1h": "1 Stunde",
+        "6h": "6 Stunden",
+        "24h": "24 Stunden",
+        "7d": "7 Tage",
+        "30d": "30 Tage",
+        "60d": "60 Tage",
+        "label": "Zeitraum",
+        "prev": {
+          "30m": "die 30 Min. davor",
+          "1h": "die Stunde davor",
+          "6h": "die 6 Stunden davor",
+          "24h": "den Tag davor",
+          "7d": "die Woche davor",
+          "30d": "die 30 Tage davor",
+          "60d": "die 60 Tage davor"
+        }
+      },
+      "results": {
+        "title": "Ergebnisse · letzte {{range}}",
+        "summary": "{{total}} Anfragen · {{stopped}} gestoppt ({{pct}})",
+        "share": "{{pct}} der Anfragen",
+        "chart": "Anfragen nach Ergebnis"
+      }
+    }
+  },
+  "search": {
+    "label": "Search",
+    "noMatch": "Nothing matches the search.",
+    "byName": "Search by name"
+  },
+  "projects": {
+    "singular": "Project",
+    "none": "Unassigned",
+    "picker": "Project",
+    "lede": "Each project's traffic, threats and protection. A project is the label project=<name> on its routes, services, upstreams and policies.",
+    "searchHint": "Project name",
+    "routes": "routes",
+    "services": "services",
+    "policies": "policies",
+    "new": "New project",
+    "name": "Name",
+    "nameHint": "Letters, digits, . _ and -. Label routes, services and upstreams with project:<name> to put them in it.",
+    "nameInvalid": "Letters, digits, . _ and - only, starting with a letter or digit.",
+    "description": "Description",
+    "create": "Create project",
+    "created": "Project {{name}} created.",
+    "empty": "No projects yet. Create one, or label a route with project:<name>.",
+    "fieldHint": "Groups it with its project's routes, services and policies. Projects are made on the Projects page.",
+    "noneChosen": "No project",
+    "noneYet": "No projects yet: make one on the Projects page",
+    "kpi": {
+      "projects": "Projects",
+      "requests": "Requests",
+      "threats": "Threats",
+      "allowed": "Let through",
+      "routes_one": "{{count}} route in projects",
+      "routes_other": "{{count}} routes in projects",
+      "share": "{{pct}} of their requests",
+      "allowedSub": "would have been blocked"
+    },
+    "heat": {
+      "title": "Threat activity by project",
+      "hint": "Threats through each project's routes in each step: blocked, let through and flagged.",
+      "empty": "No project has routes yet.",
+      "threats_one": "threat",
+      "threats_other": "threats",
+      "requests_one": "request",
+      "requests_other": "requests",
+      "total": "{{n}} req"
+    },
+    "card": {
+      "requests": "requests",
+      "blocked": "blocked",
+      "allowed": "let through",
+      "routes": "routes",
+      "traffic": "Requests",
+      "threats": "Threats",
+      "protection": "{{n}} of {{total}} routes block",
+      "noRoutes": "No routes in this project yet",
+      "quiet": "No threats in this period",
+      "eventsOff": "Events are not connected",
+      "services_one": "{{count}} service",
+      "services_other": "{{count}} services",
+      "policies_one": "{{count}} policy",
+      "policies_other": "{{count}} policies"
+    },
+    "delete": {
+      "action": "Löschen",
+      "title": "Projekt {{name}} löschen",
+      "confirm": "Das Projekt {{name}} löschen? Es lässt sich nur löschen, solange nichts – keine Route, kein Service, Upstream, Consumer, keine Consumer-Gruppe, Plugin-Konfiguration, kein SSL und keine Richtlinie – sein Label trägt.",
+      "done": "Projekt {{name}} gelöscht.",
+      "inUse": "Löschen ist nur möglich, wenn nichts das Label des Projekts trägt. Verschieben oder löschen Sie zuerst seine Routen, Dienste und Richtlinien.",
+      "labelOnly": "Dieses Projekt existiert nur als Label an Objekten; es gibt nichts zu löschen."
+    },
+    "menu": "Aktionen für Projekt {{name}}",
+    "edit": "Bearbeiten",
+    "rename": {
+      "title": "Projekt {{name}} bearbeiten",
+      "name": "Projektname",
+      "hint": "Buchstaben, Ziffern, Punkt, Bindestrich und Unterstrich; bis zu 64 Zeichen, beginnend mit einem Buchstaben oder einer Ziffer.",
+      "same": "Geben Sie einen anderen Namen ein.",
+      "save": "Speichern",
+      "done": "Projekt {{name}} in {{to}} umbenannt.",
+      "moves": "Alles, was das Label dieses Projekts trägt (Routen, Dienste, Upstreams, Consumer, Richtlinien …), wird auf den neuen Namen umgestellt. Einstellungen, Richtlinien und Ereignisverlauf bleiben unverändert."
+    }
+  },
+  "charts": {
+    "range": {
+      "label": "Period",
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days"
+    },
+    "period": {
+      "1h": "the previous hour",
+      "24h": "the previous 24 h",
+      "7d": "the previous 7 days"
+    },
+    "delta": {
+      "new": "none in {{period}}",
+      "same": "same as {{period}}",
+      "vs": "vs {{period}}"
+    },
+    "soFar": "so far",
+    "time": "Time",
+    "fewer": "Fewer",
+    "more": "More",
+    "last": {
+      "1h": "in the last hour",
+      "24h": "in the last 24 hours",
+      "7d": "in the last 7 days"
+    }
+  },
+  "ai": {
+    "navGroup": "AI Shield",
+    "nav": {
+      "overview": "Übersicht",
+      "events": "AI-Shield-Ereignisse",
+      "tuning": "Feinabstimmung"
+    },
+    "decision": {
+      "blocked": "Blockiert",
+      "would_block": "Würde blockieren",
+      "detected": "Unter der Schwelle",
+      "passed_late": "Verspätet durchgelassen",
+      "clean": "Clean",
+      "not_inspected": "Nicht geprüft"
+    },
+    "mode": {
+      "off": "Aus",
+      "monitor": "Überwachen",
+      "blocking": "Blockieren"
+    },
+    "confidence": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "very_high": "Sehr hoch"
+    },
+    "threshold": {
+      "medium": "Ab mittel",
+      "high": "Ab hoch",
+      "critical": "Nur kritisch"
+    },
+    "action": {
+      "accept": "durchlassen",
+      "skip": "Parameter überspringen",
+      "suppress_log": "nicht mehr aufzeichnen",
+      "drop": "immer blockieren"
+    },
+    "would": {
+      "block": "(hätte blockiert)",
+      "pass": "(hätte durchgelassen)",
+      "unknown": "(nicht geprüft)"
+    },
+    "late": {
+      "timeout": "kein Urteil rechtzeitig",
+      "overloaded": "AI Shield war ausgelastet",
+      "unavailable": "AI Shield war nicht erreichbar"
+    },
+    "range": {
+      "1h": "Letzte Stunde",
+      "24h": "Letzte 24 Stunden",
+      "7d": "Letzte 7 Tage"
+    },
+    "errors": {
+      "forbidden": "Ihre Rolle erlaubt das nicht.",
+      "reason_required": "Geben Sie an, warum Sie diese Änderung vornehmen.",
+      "conflict": "Jemand hat die Einstellungen von AI Shield geändert, seit Sie sie geöffnet haben. Laden Sie neu und nehmen Sie die Änderung erneut vor.",
+      "invalid_settings": "Die Einstellungen sind ungültig",
+      "invalid_request": "Die Anfrage ist ungültig",
+      "not_found": "Nicht gefunden.",
+      "admin_api_unavailable": "Das Gateway ist nicht erreichbar.",
+      "admin_api_refused": "Das Gateway hat die Änderung abgelehnt.",
+      "events_not_configured": "Für diese Konsole ist kein Ereignisspeicher eingerichtet.",
+      "events_unavailable": "Der Ereignisspeicher ist nicht erreichbar.",
+      "generic": "Etwas ist schiefgelaufen.",
+      "gateway_not_configured": "Diese Konsole ist noch mit keinem Gateway verbunden. Ein Administrator fügt es unter Adminbereich > Coraza-Engine hinzu."
+    },
+    "banner": {
+      "monitor": "Der clusterweite Schalter steht auf Überwachen: AI Shield blockiert nichts und zeichnet auf, was es blockiert hätte.",
+      "off": "Der clusterweite Schalter steht auf Aus: AI Shield prüft nichts.",
+      "openSwitch": "Schalter öffnen",
+      "disabled": "AI Shield ist ausgeschaltet: Es prüft nichts, bis es eingeschaltet wird.",
+      "openTuning": "Feinabstimmung öffnen"
+    },
+    "reason": "Grund",
+    "reasonHint": "Wird mit den Einstellungen, Ihrem Namen und der Uhrzeit gespeichert.",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "refresh": "Aktualisieren",
+    "overview": {
+      "lede": "Was AI Shield, die Machine-Learning-Engine neben Coraza, geprüft, abgefangen und durchgelassen hat, und was es abgefangen hat, das Coraza nicht fand.",
+      "mode": "Standardmodus:",
+      "timeline": "Funde im Zeitverlauf",
+      "empty": "Keine Funde in diesem Zeitraum.",
+      "coverage": "Im Vergleich zu Coraza",
+      "aiOnly": "Nur von AI Shield abgefangen",
+      "aiOnlySub": "{{pct}} dessen, was AI Shield abfing: Coraza fand diese Anfragen sauber oder hat sie nur markiert",
+      "both": "Von beiden abgefangen",
+      "bothSub": "Coraza hat diese ebenfalls blockiert oder hätte es getan",
+      "types": "Angriffsarten",
+      "none": "Nichts in diesem Zeitraum.",
+      "confidence": "Konfidenz der Funde",
+      "routes": "Routen",
+      "sources": "Clients",
+      "health": "Anfragen, die AI Shield nicht annehmen konnte",
+      "overloaded": "Abgewiesen, ausgelastet",
+      "unavailable": "Nicht beantwortet",
+      "kpi": {
+        "inspected": "Geprüft",
+        "inspectedSub": "{{blocking}} vor der Antwort, {{observed}} danach",
+        "blocked": "Blockiert",
+        "wouldBlock": "Hätte blockiert",
+        "detected": "Unter der Schwelle",
+        "detectedSub": "aufgezeichnet, nie blockiert",
+        "late": "Verspätet durchgelassen",
+        "lateSub": "{{n}} davon wären blockiert worden",
+        "agent": "Agent-Zeit, Median",
+        "agentSub": "95. Perzentil {{p95}} ms"
+      }
+    },
+    "events": {
+      "lede": "Jede Anfrage, die AI Shield erreicht hat, was es fand, und was Coraza aus derselben Anfrage machte. Öffnen Sie einen Fund, um daraus eine Ausnahme zu erstellen.",
+      "live": "Live",
+      "updated": "Aktualisiert {{time}}",
+      "empty": "Keine passenden AI-Shield-Ereignisse.",
+      "total_one": "{{count}} Ereignis",
+      "total_other": "{{count}} Ereignisse",
+      "pages": "Seiten der Ereignisse",
+      "filter": {
+        "time": "Zeit",
+        "decision": "Entscheidung",
+        "confidence": "Konfidenz",
+        "type": "Angriffsart",
+        "route": "Route",
+        "policy": "Richtlinie",
+        "ip": "Client-Adresse",
+        "q": "Suchtext",
+        "search": "Suchen",
+        "method": "Methode",
+        "anyMethod": "Beliebig",
+        "path": "Pfad"
+      },
+      "table": {
+        "time": "Zeit",
+        "decision": "Entscheidung",
+        "type": "Angriffsart",
+        "confidence": "Konfidenz",
+        "request": "Anfrage",
+        "client": "Client",
+        "policy": "Richtlinie",
+        "coraza": "Coraza",
+        "took": "Dauer"
+      },
+      "detail": {
+        "title": "AI-Shield-Ereignis",
+        "type": "Angriffsarten",
+        "where": "Wo",
+        "sample": "Was zutraf (maskiert)",
+        "indicators": "Was das Modell sah",
+        "score": "Bewertung",
+        "reputation": "Reputation",
+        "late": "Warum sie weiterging",
+        "override": "Angewandte Ausnahme",
+        "incident": "Vorfall-ID",
+        "coraza": "Urteil von Coraza",
+        "wait": "Zur Anfrage hinzugefügt",
+        "waitValue": "{{ms}} ms",
+        "details": "Details",
+        "unavailable": "Der Fund des Agenten kam nie an; nur sein Urteil ist bekannt.",
+        "raw": "Das Ereignis, wie es gespeichert ist",
+        "clean": "AI Shield hat diese Anfrage geprüft und nichts gefunden.",
+        "not_inspected": "AI Shield hat diese Anfrage nicht geprüft: Sein Agent war ausgefallen oder zu langsam, oder seine Warteschlange war voll.",
+        "took": "Agentzeit",
+        "final": "Gesamt",
+        "falsePositive": "Falsch positiv",
+        "keywords": "Schlüsselwörter",
+        "threatLevel": "Bedrohungsgrad"
+      },
+      "why": {
+        "title": "Warum",
+        "generic": "ein Angriff",
+        "someConfidence": "gewisser",
+        "blocked": "AI Shield erkannte einen wahrscheinlichen {{type}}-Versuch mit {{conf}} Konfidenz — auf oder über der Blockierschwelle der Richtlinie — daher wurde die Anfrage abgelehnt.",
+        "wouldBlock": "AI Shield erkannte einen wahrscheinlichen {{type}}-Versuch mit {{conf}} Konfidenz — auf oder über der Blockierschwelle. Hier nicht abgelehnt (Monitor-Modus, Cluster-Schalter auf Monitor oder Coraza hatte bereits entschieden), aber im Blockiermodus wäre die Anfrage abgelehnt worden.",
+        "detected": "AI Shield sah mögliche {{type}}-Indikatoren, aber nur mit {{conf}} Konfidenz — unter der Blockierschwelle — daher aufgezeichnet und zugelassen.",
+        "lateBlock": "AI Shield lieferte kein Urteil innerhalb der Frist; die Anfrage wurde zugelassen und danach geprüft. Sie wäre blockiert worden ({{type}}, {{conf}} Konfidenz).",
+        "latePass": "AI Shield lieferte kein Urteil innerhalb der Frist; die Anfrage wurde zugelassen und danach geprüft. Sie wäre zugelassen worden."
+      }
+    },
+    "suppress": {
+      "title": "Ausnahme erstellen",
+      "what": {
+        "param": "Dieser Parameter",
+        "url": "Dieser Pfad",
+        "source": "Dieser Client",
+        "quiet": "Nicht mehr aufzeichnen"
+      },
+      "explain": {
+        "param": "AI Shield prüft diesen Parameter auf diesem Pfad nicht mehr. Alles andere in der Anfrage wird weiter geprüft.",
+        "url": "AI Shield lässt jede Anfrage für diesen Pfad durch, egal was sie enthält.",
+        "source": "AI Shield lässt jede Anfrage von dieser Client-Adresse durch.",
+        "quiet": "AI Shield prüft und blockiert diesen Pfad weiter, zeichnet aber nicht mehr auf, was es dort findet."
+      },
+      "scope": {
+        "policy": "Nur Richtlinie {{policy}}",
+        "all": "Alle Richtlinien"
+      },
+      "expiry": "Wie lange",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "forever": "Bis zur Entfernung",
+      "preview": "Sie hätte für {{matched}} der {{examined}} Funde der letzten {{days}} Tage gegolten.",
+      "previewing": "Zähle die Funde, für die sie gegolten hätte…",
+      "add": "Ausnahme hinzufügen",
+      "added": "Ausnahme {{id}} hinzugefügt. Der Agent wendet sie innerhalb von Sekunden an.",
+      "undo": "Rückgängig"
+    },
+    "tuning": {
+      "lede": "Ob AI Shield prüft, wie es auf seine Funde reagiert, und welche Ausnahmen dafür gelten.",
+      "general": "Cluster",
+      "enabled": "AI Shield prüft Anfragen",
+      "mode": "Modus",
+      "modeHint": "Überwachen prüft nach der Antwort und blockiert nie; Blockieren prüft vor dem Upstream, neben Coraza.",
+      "confidence": "Blockieren ab",
+      "confidenceHint": "Funde unter dieser Konfidenz werden als unter der Schwelle aufgezeichnet und nie blockiert.",
+      "adminOnly": "AI Shield ein- oder ausschalten, seine Modi und die Umgehungsliste sind Administratoren vorbehalten.",
+      "policies": "Pro Richtlinie",
+      "policiesHint": "Eigener Modus und eigene Schwelle einer Richtlinie. Eine Route mit Zusätzen folgt ihrer Basisrichtlinie.",
+      "policy": "Richtlinie",
+      "inherit": "Wie der Cluster",
+      "exceptions": "Ausnahmen",
+      "exceptionsHint": "Was AI Shield durchlässt, überspringt oder nicht mehr aufzeichnet. Der Agent wendet Ausnahmen selbst an.",
+      "noExceptions": "Keine Ausnahmen.",
+      "allPolicies": "alle Richtlinien",
+      "until": "bis {{date}}",
+      "addFromEvents": "Erstellen Sie eine Ausnahme aus einem Fund auf der Seite AI-Shield-Ereignisse.",
+      "bypass": "Nie geprüft",
+      "bypassHint": "Anfragen, die das Gateway nie an AI Shield sendet, eine pro Zeile.",
+      "bypassRoutes": "Routen-IDs",
+      "bypassPaths": "Pfade (jeder umfasst die Pfade darunter)",
+      "bypassSources": "Client-Adressen und Netze",
+      "trusted": "Vertrauenswürdige Quellen",
+      "trustedHint": "Clients, aus deren Verkehr der Agent mit mehr Vertrauen lernt, einer pro Zeile.",
+      "saved": "Gespeichert. Das Gateway wendet die Modi sofort an; der Agent lädt den Rest innerhalb von Sekunden.",
+      "last": "Zuletzt geändert von {{by}} am {{at}}: {{reason}}",
+      "history": "Verlauf",
+      "noHistory": "Noch keine Änderungen.",
+      "historyBy": "von {{by}}",
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "Ausnahme entfernen",
+      "removeExceptionConfirm": "Ausnahme {{id}} entfernen? Wirkt nach dem Speichern.",
+      "ex": {
+        "title": "Ausnahme hinzufügen",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "Aktion",
+        "expires": "Läuft ab",
+        "path": "Pfad",
+        "pathHint": "Request path (regex)",
+        "parameter": "Parametername",
+        "parameterHint": "Parameter name (regex)",
+        "value": "Parameterwert",
+        "valueHint": "Parameter value (regex)",
+        "client": "Client",
+        "clientHint": "Address or network",
+        "country": "Land",
+        "countryHint": "Two-letter ISO code",
+        "policies": "Richtlinien",
+        "policiesHint": "Empty = every policy",
+        "add": "Ausnahme hinzufügen",
+        "needMatch": "Mindestens ein Feld oben ausfüllen.",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
+    },
+    "engine": {
+      "unreachable": "Nicht erreichbar",
+      "running": "läuft",
+      "stopped": "gestoppt",
+      "emulated": "emuliert: seine Zeiten sind keine Produktionswerte",
+      "pending": "lädt {{revision}}",
+      "behind": "die Konsole hat {{revision}}",
+      "workers": "Worker",
+      "minute": "Letzte Minute",
+      "agent": "Agent",
+      "stateName": {
+        "ready": "Bereit",
+        "warming_up": "Wärmt sich auf",
+        "registering": "Registriert sich",
+        "starting": "Startet",
+        "agent_down": "Agent ausgefallen"
+      },
+      "address": "Adresse",
+      "state": "Zustand",
+      "on": "Ein",
+      "off": "Aus",
+      "mode": "Modus",
+      "exceptions": "Ausnahmen",
+      "engines": "Engines",
+      "enginesHint": "Neben jedem Gateway läuft eine AI-Shield-Engine.",
+      "version": "Version",
+      "restarts": "Neustarts",
+      "policy": "Einstellungen",
+      "upToDate": "Aktuell",
+      "workersValue": "{{blocking}} zum Blockieren, {{observe}} zum Beobachten",
+      "minuteHint": "Was jede Engine in der letzten Minute getan hat und wie lange ihr Agent brauchte.",
+      "inspected": "Geprüft",
+      "drops": "Würde blockieren",
+      "late": "Verspätet durchgelassen",
+      "turnedAway": "Abgewiesen",
+      "p50": "Median",
+      "p95": "95. Perzentil",
+      "ms": "{{n}} ms"
+    }
+  },
+  "clusters": {
+    "title": "Cluster",
+    "pageLede": "Der Zustand jedes Clusters und was Sie dort dürfen.",
+    "lede": "Central hat kein eigenes Gateway, etcd oder OpenSearch: Es erreicht jeden Cluster über dessen Edge-Konsole, per HTTPS, mit einem dort erstellten Token.",
+    "add": "Cluster hinzufügen",
+    "editTitle": "Cluster bearbeiten: {{name}}",
+    "empty": "Noch keine Cluster. Öffnen Sie in der Konsole des Clusters Administration > Central-Zugang und erstellen Sie ein Token. Fügen Sie den Cluster dann hier hinzu.",
+    "emptyOther": "Noch keine Cluster. Ein Administrator fügt sie hinzu.",
+    "cluster": "Cluster",
+    "name": "Name",
+    "address": "Edge-Adresse",
+    "token": "Token",
+    "tokenHint": "Aus der Administration dieses Clusters > Central-Zugang.",
+    "tokenKeep": "Leer lassen, um das gespeicherte Token zu behalten.",
+    "ca": "Zertifizierungsstelle (optional, für eine private)",
+    "test": "Testen",
+    "testAgain": "Erneut testen",
+    "version": "Edge-Version",
+    "yourRole": "Ihre Berechtigung",
+    "connected": "Verbunden · {{ms}} ms",
+    "lastSeen": "Zuletzt erreicht: {{when}}",
+    "expires": "Läuft ab am {{date}}",
+    "neverExpires": "Läuft nie ab",
+    "addedDone": "{{name}} wurde hinzugefügt.",
+    "changedDone": "{{name}} wurde geändert.",
+    "removedDone": "{{name}} wurde entfernt.",
+    "removeTitle": "Cluster entfernen: {{name}}",
+    "removeText": "Central vergisst diesen Cluster und sein Token. Im Cluster selbst ändert sich nichts. Widerrufen Sie auch dort das Token unter Central-Zugang.",
+    "step": {
+      "reachable": "Über HTTPS erreichbar",
+      "reachableOk": "{{ms}} ms, Zertifikat akzeptiert",
+      "edge": "Es ist eine Edge-Konsole",
+      "token": "Token akzeptiert",
+      "tokenUntil": "erlaubt bis zu {{role}}, läuft ab am {{date}}",
+      "tokenNever": "erlaubt bis zu {{role}}, läuft nie ab",
+      "tokenRole": "erlaubt bis zu {{role}}"
+    },
+    "probe": {
+      "dns": "Dieser Name ist hier nicht bekannt. Prüfen Sie die Adresse.",
+      "refused": "An dieser Adresse und diesem Port antwortet nichts.",
+      "timeout": "Keine rechtzeitige Antwort. Eine Firewall zwischen Central und diesem Cluster könnte sie blockieren.",
+      "tls": "Das Zertifikat wurde nicht akzeptiert. Fügen Sie bei einer privaten Stelle deren Zertifikat ein.",
+      "forbidden_address": "Diese Adresse kann nicht verwendet werden.",
+      "failed": "Die Verbindung ist fehlgeschlagen.",
+      "not_edge": "Hier antwortet keine Edge-Konsole. Prüfen Sie die Adresse und ob die Konsole dort aktuell ist.",
+      "http": "Antwort: HTTP {{status}}. Prüfen Sie die Adresse.",
+      "token_invalid": "Die Edge-Konsole kennt dieses Token nicht.",
+      "token_revoked": "Dieses Token wurde widerrufen. Erstellen Sie in diesem Cluster ein neues.",
+      "token_expired": "Dieses Token ist abgelaufen. Erneuern Sie es in diesem Cluster unter Central-Zugang.",
+      "source_not_allowed": "Das Token darf von der Adresse dieser Konsole nicht verwendet werden.",
+      "source_from": "Das Token darf von {{ip}} nicht verwendet werden. Lassen Sie diese Adresse in diesem Cluster unter Central-Zugang zu.",
+      "unreadable": "Das gespeicherte Token ist nicht lesbar: Der Schlüssel dieser Konsole hat sich geändert. Geben Sie das Token erneut ein.",
+      "down": "Die Edge-Konsole antwortet gerade nicht (HTTP {{status}}). Prüfen Sie, ob sie läuft."
+    },
+    "errors": {
+      "load": "Die Cluster konnten nicht gelesen werden.",
+      "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+      "changed": "Jemand anderes hat diesen Cluster inzwischen geändert. Schließen Sie dieses Fenster und öffnen Sie es erneut.",
+      "not_found": "Dieser Cluster wurde inzwischen entfernt.",
+      "too_many": "Es gibt bereits 50 Cluster.",
+      "no_encryption_key": "Cluster können nicht hinzugefügt werden: Diese Konsole hat kein SESSION_SECRET, um deren Token zu verschlüsseln.",
+      "name": "Verwenden Sie Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 64).",
+      "url": "Geben Sie die https://-Adresse der Edge-Konsole ein, z. B. https://dev-rbs.robi.com.bd/ui.",
+      "token": "Das ist kein Token einer Edge-Konsole. Es beginnt mit edge_.",
+      "token_again": "Geben Sie das Token ein. Ein gespeichertes Token wird nur für dieselbe Adresse wiederverwendet.",
+      "ca": "Fügen Sie ein Zertifikat ein, von BEGIN CERTIFICATE bis END CERTIFICATE.",
+      "exists_name": "Ein Cluster mit diesem Namen existiert bereits.",
+      "exists_url": "Ein Cluster mit dieser Adresse existiert bereits."
+    },
+    "setup": {
+      "eyebrow": "Erster Start · Nur Administratoren",
+      "title": "Diese Konsole einrichten",
+      "lede": "Legen Sie fest, was diese Konsole ist. Auf der nächsten Seite verbinden Sie sie. Ändern können Sie das unter Administration > Allgemein, solange nichts verbunden ist.",
+      "edge": {
+        "title": "Edge: betreibt einen Cluster",
+        "text": "In jedem Cluster installiert. Verbindet sich mit Gateway, Ereignisspeicher und Engines dieses Clusters.",
+        "p1": "Verbindungen geben Sie in der Oberfläche ein",
+        "p2": "Alles bleibt in diesem Cluster",
+        "p3": "Kann Central mit einem widerrufbaren Token zulassen",
+        "go": "Als Edge fortfahren"
+      },
+      "central": {
+        "title": "Central: verwaltet viele Cluster",
+        "text": "Eine Konsole für alle Cluster. Sie verbindet sich nie mit Gateway, etcd oder OpenSearch eines Clusters.",
+        "p1": "Jeder Cluster wird mit Edge-Adresse und Token hinzugefügt",
+        "p2": "Sie spricht nur mit der Edge-Konsole jedes Clusters, per HTTPS",
+        "p3": "Niemand kann mehr, als das Token eines Clusters erlaubt",
+        "go": "Als Central fortfahren"
+      }
+    },
+    "heldBy": {
+      "none": "Noch ist nichts verbunden, daher können Sie das noch ändern.",
+      "connections": "Sie ist mit einem Cluster verbunden und bleibt daher Edge. Installieren Sie für Central eine eigene Konsole.",
+      "clusters": "Sie verwaltet Cluster. Entfernen Sie alle, um das zu ändern."
+    },
+    "change": {
+      "edge": "In Edge ändern",
+      "central": "In Central ändern"
+    },
+    "open": {
+      "choose": "Cluster wählen",
+      "all": "Alle Cluster",
+      "awayTitle": "Dieser Cluster ist gerade nicht erreichbar.",
+      "goneTitle": "Diesen Cluster gibt es hier nicht mehr.",
+      "goneText": "Ein Administrator hat ihn aus Central entfernt. Der Cluster selbst läuft weiter."
+    },
+    "every": {
+      "title": "Flotte",
+      "lede": "Alle Cluster nebeneinander. Ein Cluster, der nicht antwortet, wird so angezeigt; die anderen laden trotzdem.",
+      "answering": "antworten",
+      "counted": "aus {{n}} von {{total}} Clustern",
+      "requests": "Anfragen",
+      "blocked": "Blockiert",
+      "engines": "Engines",
+      "enginesSub": "bereit, soweit bekannt",
+      "routes": "Routen",
+      "top": "Häufigste",
+      "monitorOnly": "{{n}} Routen überwachen nur",
+      "tokenSoon": "Token läuft in {{n}} Tagen ab",
+      "notInstalled": "Nicht installiert",
+      "noAnswer": "Keine Antwort",
+      "open": "Cluster öffnen →",
+      "notShown": "ist nicht dabei.",
+      "eventsLede": "Neueste zuerst, aus jedem Cluster, der antwortet.",
+      "aiEventsLede": "Jede Anfrage, die AI Shield in allen Clustern erreicht hat, neueste zuerst.",
+      "aiLede": "Die zweite Engine, open-appsec, in jedem Cluster. Ihre Ereignisse sind eigene: Sie stehen nicht auf der Ereignisseite der Firewall.",
+      "engine": "Engine",
+      "engineLede": "Jede AI-Shield-Engine mit ihrer Adresse, in jedem Cluster.",
+      "ready": "{{n}} von {{total}} bereit",
+      "showing": "{{from}}–{{to}} von {{total}}",
+      "newer": "Neuere",
+      "older": "Ältere",
+      "eventsOf": "Alle Ereignisse von {{name}} →",
+      "exception": "Ausnahme in {{name}} anlegen",
+      "why": {
+        "cluster_unavailable": "Central erreicht ihn gerade nicht, oder sein Token gilt nicht mehr.",
+        "cluster_gone": "Er wurde aus Central entfernt.",
+        "forbidden": "Ihre Berechtigung dort umfasst das nicht.",
+        "gateway_not_configured": "Sein Edge ist noch mit keinem Gateway verbunden.",
+        "events_not_configured": "Sein Edge hat keinen Ereignisspeicher.",
+        "events_unavailable": "Sein Ereignisspeicher antwortet nicht.",
+        "other": "Er konnte nicht antworten."
+      },
+      "monitored": "Würde blockieren",
+      "monitoredSub": "Monitor-Modus",
+      "topThreats": "Top-Bedrohungen",
+      "noThreats": "Keine",
+      "fwLede": "Die Firewall über alle Cluster. Wählen Sie einen Cluster, um ihn zu öffnen.",
+      "traffic": "Verkehr & Bedrohungen",
+      "topCountries": "Top-Länder",
+      "topReasons": "Warum blockiert"
+    }
+  },
+  "events": {
+    "report": {
+      "download": "Herunterladen",
+      "label": "Herunterladen als",
+      "pdf": "PDF",
+      "docx": "Word (.docx)",
+      "excel": "Excel (.xlsx)",
+      "failed": "Der Bericht konnte nicht erstellt werden.",
+      "empty": "Keine Ereignisse passen zu diesen Filtern."
+    }
+  }
+}

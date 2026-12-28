@@ -1,0 +1,110 @@
+variables:
+  GIT_STRATEGY: fetch
+  GIT_DEPTH: "0"
+  PROJECT_NAME: apifw
+  IMAGE: $REGISTRY/$PROJECT_NAME-$CI_COMMIT_BRANCH/$CI_PROJECT_NAME
+  ENGINE_IMAGE: $REGISTRY/$PROJECT_NAME-$CI_COMMIT_BRANCH/apifw-engine:$CI_COMMIT_BRANCH
+  TAG: $CI_COMMIT_BRANCH-$CI_COMMIT_SHA
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+      variables:
+        BUILDER: "dda-apifw"
+    - if: $CI_COMMIT_BRANCH == "stage"
+      variables:
+        BUILDER: "dda-apifw"
+    - if: $CI_COMMIT_BRANCH == "prod"
+      variables:
+        BUILDER: "dda-apifw"
+
+stages:
+  - build
+  - bom
+  - scan
+  - deploy
+
+.build_template:
+  tags:
+    - $BUILDER
+  script:
+    - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin $REGISTRY
+
+.bom_template:
+  tags:
+    - $BUILDER
+  variables:
+    BOM_PARENT_NAME: "apifw"
+  script:
+    - "trivy fs . --format cyclonedx -o cyclonedx-codebase.json"
+    - "trivy image $IMAGE:$TAG --format cyclonedx --output cyclonedx-image.json"
+    - jq '.specVersion = "1.6"' cyclonedx-codebase.json > cyclonedx-codebase-fixed.json
+    - jq '.specVersion = "1.6"' cyclonedx-image.json > cyclonedx-image-fixed.json
+    - "curl -X POST -k $BOM_URL/api/v1/bom -H \"X-Api-Key: $BOM_UPLOAD_TOKEN\" -F \"autoCreate=true\" -F \"projectName=$CI_PROJECT_NAME-codebase\" -F \"projectVersion=$CI_COMMIT_BRANCH\" -F \"parentName=$BOM_PARENT_NAME\" -F \"isLatest=true\" -F \"bom=@cyclonedx-codebase-fixed.json\""
+    - "curl -X POST -k $BOM_URL/api/v1/bom -H \"X-Api-Key: $BOM_UPLOAD_TOKEN\" -F \"autoCreate=true\" -F \"projectName=$CI_PROJECT_NAME-image\" -F \"projectVersion=$CI_COMMIT_BRANCH\" -F \"parentName=$BOM_PARENT_NAME\" -F \"isLatest=true\" -F \"bom=@cyclonedx-image-fixed.json\""
+  allow_failure: false
+
+.scan_template:
+  tags:
+    - $BUILDER
+  variables:
+    SONAR_CONTAINER: "sonar-scan-$CI_COMMIT_SHORT_SHA"
+  script:
+    - |
+      docker run \
+        --name $SONAR_CONTAINER \
+        --user root \
+        -v "$CI_PROJECT_DIR:/usr/src" \
+        -v "/etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro" \
+        -w /usr/src \
+        sonarsource/sonar-scanner-cli \
+        -Dsonar.host.url="$SONARQUBE_URL" \
+        -Dsonar.token="$SONARQUBE_TOKEN" \
+        -Dsonar.projectBaseDir=/usr/src \
+        -Dsonar.projectKey="$CI_PROJECT_NAME-$CI_COMMIT_BRANCH" \
+        -Dsonar.sources=. \
+        -Dsonar.exclusions="Docker*,vendor/**,tests/**" \
+        -Dsonar.qualitygate.wait=true \
+        -Dsonar.qualitygate.timeout=600
+  after_script:
+    - docker rm -f $SONAR_CONTAINER || true
+  allow_failure: true
+
+.deploy_template:
+  tags:
+    - $BUILDER
+  script:
+    - git clone -b $CI_COMMIT_BRANCH https://$HELM_GIT_ACCESS_TOKEN@$HELM_REPO_GIT_URL $CI_PROJECT_NAMESPACE-helm-chart
+    - cd $CI_PROJECT_NAMESPACE-helm-chart
+    - sed -i "s/apifwFrontend:.*/apifwBackend:\ $TAG/g" values-$CI_COMMIT_BRANCH.yaml
+    - git config --local user.email $GITLAB_USER_EMAIL
+    - git config --local user.name $GITLAB_USER_LOGIN
+    - git commit -am "Update image of $CI_PROJECT_NAME with $TAG. Commit Message:- $CI_COMMIT_MESSAGE"
+    - git push origin $CI_COMMIT_BRANCH
+  after_script:
+    - rm -rf $CI_PROJECT_NAMESPACE-helm-chart
+
+build:
+  extends: .build_template
+  stage: build
+  script:
+    - echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin $REGISTRY
+    - docker build  --build-arg ENGINE_IMAGE=$ENGINE_IMAGE  -t $IMAGE:$TAG .
+    - docker push "$IMAGE:$TAG"
+  retry: 2
+
+upload-bom:
+  extends: .bom_template
+  stage: bom
+  rules:
+    - if: $CI_COMMIT_BRANCH == "prod"
+
+scan-sonar:
+  extends: .scan_template
+  stage: scan
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stage"
+
+update-helm-chart:
+  extends: .deploy_template
+  stage: deploy

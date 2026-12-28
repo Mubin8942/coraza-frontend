@@ -1,0 +1,206 @@
+/* Console theme tokens (shared with the sign-in page) */
+:root {
+  --c-paper: #ffffff;
+  --c-ink: #17121a;
+  --c-ink-2: #4e4552;
+  --c-ink-3: #8a8089;
+  --c-rule: rgb(23 18 26 / 12%);
+  --c-crimson: #c30d42;
+  --c-red: #e20511;
+  --c-sun: #fbb833;
+  --c-plum-deep: #4a0e42;
+  --c-font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --c-font-display: 'Inter Variable', Inter, system-ui, sans-serif;
+  --c-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* derived surfaces, so every colour can switch with the theme */
+  --c-ink-rgb: 23 18 26;
+  --c-surface-2: #faf8f9;
+  --c-hover: #faf6f8;
+  /* chart colours (components/charts). Each set was checked for readers with
+     red-green colour blindness against this theme's paper; the yellow is
+     below 3:1 on white, so every chart that uses it names its values too. */
+  --viz-blocked: #c30d42;
+  --viz-allowed: #eda100;
+  --viz-flagged: #6250d6;
+  --viz-blocking: #008300;
+  --viz-staging: #2a78d6;
+  --viz-monitor: #eda100;
+  --viz-off: #8a8089;
+  --viz-unknown: rgb(var(--c-ink-rgb) / 22%);
+  --viz-traffic: #4e4552;
+  --viz-grid: rgb(var(--c-ink-rgb) / 8%);
+  --viz-empty: rgb(var(--c-ink-rgb) / 5%);
+}
+
+/* Dark theme (Settings > Appearance). Ink becomes the light colour and
+   paper the dark one, so everything built on the tokens follows. */
+[data-mantine-color-scheme='dark'] {
+  --c-paper: #121014;
+  --c-ink: #f2eef3;
+  --c-ink-2: #c4bbc7;
+  --c-ink-3: #8e8592;
+  --c-rule: rgb(255 255 255 / 11%);
+  --c-crimson: #e64675;
+  --c-ink-rgb: 242 238 243;
+  --c-surface-2: #1c171f;
+  --c-hover: #221b25;
+  --c-plum-deep: #6b1d61;
+  --viz-blocked: #e64675;
+  --viz-allowed: #c98500;
+  --viz-flagged: #9085e9;
+  --viz-blocking: #0ca30c;
+  --viz-staging: #3987e5;
+  --viz-monitor: #c98500;
+  --viz-off: #8e8592;
+  --viz-traffic: #c4bbc7;
+  --mantine-color-body: var(--c-paper);
+  --mantine-color-text: var(--c-ink);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* shell: white surfaces separated by hairlines */
+.mantine-AppShell-header {
+  border-bottom: 1px solid var(--c-rule);
+  background: var(--c-paper);
+}
+
+.mantine-AppShell-navbar {
+  border-right: 1px solid var(--c-rule);
+  background: var(--c-paper);
+  padding: 12px 10px;
+  gap: 2px;
+}
+
+.mantine-AppShell-main {
+  background: var(--c-paper);
+}
+
+/* Primary actions ("Add Service", "Save", "Edit"): ink, and on hover a
+   crimson fill slides in from the left, like "Continue with Microsoft" */
+.mantine-Button-root[data-variant='gradient'] {
+  --button-bg: var(--c-ink) !important;
+  --button-color: var(--c-paper) !important;
+  color: var(--c-paper);
+  background:
+    linear-gradient(var(--c-crimson), var(--c-crimson)) left / 0% 100% no-repeat,
+    var(--c-ink);
+  border: 0;
+  transition:
+    background-size 0.45s cubic-bezier(0.7, 0, 0.2, 1),
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s;
+}
+.mantine-Button-root[data-variant='gradient']:hover:not(:disabled, [data-disabled], [data-loading]) {
+  background-size: 100% 100%, auto;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -12px rgb(195 13 66 / 60%);
+}
+.mantine-Button-root[data-variant='gradient']:is(:disabled, [data-disabled]):not([data-loading]) {
+  background: rgb(var(--c-ink-rgb) / 8%);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
+}
+.mantine-Button-root[data-variant='gradient'] .mantine-Button-section {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mantine-Button-root[data-variant='gradient']:hover .mantine-Button-section[data-position='left'] {
+  transform: rotate(90deg);
+}
+.mantine-Button-root[data-variant='gradient']:focus-visible {
+  outline: 3px solid var(--c-red);
+  outline-offset: 2px;
+}
+
+/* wide tables scroll inside their own box instead of widening the page
+   (on phones that pushed the header controls off-screen) */
+.ant-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.monaco-editor,
+.monaco-editor .overflow-guard {
+  border-radius: var(--mantine-radius-sm);
+}
+
+/* This is to fix the suggest widget offset problem */
+.monaco-editor .suggest-widget {
+  width: 200px !important;
+  left: 60px !important;
+}
+
+.monaco-editor {
+  padding-bottom: 200px;
+}
+
+.editor-wrapper {
+  border: 1px solid var(--mantine-color-gray-4);
+  border-radius: var(--mantine-radius-sm);
+  position: relative;
+  height: 100%;
+
+  &:focus-within {
+    border-color: var(--mantine-color-crimson-6);
+  }
+}
+
+.editor-wrapper--disabled {
+  background-color: var(--mantine-color-gray-0);
+  border-color: var(--mantine-color-gray-3);
+  cursor: not-allowed !important;
+
+  &:focus-within {
+    border-color: var(--mantine-color-gray-3);
+  }
+
+  & * {
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+  }
+
+  .monaco-editor,
+  .monaco-editor .monaco-editor-background,
+  .monaco-editor .overflow-guard,
+  .monaco-editor .margin-view-overlays {
+    background-color: var(--mantine-color-gray-0) !important;
+  }
+
+  /* Allow scrolling on disabled Monaco editor */
+  .monaco-scrollable-element,
+  .monaco-scrollable-element > .scrollbar,
+  .monaco-scrollable-element > .scrollbar > .slider {
+    pointer-events: auto !important;
+  }
+
+  /* gray-7 on the gray-0 background clears WCAG AA (~7:1); gray-5 was
+     ~2:1 and unreadable on the primary read path (#3417) */
+  .monaco-editor .view-lines,
+  .monaco-editor .view-line * {
+    color: var(--mantine-color-gray-7) !important;
+  }
+}
+
+/* dark theme: read-only fields on detail pages must stay readable */
+[data-mantine-color-scheme='dark'] .mantine-Input-input:disabled,
+[data-mantine-color-scheme='dark'] .mantine-Input-input[data-disabled],
+[data-mantine-color-scheme='dark'] fieldset:disabled .mantine-Input-input {
+  opacity: 1;
+  color: var(--c-ink-2);
+  background-color: var(--c-surface-2);
+  border-color: var(--c-rule);
+}
+[data-mantine-color-scheme='dark'] .mantine-Input-input::placeholder {
+  color: var(--c-ink-3);
+}
+
+/* a disabled route: the switch stays usable, the rest of the row is dimmed */
+.route-row-disabled > td:not(:nth-child(3)) {
+  opacity: 0.55;
+}

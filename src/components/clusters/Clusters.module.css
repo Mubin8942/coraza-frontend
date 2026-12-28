@@ -1,0 +1,208 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+.setup {
+  max-width: 1040px;
+  margin: 24px auto;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+.choice {
+  padding: 20px 22px;
+  border: 1px solid var(--c-rule);
+  border-radius: 12px;
+}
+.choice[data-checked] {
+  border-color: var(--c-crimson);
+  background: rgb(195 13 66 / 4%);
+  box-shadow: 0 0 0 1px var(--c-crimson);
+}
+.choice strong {
+  display: block;
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.choice p {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--c-ink-2);
+}
+.choice ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--c-ink-2);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stack {
+  display: grid;
+  gap: 14px;
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--c-ink-2);
+}
+.steps li {
+  position: relative;
+  padding-left: 26px;
+  overflow-wrap: anywhere;
+}
+.steps li::before {
+  position: absolute;
+  left: 4px;
+  font-weight: 700;
+  content: '–';
+}
+.steps strong {
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.steps li[data-state='ok']::before {
+  content: '✓';
+  color: #1d6b43;
+}
+.steps li[data-state='failed']::before {
+  content: '✕';
+  color: var(--c-crimson);
+}
+.steps li[data-state='unknown'] strong {
+  font-weight: 400;
+  color: var(--c-ink-3);
+}
+.state {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  white-space: nowrap;
+}
+.state::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-ink-3);
+  content: '';
+}
+.state[data-tone='ok']::before {
+  background: #2ba86a;
+}
+.state[data-tone='bad']::before {
+  background: var(--c-crimson);
+}
+.sub,
+.why {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--c-ink-3);
+}
+.why {
+  color: var(--c-crimson);
+}
+.url {
+  font-family: var(--c-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+/* the header: which cluster one works in */
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  max-width: 260px;
+  padding: 4px 12px;
+  border: 1px solid var(--c-rule);
+  border-radius: 10px;
+  background: var(--c-paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+.switcher:hover,
+.switcher[aria-expanded='true'] {
+  border-color: var(--c-ink);
+}
+.switcher:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 2px;
+}
+.switcher svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--c-ink-3);
+}
+.switcher .state {
+  min-width: 0;
+}
+.state::before {
+  flex: none;
+}
+.switcherName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.switcherLabel {
+  font-family: var(--c-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-ink-3);
+}
+.option[data-current] {
+  background: rgb(195 13 66 / 7%);
+  font-weight: 600;
+}
+.away {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--c-crimson);
+  border-radius: 6px;
+  background: rgb(195 13 66 / 9%);
+  font-size: 13.5px;
+  color: var(--c-ink);
+}
+@media (max-width: 48em) {
+  .switcherLabel {
+    display: none;
+  }
+  .switcher {
+    max-width: 130px;
+    padding: 4px 8px;
+  }
+}
