@@ -33,9 +33,11 @@ import { aiError, refreshAiShield, useAiHistory, useAiSettings } from './useAiSh
 
 const lines = (v?: string[]) => (v ?? []).join('\n');
 const listOf = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+// The match conditions in the firewall pages' own words.
+const MATCH_LABEL: Record<string, string> = { url: 'path', param_name: 'parameter', param_value: 'value', source_ip: 'client', country: 'country' };
 const matchText = (e: AiException) =>
   Object.entries(e.match)
-    .map(([k, v]) => `${k} ${(v as string[]).join(' | ')}`)
+    .map(([k, v]) => `${MATCH_LABEL[k] ?? k} ${(v as string[]).join(' | ')}`)
     .join(' · ');
 
 export const TuningPage = () => {
@@ -135,18 +137,20 @@ export const TuningPage = () => {
             <p className={fw.text}>{t('ai.tuning.exceptionsHint')}</p>
             {!(draft.exceptions ?? []).length && <p className={table.empty}>{t('ai.tuning.noExceptions')}</p>}
             {(draft.exceptions ?? []).map((e) => (
-              <div key={e.id} className={fw.itemHead}>
-                <span>
-                  <strong>{e.id}</strong> {t(`ai.action.${e.action}`)} · {matchText(e)}
-                  {e.policies?.length ? ` · ${e.policies.join(', ')}` : ` · ${t('ai.tuning.allPolicies')}`}
+              <div key={e.id} className={fw.histItem}>
+                <div className={fw.histTop}>
+                  <strong>{t(`ai.action.${e.action}`)} · {matchText(e)}</strong>
+                  {canEdit && (
+                    <Button size="compact-xs" variant="subtle" color="red" onClick={() => removeException(e.id)}>
+                      {t('ai.remove')}
+                    </Button>
+                  )}
+                </div>
+                <div className={fw.histMeta}>
+                  <code>{e.id}</code> · {e.policies?.length ? e.policies.join(', ') : t('ai.tuning.allPolicies')}
                   {e.expires && ` · ${t('ai.tuning.until', { date: new Date(e.expires).toLocaleDateString() })}`}
-                  {e.comment && <em> — {e.comment}</em>}
-                </span>
-                {canEdit && (
-                  <Button size="compact-xs" variant="subtle" color="red" onClick={() => removeException(e.id)}>
-                    {t('ai.remove')}
-                  </Button>
-                )}
+                  {e.comment && <span className={fw.histReason}>{e.comment}</span>}
+                </div>
               </div>
             ))}
             <p className={fw.text}>{t('ai.tuning.addFromEvents')}</p>
