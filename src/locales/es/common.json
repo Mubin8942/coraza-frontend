@@ -2032,7 +2032,8 @@
         "request": "Solicitud",
         "client": "Cliente",
         "policy": "Política",
-        "coraza": "Coraza"
+        "coraza": "Coraza",
+        "took": "Duración"
       },
       "detail": {
         "title": "Evento de AI Shield",
@@ -2052,7 +2053,22 @@
         "unavailable": "El hallazgo del agente nunca llegó; solo se conoce su veredicto.",
         "raw": "El evento tal como se guardó",
         "clean": "AI Shield inspeccionó esta solicitud y no encontró nada.",
-        "not_inspected": "AI Shield no inspeccionó esta solicitud: su agente estaba caído o era demasiado lento, o su cola estaba llena."
+        "not_inspected": "AI Shield no inspeccionó esta solicitud: su agente estaba caído o era demasiado lento, o su cola estaba llena.",
+        "took": "Tiempo del agente",
+        "final": "Final",
+        "falsePositive": "Falso positivo",
+        "keywords": "Palabras clave",
+        "threatLevel": "Nivel de amenaza"
+      },
+      "why": {
+        "title": "Por qué",
+        "generic": "un ataque",
+        "someConfidence": "cierta",
+        "blocked": "AI Shield identificó un probable intento de {{type}} con confianza {{conf}} — igual o superior al umbral de bloqueo de la política — por lo que la solicitud fue rechazada.",
+        "wouldBlock": "AI Shield identificó un probable intento de {{type}} con confianza {{conf}} — igual o superior al umbral de bloqueo. No se rechazó aquí (modo monitor, interruptor del clúster en monitor, o Coraza ya había decidido), pero en modo bloqueo se habría rechazado.",
+        "detected": "AI Shield vio posibles indicios de {{type}}, pero solo con confianza {{conf}} — por debajo del umbral de bloqueo — por lo que se registró y permitió.",
+        "lateBlock": "AI Shield no devolvió un veredicto dentro del plazo; la solicitud se permitió y se inspeccionó después. Se habría bloqueado ({{type}}, confianza {{conf}}).",
+        "latePass": "AI Shield no devolvió un veredicto dentro del plazo; la solicitud se permitió y se inspeccionó después. Se habría permitido."
       }
     },
     "suppress": {
@@ -2112,7 +2128,9 @@
       "saved": "Guardado. La pasarela aplica los modos de inmediato; el agente carga el resto en segundos.",
       "last": "Último cambio de {{by}} el {{at}}: {{reason}}",
       "history": "Historial",
-      "noHistory": "Aún no hay cambios."
+      "noHistory": "Aún no hay cambios.",
+      "historyBy": "por {{by}}",
+      "historyReason": "{{reason}}"
     },
     "engine": {
       "unreachable": "Inalcanzable",

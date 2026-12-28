@@ -461,3 +461,44 @@
 .points[data-zero] {
   color: var(--c-ink-3);
 }
+
+/* AI Shield event detail: the agent's score parts, each read on its own */
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.scoreItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.scoreLabel {
+  font-size: 12px;
+  color: var(--c-ink-3);
+  text-transform: capitalize;
+}
+
+/* AI Shield tuning: one change in the history, read as a sentence */
+.histItem {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-rule);
+}
+.histItem:last-child { border-bottom: 0; }
+.histTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.histWhen {
+  font-size: 12px;
+  color: var(--c-ink-3);
+  white-space: nowrap;
+}
+.histMeta {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--c-ink-2);
+}
+.histReason::before { content: " — "; color: var(--c-ink-3); }

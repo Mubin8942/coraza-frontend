@@ -39,6 +39,33 @@ import { AiBanner, AiErrorBox, ConfidenceText, DecisionBadge } from './parts';
 import { aiError, refreshAiShield, useAiEvents } from './useAiShield';
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { hour12: false });
+/** the agent's own scan time, carried in microseconds */
+const took = (us?: number) => (us === undefined ? '—' : us < 1000 ? `${(us / 1000).toFixed(2)} ms` : us < 10000 ? `${(us / 1000).toFixed(1)} ms` : `${Math.round(us / 1000)} ms`);
+/** a broad, plain-language account of why AI Shield reached this decision */
+const whyText = (t: (k: string, o?: Record<string, unknown>) => string, a: AiEvent['ai']): string => {
+  const type = (a.incident_types ?? [a.incident_type]).filter(Boolean).join(', ') || t('ai.events.why.generic');
+  const conf = a.confidence ? t(`ai.confidence.${a.confidence}`).toLowerCase() : t('ai.events.why.someConfidence');
+  switch (a.decision) {
+    case 'blocked':
+      return t('ai.events.why.blocked', { type, conf });
+    case 'would_block':
+      return t('ai.events.why.wouldBlock', { type, conf });
+    case 'detected':
+      return t('ai.events.why.detected', { type, conf });
+    case 'passed_late':
+      return t(a.would === 'block' ? 'ai.events.why.lateBlock' : 'ai.events.why.latePass', { type, conf });
+    default:
+      return '';
+  }
+};
+/** the score parts the agent reports, segregated so each is read on its own */
+const SCORES = [
+  ['final', 'final'],
+  ['reputation', 'reputation'],
+  ['false_positive', 'falsePositive'],
+  ['keywords', 'keywords'],
+  ['threat_level', 'threatLevel'],
+] as const;
 const EXPIRY = [0, 1, 7, 30];
 // what Coraza made of the same request, in the firewall pages' own words
 export const CorazaView = ({ d }: { d?: string }) => {
@@ -122,6 +149,8 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
   const own = useAccess().edit;
   const edit = cluster ? !!cluster.role && ROLE_PERMISSIONS[cluster.role].edit : own;
   const a = e.ai;
+  // dynamic i18n key per decision; the typed t rejects a computed key
+  const why = whyText(t as unknown as (k: string, o?: Record<string, unknown>) => string, a);
   const nothing = a.decision === 'clean' || a.decision === 'not_inspected' ? a.decision : null;
   const found = !nothing;
   return (
@@ -130,8 +159,9 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
       <dl className={fw.facts}>
         <Fact label={t('ai.events.table.decision')}>
           <DecisionBadge value={a.decision} />
-          {a.would && ` ${t(`ai.would.${a.would}`)}`}
+          {a.decision === 'passed_late' && a.would && ` ${t(`ai.would.${a.would}`)}`}
         </Fact>
+        {why && <Fact label={t('ai.events.why.title')}>{why}</Fact>}
         <Fact label={t('ai.events.table.time')}>{when(e['@timestamp'])}</Fact>
         {found && (<>
         <Fact label={t('ai.events.detail.type')}>{(a.incident_types ?? [a.incident_type]).filter(Boolean).join(', ') || '-'}</Fact>
@@ -148,7 +178,19 @@ export const EventDetail = ({ e, cluster }: { e: AiEvent; cluster?: ManagedClust
           </Fact>
         )}
         {!!a.indicators?.length && <Fact label={t('ai.events.detail.indicators')}>{a.indicators.join(', ')}</Fact>}
-        {a.scores && <Fact label={t('ai.events.detail.score')}>{a.scores.final}{a.scores.reputation !== undefined && ` · ${t('ai.events.detail.reputation')} ${a.scores.reputation}`}</Fact>}
+        {a.scores && (
+          <Fact label={t('ai.events.detail.score')}>
+            <div className={fw.scores}>
+              {SCORES.filter(([k]) => a.scores![k] !== undefined).map(([k, lbl]) => (
+                <span key={k} className={fw.scoreItem}>
+                  <span className={fw.scoreLabel}>{t(`ai.events.detail.${lbl}`)}</span>
+                  <strong>{a.scores![k]}</strong>
+                </span>
+              ))}
+            </div>
+          </Fact>
+        )}
+        {a.agent_us !== undefined && <Fact label={t('ai.events.detail.took')}>{took(a.agent_us)}</Fact>}
         {a.late_reason && <Fact label={t('ai.events.detail.late')}>{t(`ai.late.${a.late_reason}`)}</Fact>}
         {a.override && <Fact label={t('ai.events.detail.override')}>{a.override}</Fact>}
         {e.request?.incident_id && <Fact label={t('ai.events.detail.incident')}>{e.request.incident_id}</Fact>}
@@ -252,7 +294,7 @@ export const EventsPage = () => {
             <table className={table.table}>
               <thead>
                 <tr>
-                  {(['time', 'decision', 'type', 'confidence', 'request', 'client', 'policy', 'coraza'] as const).map((c) => (
+                  {(['time', 'decision', 'type', 'confidence', 'request', 'client', 'policy', 'coraza', 'took'] as const).map((c) => (
                     <th key={c}>{t(`ai.events.table.${c}`)}</th>
                   ))}
                 </tr>
@@ -282,6 +324,7 @@ export const EventsPage = () => {
                     <td>
                       <CorazaView d={e.coraza?.disposition} />
                     </td>
+                    <td className={table.mono}>{took(e.ai.agent_us)}</td>
                   </tr>
                 ))}
               </tbody>

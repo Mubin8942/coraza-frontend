@@ -2032,7 +2032,8 @@
         "request": "请求",
         "client": "客户端",
         "policy": "策略",
-        "coraza": "Coraza"
+        "coraza": "Coraza",
+        "took": "耗时"
       },
       "detail": {
         "title": "AI Shield 事件",
@@ -2052,7 +2053,22 @@
         "unavailable": "代理的发现从未到达；只知道它的结论。",
         "raw": "存储的原始事件",
         "clean": "AI Shield 检查了此请求，未发现问题。",
-        "not_inspected": "AI Shield 未检查此请求：其代理已停止或响应过慢，或队列已满。"
+        "not_inspected": "AI Shield 未检查此请求：其代理已停止或响应过慢，或队列已满。",
+        "took": "代理耗时",
+        "final": "最终",
+        "falsePositive": "误报",
+        "keywords": "关键字",
+        "threatLevel": "威胁级别"
+      },
+      "why": {
+        "title": "原因",
+        "generic": "一次攻击",
+        "someConfidence": "一定",
+        "blocked": "AI Shield 以{{conf}}置信度识别出可能的 {{type}} 尝试——达到或超过策略的拦截阈值——因此请求被拒绝。",
+        "wouldBlock": "AI Shield 以{{conf}}置信度识别出可能的 {{type}} 尝试——达到或超过拦截阈值。此处未拒绝（监控模式、集群开关处于监控，或 Coraza 已先行判定），但在拦截模式下将会被拒绝。",
+        "detected": "AI Shield 发现可能的 {{type}} 迹象，但置信度仅为{{conf}}——低于拦截阈值——因此仅记录并放行。",
+        "lateBlock": "AI Shield 未在期限内返回判定，请求被放行并在之后检查。它本应被拦截（{{type}}，{{conf}}置信度）。",
+        "latePass": "AI Shield 未在期限内返回判定，请求被放行并在之后检查。它本应被放行。"
       }
     },
     "suppress": {
@@ -2112,7 +2128,9 @@
       "saved": "已保存。网关立即应用模式；代理会在数秒内加载其余设置。",
       "last": "最近由 {{by}} 于 {{at}} 更改：{{reason}}",
       "history": "历史",
-      "noHistory": "尚无更改。"
+      "noHistory": "尚无更改。",
+      "historyBy": "由 {{by}}",
+      "historyReason": "{{reason}}"
     },
     "engine": {
       "unreachable": "无法访问",

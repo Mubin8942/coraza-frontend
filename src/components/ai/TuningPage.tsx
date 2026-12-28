@@ -180,11 +180,15 @@ export const TuningPage = () => {
             <h3 className={table.cardHead}>{t('ai.tuning.history')}</h3>
             {!history.length && <p className={table.empty}>{t('ai.tuning.noHistory')}</p>}
             {history.map((h) => (
-              <div key={`${h.revision}-${h.at}`} className={fw.itemHead}>
-                <span>
-                  {new Date(h.at).toLocaleString()} · {h.by} · {h.summary}
-                </span>
-                <em>{h.reason}</em>
+              <div key={`${h.revision}-${h.at}`} className={fw.histItem}>
+                <div className={fw.histTop}>
+                  <strong>{h.summary}</strong>
+                  <span className={fw.histWhen}>{new Date(h.at).toLocaleString('en-GB', { hour12: false })}</span>
+                </div>
+                <div className={fw.histMeta}>
+                  {t('ai.tuning.historyBy', { by: h.by })}
+                  {h.reason && <span className={fw.histReason}>{t('ai.tuning.historyReason', { reason: h.reason })}</span>}
+                </div>
               </div>
             ))}
           </section>

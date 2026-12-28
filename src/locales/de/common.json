@@ -2032,7 +2032,8 @@
         "request": "Anfrage",
         "client": "Client",
         "policy": "Richtlinie",
-        "coraza": "Coraza"
+        "coraza": "Coraza",
+        "took": "Dauer"
       },
       "detail": {
         "title": "AI-Shield-Ereignis",
@@ -2052,7 +2053,22 @@
         "unavailable": "Der Fund des Agenten kam nie an; nur sein Urteil ist bekannt.",
         "raw": "Das Ereignis, wie es gespeichert ist",
         "clean": "AI Shield hat diese Anfrage geprüft und nichts gefunden.",
-        "not_inspected": "AI Shield hat diese Anfrage nicht geprüft: Sein Agent war ausgefallen oder zu langsam, oder seine Warteschlange war voll."
+        "not_inspected": "AI Shield hat diese Anfrage nicht geprüft: Sein Agent war ausgefallen oder zu langsam, oder seine Warteschlange war voll.",
+        "took": "Agentzeit",
+        "final": "Gesamt",
+        "falsePositive": "Falsch positiv",
+        "keywords": "Schlüsselwörter",
+        "threatLevel": "Bedrohungsgrad"
+      },
+      "why": {
+        "title": "Warum",
+        "generic": "ein Angriff",
+        "someConfidence": "gewisser",
+        "blocked": "AI Shield erkannte einen wahrscheinlichen {{type}}-Versuch mit {{conf}} Konfidenz — auf oder über der Blockierschwelle der Richtlinie — daher wurde die Anfrage abgelehnt.",
+        "wouldBlock": "AI Shield erkannte einen wahrscheinlichen {{type}}-Versuch mit {{conf}} Konfidenz — auf oder über der Blockierschwelle. Hier nicht abgelehnt (Monitor-Modus, Cluster-Schalter auf Monitor oder Coraza hatte bereits entschieden), aber im Blockiermodus wäre die Anfrage abgelehnt worden.",
+        "detected": "AI Shield sah mögliche {{type}}-Indikatoren, aber nur mit {{conf}} Konfidenz — unter der Blockierschwelle — daher aufgezeichnet und zugelassen.",
+        "lateBlock": "AI Shield lieferte kein Urteil innerhalb der Frist; die Anfrage wurde zugelassen und danach geprüft. Sie wäre blockiert worden ({{type}}, {{conf}} Konfidenz).",
+        "latePass": "AI Shield lieferte kein Urteil innerhalb der Frist; die Anfrage wurde zugelassen und danach geprüft. Sie wäre zugelassen worden."
       }
     },
     "suppress": {
@@ -2112,7 +2128,9 @@
       "saved": "Gespeichert. Das Gateway wendet die Modi sofort an; der Agent lädt den Rest innerhalb von Sekunden.",
       "last": "Zuletzt geändert von {{by}} am {{at}}: {{reason}}",
       "history": "Verlauf",
-      "noHistory": "Noch keine Änderungen."
+      "noHistory": "Noch keine Änderungen.",
+      "historyBy": "von {{by}}",
+      "historyReason": "{{reason}}"
     },
     "engine": {
       "unreachable": "Nicht erreichbar",

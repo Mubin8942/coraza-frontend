@@ -2032,7 +2032,8 @@
         "request": "Request",
         "client": "Client",
         "policy": "Policy",
-        "coraza": "Coraza"
+        "coraza": "Coraza",
+        "took": "Took"
       },
       "detail": {
         "title": "AI Shield event",
@@ -2052,7 +2053,22 @@
         "unavailable": "The agent's finding never arrived; only its verdict is known.",
         "raw": "The event as stored",
         "clean": "AI Shield inspected this request and found nothing.",
-        "not_inspected": "AI Shield did not inspect this request: its agent was down or too slow, or its queue was full."
+        "not_inspected": "AI Shield did not inspect this request: its agent was down or too slow, or its queue was full.",
+        "took": "Agent time",
+        "final": "Final",
+        "falsePositive": "False positive",
+        "keywords": "Keywords",
+        "threatLevel": "Threat level"
+      },
+      "why": {
+        "title": "Why",
+        "generic": "an attack",
+        "someConfidence": "some",
+        "blocked": "AI Shield identified a likely {{type}} attempt with {{conf}} confidence — at or above the policy’s blocking threshold — so the request was refused.",
+        "wouldBlock": "AI Shield identified a likely {{type}} attempt with {{conf}} confidence — at or above the policy’s blocking threshold. It was not refused here (the policy is in monitor mode, the cluster switch is at monitor, or Coraza had already decided), but in blocking mode it would have been refused.",
+        "detected": "AI Shield saw possible {{type}} indicators, but only with {{conf}} confidence — below the policy’s blocking threshold — so the request was recorded and allowed.",
+        "lateBlock": "AI Shield did not return a verdict within the deadline, so the request was allowed and inspected afterwards. It would have been blocked ({{type}}, {{conf}} confidence).",
+        "latePass": "AI Shield did not return a verdict within the deadline, so the request was allowed and inspected afterwards. It would have been allowed."
       }
     },
     "suppress": {
@@ -2112,7 +2128,9 @@
       "saved": "Saved. The gateway applies the modes at once; the agent loads the rest within seconds.",
       "last": "Last changed by {{by}} at {{at}}: {{reason}}",
       "history": "History",
-      "noHistory": "No changes yet."
+      "noHistory": "No changes yet.",
+      "historyBy": "by {{by}}",
+      "historyReason": "{{reason}}"
     },
     "engine": {
       "unreachable": "Unreachable",

@@ -2032,7 +2032,8 @@
         "request": "İstek",
         "client": "İstemci",
         "policy": "Politika",
-        "coraza": "Coraza"
+        "coraza": "Coraza",
+        "took": "Süre"
       },
       "detail": {
         "title": "AI Shield olayı",
@@ -2052,7 +2053,22 @@
         "unavailable": "Ajanın bulgusu hiç gelmedi; yalnızca kararı biliniyor.",
         "raw": "Olayın saklandığı hali",
         "clean": "AI Shield bu isteği inceledi ve bir şey bulmadı.",
-        "not_inspected": "AI Shield bu isteği incelemedi: ajanı çalışmıyordu ya da çok yavaştı veya kuyruğu doluydu."
+        "not_inspected": "AI Shield bu isteği incelemedi: ajanı çalışmıyordu ya da çok yavaştı veya kuyruğu doluydu.",
+        "took": "Aracı süresi",
+        "final": "Nihai",
+        "falsePositive": "Yanlış pozitif",
+        "keywords": "Anahtar kelimeler",
+        "threatLevel": "Tehdit düzeyi"
+      },
+      "why": {
+        "title": "Neden",
+        "generic": "bir saldırı",
+        "someConfidence": "belirli",
+        "blocked": "AI Shield, {{conf}} güvenle olası bir {{type}} girişimi tespit etti — ilkenin engelleme eşiğinde veya üzerinde — bu yüzden istek reddedildi.",
+        "wouldBlock": "AI Shield, {{conf}} güvenle olası bir {{type}} girişimi tespit etti — engelleme eşiğinde veya üzerinde. Burada reddedilmedi (izleme modu, küme anahtarı izlemede veya Coraza zaten karar vermişti), ancak engelleme modunda reddedilirdi.",
+        "detected": "AI Shield olası {{type}} belirtileri gördü, ancak yalnızca {{conf}} güvenle — engelleme eşiğinin altında — bu yüzden kaydedildi ve izin verildi.",
+        "lateBlock": "AI Shield süre içinde karar vermedi; istek kabul edildi ve sonradan incelendi. Engellenirdi ({{type}}, {{conf}} güven).",
+        "latePass": "AI Shield süre içinde karar vermedi; istek kabul edildi ve sonradan incelendi. İzin verilirdi."
       }
     },
     "suppress": {
@@ -2112,7 +2128,9 @@
       "saved": "Kaydedildi. Ağ geçidi modları hemen uygular; ajan geri kalanını saniyeler içinde yükler.",
       "last": "Son değişiklik {{by}}, {{at}}: {{reason}}",
       "history": "Geçmiş",
-      "noHistory": "Henüz değişiklik yok."
+      "noHistory": "Henüz değişiklik yok.",
+      "historyBy": "{{by}} tarafından",
+      "historyReason": "{{reason}}"
     },
     "engine": {
       "unreachable": "Ulaşılamıyor",
