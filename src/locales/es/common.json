@@ -2132,7 +2132,29 @@
       "historyBy": "por {{by}}",
       "historyReason": "{{reason}}",
       "removeExceptionTitle": "Eliminar excepción",
-      "removeExceptionConfirm": "¿Eliminar la excepción {{id}}? Se aplica al guardar."
+      "removeExceptionConfirm": "¿Eliminar la excepción {{id}}? Se aplica al guardar.",
+      "ex": {
+        "title": "Añadir excepción",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "Acción",
+        "expires": "Caduca",
+        "path": "Ruta",
+        "pathHint": "Request path (regex)",
+        "parameter": "Nombre de parámetro",
+        "parameterHint": "Parameter name (regex)",
+        "value": "Valor de parámetro",
+        "valueHint": "Parameter value (regex)",
+        "client": "Cliente",
+        "clientHint": "Address or network",
+        "country": "País",
+        "countryHint": "Two-letter ISO code",
+        "policies": "Políticas",
+        "policiesHint": "Empty = every policy",
+        "add": "Añadir excepción",
+        "needMatch": "Rellene al menos uno de los campos.",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
     },
     "engine": {
       "unreachable": "Inalcanzable",

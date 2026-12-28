@@ -2132,7 +2132,29 @@
       "historyBy": "by {{by}}",
       "historyReason": "{{reason}}",
       "removeExceptionTitle": "Remove exception",
-      "removeExceptionConfirm": "Remove exception {{id}}? It takes effect when you save."
+      "removeExceptionConfirm": "Remove exception {{id}}? It takes effect when you save.",
+      "ex": {
+        "title": "Add an exception",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "Action",
+        "expires": "Expires",
+        "path": "Path",
+        "pathHint": "Request path (regex)",
+        "parameter": "Parameter name",
+        "parameterHint": "Parameter name (regex)",
+        "value": "Parameter value",
+        "valueHint": "Parameter value (regex)",
+        "client": "Client",
+        "clientHint": "Address or network",
+        "country": "Country",
+        "countryHint": "Two-letter ISO code",
+        "policies": "Policies",
+        "policiesHint": "Empty = every policy",
+        "add": "Add exception",
+        "needMatch": "Fill at least one of the fields above.",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
     },
     "engine": {
       "unreachable": "Unreachable",

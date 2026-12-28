@@ -2132,7 +2132,29 @@
       "historyBy": "{{by}} tarafından",
       "historyReason": "{{reason}}",
       "removeExceptionTitle": "İstisnayı kaldır",
-      "removeExceptionConfirm": "{{id}} istisnası kaldırılsın mı? Kaydedince uygulanır."
+      "removeExceptionConfirm": "{{id}} istisnası kaldırılsın mı? Kaydedince uygulanır.",
+      "ex": {
+        "title": "İstisna ekle",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "Eylem",
+        "expires": "Sona erer",
+        "path": "Yol",
+        "pathHint": "Request path (regex)",
+        "parameter": "Parametre adı",
+        "parameterHint": "Parameter name (regex)",
+        "value": "Parametre değeri",
+        "valueHint": "Parameter value (regex)",
+        "client": "İstemci",
+        "clientHint": "Address or network",
+        "country": "Ülke",
+        "countryHint": "Two-letter ISO code",
+        "policies": "İlkeler",
+        "policiesHint": "Empty = every policy",
+        "add": "İstisna ekle",
+        "needMatch": "Yukarıdaki alanlardan en az birini doldurun.",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
     },
     "engine": {
       "unreachable": "Ulaşılamıyor",

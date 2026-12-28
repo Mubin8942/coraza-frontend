@@ -16,7 +16,7 @@
  */
 // AI Shield Events: what the agent found, why, and what Coraza made of the
 // same request; and, from any finding, an exception in one click.
-import { Button, Drawer, MultiSelect, Pagination, SegmentedControl, Select, Switch, TextInput } from '@mantine/core';
+import { Button, Drawer, MultiSelect, Pagination, SegmentedControl, Select, Switch, TagsInput, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,7 @@ import { Fact } from '@/components/firewall/parts';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
 import { ROLE_PERMISSIONS } from '@/config/access';
-import { aiApi, type AiEvent, CONFIDENCES, DECISIONS, type Preview } from '@/config/ai';
+import { aiApi, type AiEvent, CONFIDENCES, DECISIONS, type ExceptionMatch, type Preview } from '@/config/ai';
 import { APP_BASE,clusterBase  } from '@/config/cluster';
 import type { ManagedCluster } from '@/config/clusters';
 import { type Disposition, DISPOSITIONS } from '@/config/firewall';
@@ -84,18 +84,30 @@ const SuppressForm = ({ e }: { e: AiEvent }) => {
   const [reason, setReason] = useState('');
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
-  const draft = suppressFrom(e, what, scope, days, Date.now());
+  // The match the chosen option derives from the event, which the user can see
+  // and edit before adding -- like a Coraza exclusion's path and fields.
+  const [match, setMatch] = useState<Record<string, string[]>>(() => suppressFrom(e, choices[0] ?? 'url', 'policy', 7, Date.now()).match);
+  // When the option changes, re-derive the match from the event.
+  useEffect(() => {
+    setMatch(suppressFrom(e, what, 'policy', 7, Date.now()).match);
+    // the match is re-derived from the event when the option changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [e.event_id, what]);
+  const cleanMatch: ExceptionMatch = {};
+  for (const [k, v] of Object.entries(match)) if (v?.length) cleanMatch[k as keyof ExceptionMatch] = v;
+  const draft = { ...suppressFrom(e, what, scope, days, Date.now()), match: cleanMatch };
+  const hasMatch = Object.keys(cleanMatch).length > 0;
 
   useEffect(() => {
     let live = true;
     setPreview(null);
-    aiApi.preview(draft.match, draft.policies).then((p) => live && setPreview(p), () => live && setPreview(null));
+    aiApi.preview(cleanMatch, draft.policies).then((p) => live && setPreview(p), () => live && setPreview(null));
     return () => {
       live = false;
     };
-    // the draft follows from these
+    // the preview follows from the match and scope
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [e.event_id, what, scope]);
+  }, [e.event_id, JSON.stringify(cleanMatch), scope]);
 
   const add = async () => {
     setBusy(true);
@@ -130,15 +142,28 @@ const SuppressForm = ({ e }: { e: AiEvent }) => {
       <h3 className={table.cardHead}>{t('ai.suppress.title')}</h3>
       <SegmentedControl fullWidth value={what} onChange={(v) => setWhat(v as Suppress)} data={choices.map((c) => ({ value: c, label: t(`ai.suppress.what.${c}`) }))} />
       <p className={fw.text}>{t(`ai.suppress.explain.${what}`)}</p>
+      {/* the match the option derived, shown so it can be checked and adjusted */}
+      <div className={fw.exGrid}>
+        {([['url', 'path'], ['param_name', 'parameter'], ['param_value', 'value'], ['source_ip', 'client'], ['country', 'country']] as const).map(([k, label]) => (
+          <TagsInput
+            key={k}
+            label={t(`ai.tuning.ex.${label}`)}
+            description={t(`ai.tuning.ex.${label}Hint`)}
+            value={match[k] ?? []}
+            onChange={(v) => setMatch({ ...match, [k]: v })}
+          />
+        ))}
+      </div>
       <SegmentedControl value={scope} onChange={(v) => setScope(v as Scope)} data={[{ value: 'policy', label: t('ai.suppress.scope.policy', { policy: e.policy?.id ?? '-' }) }, { value: 'all', label: t('ai.suppress.scope.all') }]} />
       <Select label={t('ai.suppress.expiry')} value={String(days)} allowDeselect={false} onChange={(v) => setDays(Number(v))} data={EXPIRY.map((d) => ({ value: String(d), label: d ? t(d === 1 ? 'ai.suppress.days_one' : 'ai.suppress.days_other', { count: d }) : t('ai.suppress.forever') }))} />
       <p className={fw.text} aria-live="polite">
         {preview ? t('ai.suppress.preview', { matched: preview.matched, days: preview.days, examined: preview.examined }) : t('ai.suppress.previewing')}
       </p>
       <TextInput label={t('ai.reason')} value={reason} onChange={(ev) => setReason(ev.currentTarget.value)} required />
-      <Button mt="sm" loading={busy} disabled={!reason.trim()} onClick={add}>
+      <Button mt="sm" loading={busy} disabled={!reason.trim() || !hasMatch} onClick={add}>
         {t('ai.suppress.add')}
       </Button>
+      {!hasMatch && <p className={fw.text}>{t('ai.tuning.ex.needMatch')}</p>}
     </section>
   );
 };

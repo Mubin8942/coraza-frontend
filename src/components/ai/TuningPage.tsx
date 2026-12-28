@@ -16,7 +16,7 @@
  */
 // AI Shield's Tuning: whether and how it inspects, at which confidence it
 // blocks, per policy; the exceptions made to it; what it never sees.
-import { Button, Select, Switch, Textarea, TextInput } from '@mantine/core';
+import { Button, MultiSelect, Select, Switch, TagsInput, Textarea, TextInput } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { useEffect, useState } from 'react';
@@ -26,7 +26,7 @@ import fw from '@/components/firewall/Firewall.module.css';
 import { useFwPolicies } from '@/components/firewall/useFirewall';
 import PageHeader from '@/components/page/PageHeader';
 import table from '@/components/plugins/PluginManagement.module.css';
-import { AI_MODES, aiApi, type AiException, type AiMode, type AiSettings, type Threshold,THRESHOLDS } from '@/config/ai';
+import { AI_MODES, aiApi, type AiException, type AiMode, type AiSettings, EXCEPTION_ACTIONS, type ExceptionAction, type ExceptionMatch, type Threshold,THRESHOLDS } from '@/config/ai';
 import { useAccess } from '@/hooks/useAccess';
 
 import { AiBanner, AiErrorBox } from './parts';
@@ -54,6 +54,8 @@ export const TuningPage = () => {
   const [busy, setBusy] = useState(false);
   const [bypass, setBypass] = useState({ routes: '', paths: '', sources: '' });
   const [trusted, setTrusted] = useState('');
+  // a new exception defined by hand, like a Coraza exclusion
+  const [newEx, setNewEx] = useState<{ action: ExceptionAction; match: Record<string, string[]>; policies: string[]; days: number }>({ action: 'skip', match: {}, policies: [], days: 0 });
 
   useEffect(() => {
     const s = data?.settings ?? { enabled: false };
@@ -67,6 +69,27 @@ export const TuningPage = () => {
   const canEdit = access.edit;
   const policy = (id: string) => draft.policies?.[id] ?? {};
   const setPolicy = (id: string, p: { mode?: AiMode; confidence?: Threshold }) => setDraft({ ...draft, policies: { ...draft.policies, [id]: { ...policy(id), ...p } } });
+  const EX_FIELDS = [
+    ['url', 'path'],
+    ['param_name', 'parameter'],
+    ['param_value', 'value'],
+    ['source_ip', 'client'],
+    ['country', 'country'],
+  ] as const;
+  const exFilled = EX_FIELDS.some(([k]) => (newEx.match[k]?.length ?? 0) > 0);
+  const addException = () => {
+    const match: ExceptionMatch = {};
+    for (const [k] of EX_FIELDS) if (newEx.match[k]?.length) match[k] = newEx.match[k];
+    const exc: AiException = {
+      id: `x-${Math.random().toString(16).slice(2, 10)}`,
+      action: newEx.action,
+      match,
+      ...(newEx.policies.length ? { policies: newEx.policies } : {}),
+      ...(newEx.days ? { expires: new Date(Date.now() + newEx.days * 86400000).toISOString() } : {}),
+    };
+    setDraft((d) => ({ ...d, exceptions: [...(d.exceptions ?? []), exc] }));
+    setNewEx({ action: 'skip', match: {}, policies: [], days: 0 });
+  };
   const removeException = (id: string) =>
     modals.openConfirmModal({
       title: t('ai.tuning.removeExceptionTitle'),
@@ -164,6 +187,30 @@ export const TuningPage = () => {
               </div>
             ))}
             <p className={fw.text}>{t('ai.tuning.addFromEvents')}</p>
+            {canEdit && (
+              <div className={fw.exBuilder}>
+                <h4 className={fw.exBuilderHead}>{t('ai.tuning.ex.title')}</h4>
+                <p className={fw.text}>{t('ai.tuning.ex.hint')}</p>
+                <div className={fw.exGrid}>
+                  <Select label={t('ai.tuning.ex.action')} description={t('ai.tuning.ex.actionHint')} allowDeselect={false} value={newEx.action} onChange={(v) => setNewEx({ ...newEx, action: (v ?? 'skip') as ExceptionAction })} data={EXCEPTION_ACTIONS.map((a) => ({ value: a, label: t(`ai.action.${a}`) }))} />
+                  <Select label={t('ai.tuning.ex.expires')} description={t('ai.tuning.ex.expiresHint')} allowDeselect={false} value={String(newEx.days)} onChange={(v) => setNewEx({ ...newEx, days: Number(v) })} data={[0, 1, 7, 30].map((d) => ({ value: String(d), label: d ? t(d === 1 ? 'ai.suppress.days_one' : 'ai.suppress.days_other', { count: d }) : t('ai.suppress.forever') }))} />
+                  {EX_FIELDS.map(([k, label]) => (
+                    <TagsInput
+                      key={k}
+                      label={t(`ai.tuning.ex.${label}`)}
+                      description={t(`ai.tuning.ex.${label}Hint`)}
+                      value={newEx.match[k] ?? []}
+                      onChange={(v) => setNewEx({ ...newEx, match: { ...newEx.match, [k]: v } })}
+                    />
+                  ))}
+                  <MultiSelect label={t('ai.tuning.ex.policies')} description={t('ai.tuning.ex.policiesHint')} clearable searchable data={policyIds} value={newEx.policies} onChange={(v) => setNewEx({ ...newEx, policies: v })} />
+                </div>
+                <Button mt="sm" size="compact-sm" disabled={!exFilled} onClick={addException}>
+                  {t('ai.tuning.ex.add')}
+                </Button>
+                {!exFilled && <p className={fw.text}>{t('ai.tuning.ex.needMatch')}</p>}
+              </div>
+            )}
           </section>
 
           <section className={fw.item}>

@@ -21,7 +21,7 @@ import { z } from 'zod';
 import { FwErrorBox } from '@/components/firewall/parts';
 import { PolicyForm } from '@/components/firewall/PolicyForm';
 import { useFwPolicies, useProjects } from '@/components/firewall/useFirewall';
-import { exclusionFrom, FwRequestError } from '@/config/firewall';
+import { exclusionFrom, FwRequestError, mergeExclusion } from '@/config/firewall';
 
 // set by "Exclude here" on the Events page
 const searchSchema = z.object({
@@ -43,7 +43,7 @@ const RouteComponent = () => {
   if (!item) return <FwErrorBox error={new FwRequestError(404, 'not_found')} />;
   const suggested = exclusionFrom(search);
   const initial = suggested
-    ? { ...item.policy, waf: { ...item.policy.waf, exclusions: [...(item.policy.waf.exclusions ?? []), suggested] } }
+    ? { ...item.policy, waf: { ...item.policy.waf, exclusions: mergeExclusion(item.policy.waf.exclusions ?? [], suggested) } }
     : item.policy;
   return <PolicyForm key={`${id}@${item.rev}`} initial={initial} rev={item.rev} usedBy={item.usedBy} startTab={suggested ? 'exclusions' : 'general'} dirty={!!suggested} project={item.project} projects={projects} />;
 };

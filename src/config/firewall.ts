@@ -440,6 +440,24 @@ export const exclusionFrom = (p: { rule?: number; target?: string; path?: string
   };
 };
 
+/**
+ * Adds an exclusion to a policy's list, merging into one that already has the
+ * same id instead of appending a duplicate (which the engine rejects as "the
+ * id is used twice"). Excluding the same rule again then just adds its target
+ * to the existing exclusion, keeping that exclusion's scope.
+ */
+export const mergeExclusion = (list: Exclusion[], add: Exclusion): Exclusion[] => {
+  const idx = list.findIndex((x) => x.id === add.id);
+  if (idx < 0) return [...list, add];
+  const uniq = <T,>(a?: T[], b?: T[]): T[] | undefined => {
+    const merged = Array.from(new Set([...(a ?? []), ...(b ?? [])]));
+    return merged.length ? merged : undefined;
+  };
+  const ex = list[idx];
+  const merged: Exclusion = { ...ex, rules: uniq(ex.rules, add.rules), tags: uniq(ex.tags, add.tags), targets: uniq(ex.targets, add.targets) };
+  return list.map((x, i) => (i === idx ? merged : x));
+};
+
 // what an exclusion can name; a rule that matched anywhere else cannot be narrowed to a field
 const COLLECTIONS = ['ARGS', 'ARGS_GET', 'ARGS_POST', 'ARGS_NAMES', 'REQUEST_COOKIES', 'REQUEST_HEADERS'];
 export const targetOf = (f: Finding): string | undefined => {

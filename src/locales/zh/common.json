@@ -2132,7 +2132,29 @@
       "historyBy": "由 {{by}}",
       "historyReason": "{{reason}}",
       "removeExceptionTitle": "移除例外",
-      "removeExceptionConfirm": "移除例外 {{id}}？保存后生效。"
+      "removeExceptionConfirm": "移除例外 {{id}}？保存后生效。",
+      "ex": {
+        "title": "添加例外",
+        "hint": "Define an exception by hand, like a Coraza exclusion: fill any of the fields below (each takes one value or several). It is added to the list and applied when you save.",
+        "action": "操作",
+        "expires": "过期",
+        "path": "路径",
+        "pathHint": "Request path (regex)",
+        "parameter": "参数名",
+        "parameterHint": "Parameter name (regex)",
+        "value": "参数值",
+        "valueHint": "Parameter value (regex)",
+        "client": "客户端",
+        "clientHint": "Address or network",
+        "country": "国家/地区",
+        "countryHint": "Two-letter ISO code",
+        "policies": "策略",
+        "policiesHint": "Empty = every policy",
+        "add": "添加例外",
+        "needMatch": "请至少填写上面一个字段。",
+        "actionHint": "What AI Shield does",
+        "expiresHint": "When it stops applying"
+      }
     },
     "engine": {
       "unreachable": "无法访问",

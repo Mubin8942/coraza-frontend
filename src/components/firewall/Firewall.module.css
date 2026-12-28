@@ -508,3 +508,20 @@
   font-weight: 400;
   color: var(--c-ink-1);
 }
+
+/* AI Shield tuning: the flexible exception builder */
+.exBuilder {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-rule);
+}
+.exBuilderHead {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.exGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px 14px;
+}

@@ -22,7 +22,7 @@ import { accessOf, ROLE_PERMISSIONS } from '@/config/access';
 
 // @ts-expect-error the console server is plain JavaScript
 import { PERMISSIONS } from '../../server/roles.mjs';
-import { crsChoices, exclusionFrom, type Finding, targetOf } from './firewall';
+import { crsChoices, exclusionFrom, type Finding, mergeExclusion, targetOf } from './firewall';
 
 const list = (...v: object[]) => ({ total: v.length, items: v.map((value) => ({ value })) });
 
@@ -54,6 +54,18 @@ describe('an exclusion from an event', () => {
       id: 'rule-942100', rules: [942100], targets: ['ARGS:q'], scope: { path: '/s', methods: ['POST'] },
     });
     expect(exclusionFrom({})).toBeNull();
+  });
+
+  it('appends an exclusion with a new id, and merges one that is already there', () => {
+    const a = { id: 'rule-941100', rules: [941100], targets: ['ARGS:field1'], scope: { path: '/a' } };
+    const b = { id: 'rule-941110', rules: [941110], scope: { path: '/a' } };
+    // a new id is appended
+    expect(mergeExclusion([a], b)).toEqual([a, b]);
+    // the same id merges its rule and target into the existing one, keeping its scope
+    const again = { id: 'rule-941100', rules: [941100], targets: ['ARGS:field2'], scope: { path: '/other' } };
+    expect(mergeExclusion([a], again)).toEqual([{ id: 'rule-941100', rules: [941100], targets: ['ARGS:field1', 'ARGS:field2'], scope: { path: '/a' } }]);
+    // a duplicate rule and target are not added twice
+    expect(mergeExclusion([a], a)).toEqual([a]);
   });
 });
 
