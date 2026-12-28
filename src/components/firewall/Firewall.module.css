@@ -502,3 +502,9 @@
   color: var(--c-ink-2);
 }
 .histReason::before { content: " — "; color: var(--c-ink-3); }
+
+.histMain {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--c-ink-1);
+}

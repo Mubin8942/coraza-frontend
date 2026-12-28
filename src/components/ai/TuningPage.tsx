@@ -149,7 +149,7 @@ export const TuningPage = () => {
             {(draft.exceptions ?? []).map((e) => (
               <div key={e.id} className={fw.histItem}>
                 <div className={fw.histTop}>
-                  <strong>{cap(t(`ai.action.${e.action}`))} · {matchText(e)}</strong>
+                  <span className={fw.histMain}>{cap(t(`ai.action.${e.action}`))} · {matchText(e)}</span>
                   {canEdit && (
                     <Button size="compact-xs" variant="subtle" color="red" onClick={() => removeException(e.id)}>
                       {t('ai.remove')}
@@ -196,7 +196,7 @@ export const TuningPage = () => {
             {history.map((h) => (
               <div key={`${h.revision}-${h.at}`} className={fw.histItem}>
                 <div className={fw.histTop}>
-                  <strong>{cap(h.summary)}</strong>
+                  <span className={fw.histMain}>{cap(h.summary)}</span>
                   <span className={fw.histWhen}>{new Date(h.at).toLocaleString('en-GB', { hour12: false })}</span>
                 </div>
                 <div className={fw.histMeta}>
