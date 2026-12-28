@@ -74,15 +74,15 @@ stages:
   tags:
     - $BUILDER
   script:
-    - git clone -b $CI_COMMIT_BRANCH https://$HELM_GIT_ACCESS_TOKEN@$HELM_REPO_GIT_URL $CI_PROJECT_NAMESPACE-helm-chart
-    - cd $CI_PROJECT_NAMESPACE-helm-chart
+    - git clone -b $CI_COMMIT_BRANCH https://$HELM_GIT_ACCESS_TOKEN@$HELM_REPO_GIT_URL $PROJECT_NAME-helm-chart
+    - cd $PROJECT_NAME-helm-chart
     - sed -i "s/apifwFrontend:.*/apifwBackend:\ $TAG/g" values-$CI_COMMIT_BRANCH.yaml
     - git config --local user.email $GITLAB_USER_EMAIL
     - git config --local user.name $GITLAB_USER_LOGIN
     - git commit -am "Update image of $CI_PROJECT_NAME with $TAG. Commit Message:- $CI_COMMIT_MESSAGE"
     - git push origin $CI_COMMIT_BRANCH
   after_script:
-    - rm -rf $CI_PROJECT_NAMESPACE-helm-chart
+    - rm -rf $PROJECT_NAME-helm-chart
 
 build:
   extends: .build_template
