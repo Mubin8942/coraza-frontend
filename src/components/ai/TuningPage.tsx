@@ -17,6 +17,7 @@
 // AI Shield's Tuning: whether and how it inspects, at which confidence it
 // blocks, per policy; the exceptions made to it; what it never sees.
 import { Button, Select, Switch, Textarea, TextInput } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,8 @@ import { aiError, refreshAiShield, useAiHistory, useAiSettings } from './useAiSh
 
 const lines = (v?: string[]) => (v ?? []).join('\n');
 const listOf = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+// A heading in sentence case: the first letter upper, the rest as written.
+const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 // The match conditions in the firewall pages' own words.
 const MATCH_LABEL: Record<string, string> = { url: 'path', param_name: 'parameter', param_value: 'value', source_ip: 'client', country: 'country' };
 const matchText = (e: AiException) =>
@@ -64,7 +67,14 @@ export const TuningPage = () => {
   const canEdit = access.edit;
   const policy = (id: string) => draft.policies?.[id] ?? {};
   const setPolicy = (id: string, p: { mode?: AiMode; confidence?: Threshold }) => setDraft({ ...draft, policies: { ...draft.policies, [id]: { ...policy(id), ...p } } });
-  const removeException = (id: string) => setDraft({ ...draft, exceptions: (draft.exceptions ?? []).filter((e) => e.id !== id) });
+  const removeException = (id: string) =>
+    modals.openConfirmModal({
+      title: t('ai.tuning.removeExceptionTitle'),
+      children: t('ai.tuning.removeExceptionConfirm', { id }),
+      labels: { confirm: t('ai.remove'), cancel: t('firewall.cancel') },
+      confirmProps: { color: 'red' },
+      onConfirm: () => setDraft((d) => ({ ...d, exceptions: (d.exceptions ?? []).filter((e) => e.id !== id) })),
+    });
 
   const save = async () => {
     if (!data) return;
@@ -139,7 +149,7 @@ export const TuningPage = () => {
             {(draft.exceptions ?? []).map((e) => (
               <div key={e.id} className={fw.histItem}>
                 <div className={fw.histTop}>
-                  <strong>{t(`ai.action.${e.action}`)} · {matchText(e)}</strong>
+                  <strong>{cap(t(`ai.action.${e.action}`))} · {matchText(e)}</strong>
                   {canEdit && (
                     <Button size="compact-xs" variant="subtle" color="red" onClick={() => removeException(e.id)}>
                       {t('ai.remove')}
@@ -186,7 +196,7 @@ export const TuningPage = () => {
             {history.map((h) => (
               <div key={`${h.revision}-${h.at}`} className={fw.histItem}>
                 <div className={fw.histTop}>
-                  <strong>{h.summary}</strong>
+                  <strong>{cap(h.summary)}</strong>
                   <span className={fw.histWhen}>{new Date(h.at).toLocaleString('en-GB', { hour12: false })}</span>
                 </div>
                 <div className={fw.histMeta}>

@@ -432,6 +432,17 @@ export const createAppsec = (cfg, deps) => {
       const cur = await current();
       if (b?.revision !== undefined && String(b.revision) !== cur.revision) throw new FwError(409, 'conflict', cur.revision);
       const list = exceptionsOf(cur.settings);
+      // An exception that already does the same thing (same action, match and
+      // policies) is not added again: the existing one is returned, so adding
+      // the same suppression twice does not pile up duplicates.
+      const normMatch = (m) =>
+        JSON.stringify(Object.entries(m || {}).sort().map(([k, v]) => [k, [...(Array.isArray(v) ? v : [v])].sort()]));
+      const normPol = (p) => JSON.stringify([...(p || [])].sort());
+      const want = b?.exception || {};
+      const same = list.find(
+        (e) => e.action === want.action && normMatch(e.match) === normMatch(want.match) && normPol(e.policies) === normPol(want.policies),
+      );
+      if (same) return { exception: same, revision: cur.revision };
       const id = b?.exception?.id || `x-${randomBytes(4).toString('hex')}`;
       const exception = validateException(
         { ...b?.exception, id, by: s.name.slice(0, 120), at: new Date(now()).toISOString() },

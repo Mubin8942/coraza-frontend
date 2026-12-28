@@ -2130,7 +2130,9 @@
       "history": "Verlauf",
       "noHistory": "Noch keine Änderungen.",
       "historyBy": "von {{by}}",
-      "historyReason": "{{reason}}"
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "Ausnahme entfernen",
+      "removeExceptionConfirm": "Ausnahme {{id}} entfernen? Wirkt nach dem Speichern."
     },
     "engine": {
       "unreachable": "Nicht erreichbar",

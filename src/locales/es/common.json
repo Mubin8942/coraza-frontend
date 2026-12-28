@@ -2130,7 +2130,9 @@
       "history": "Historial",
       "noHistory": "Aún no hay cambios.",
       "historyBy": "por {{by}}",
-      "historyReason": "{{reason}}"
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "Eliminar excepción",
+      "removeExceptionConfirm": "¿Eliminar la excepción {{id}}? Se aplica al guardar."
     },
     "engine": {
       "unreachable": "Inalcanzable",

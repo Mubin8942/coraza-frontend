@@ -2130,7 +2130,9 @@
       "history": "历史",
       "noHistory": "尚无更改。",
       "historyBy": "由 {{by}}",
-      "historyReason": "{{reason}}"
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "移除例外",
+      "removeExceptionConfirm": "移除例外 {{id}}？保存后生效。"
     },
     "engine": {
       "unreachable": "无法访问",

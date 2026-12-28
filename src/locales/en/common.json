@@ -2130,7 +2130,9 @@
       "history": "History",
       "noHistory": "No changes yet.",
       "historyBy": "by {{by}}",
-      "historyReason": "{{reason}}"
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "Remove exception",
+      "removeExceptionConfirm": "Remove exception {{id}}? It takes effect when you save."
     },
     "engine": {
       "unreachable": "Unreachable",

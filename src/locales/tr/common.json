@@ -2130,7 +2130,9 @@
       "history": "Geçmiş",
       "noHistory": "Henüz değişiklik yok.",
       "historyBy": "{{by}} tarafından",
-      "historyReason": "{{reason}}"
+      "historyReason": "{{reason}}",
+      "removeExceptionTitle": "İstisnayı kaldır",
+      "removeExceptionConfirm": "{{id}} istisnası kaldırılsın mı? Kaydedince uygulanır."
     },
     "engine": {
       "unreachable": "Ulaşılamıyor",
