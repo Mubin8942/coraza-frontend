@@ -58,6 +58,13 @@ COPY --from=engine --chmod=0555 /opt/apifw/crs /opt/apifw/crs
 # the CRS signing key, for CRS_SYNC_ENABLED (verified when the engine image was built)
 COPY --from=engine --chmod=0444 /opt/apifw/crs-key.asc /opt/apifw/crs-key.asc
 ENV APIFWCTL_PATH=/usr/local/bin/apifwctl APIFW_CRS_DIR=/opt/apifw/crs
+# Robi proxy CA (optional): the console runs apifwctl (Go) at runtime to check
+# and fetch the latest CRS release over HTTPS (the "Console (policy checker)"
+# schedule), so its trust store must include the corporate TLS-proxy CA. Append
+# to the bundle Go reads; must be root, so before USER. [t] -> no-op without a cert.
+COPY robi-proxy-ca.cr[t] /usr/local/share/ca-certificates/
+RUN [ -e /usr/local/share/ca-certificates/robi-proxy-ca.crt ] \
+      && cat /usr/local/share/ca-certificates/robi-proxy-ca.crt >> /etc/ssl/certs/ca-certificates.crt || true
 # numeric uid of the image's "node" user, so Kubernetes runAsNonRoot can verify it
 USER 1000:1000
 # The policy checker must work as the user the console runs as: compile a
