@@ -43,6 +43,13 @@ FROM ${ENGINE_IMAGE} AS engine
 # "node" user on port 8080, like the nginx image it replaces; the code
 # stays owned by root, so the process cannot modify it.
 FROM node:22-alpine
+# Harden the runtime image: apply the latest Alpine package patches, and remove
+# the npm CLI and corepack -- the console only ever runs `node server/index.mjs`
+# and ships no runtime npm dependencies, so npm/npx/corepack are dead weight that
+# only drag in CVEs (cross-spawn, tar, brace-expansion, sigstore, ...).
+RUN apk --no-cache upgrade || true; \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
 # Explicit modes: the CI checkout can be owner-only (0600, root), which uid
