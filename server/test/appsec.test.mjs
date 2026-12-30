@@ -82,6 +82,13 @@ describe('AI Shield settings', () => {
     for (const p of ['(?=a)', '(?<!a)b', '(a)\\1', '', 'x'.repeat(513)]) assert.equal(patternOk(p), false, p);
   });
 
+  it('refuses a catastrophic-backtracking (ReDoS) pattern but keeps safe repeats', () => {
+    // nested open-ended quantifiers would freeze the console's RegExp
+    for (const p of ['(a+)+', '(a*)*', '(.*)*', '(a+)*', '([a-z]+)+$', '(a{1,}){2,}']) assert.equal(patternOk(p), false, p);
+    // a single open-ended quantifier, incl. over a group or class, is linear and allowed
+    for (const p of ['(a|b)*', '(ab)+', '[a-z]+', 'a+b+', '^/api/v1/.*$', '(ab){2,4}']) assert.equal(patternOk(p), true, p);
+  });
+
   it('matches an exception against what an event keeps of the request', () => {
     const ev = { request: { path: '/api/v1/search' }, ai: { parameter: 'q', sample: '<script>' }, source: { ip: '10.1.2.3' }, policy: { id: 'selfcare+partner' } };
     const ex = (match, policies) => exceptionMatches(validateException({ id: 'p', action: 'accept', match }).match, policies, ev);

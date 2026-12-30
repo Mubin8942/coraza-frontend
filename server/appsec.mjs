@@ -60,6 +60,7 @@ const REPORT_MAX = 2000;
 const MAX_EXCEPTIONS = 500;
 const MAX_LIST = 100;
 const MAX_PATTERN = 512;
+const MAX_VALUE = 2048; // longest event value a pattern is tested against
 // how far back an exception's preview looks, and how many events it reads
 const PREVIEW_DAYS = 7;
 const PREVIEW_SIZE = 5000;
@@ -79,13 +80,56 @@ export const sourceOk = (s) => {
   return /^\d{1,3}$/.test(mask) && Number(mask) <= (v === 4 ? 32 : 128);
 };
 
+// Length of an open-ended quantifier (* + {n,}) at s[i], or 0 if there is none
+// there. {n} and {n,m} are bounded and do not count.
+const unboundedAt = (s, i) => {
+  const c = s[i];
+  if (c === '*' || c === '+') return 1;
+  const m = c === '{' ? /^\{\d*,\}/.exec(s.slice(i)) : null;
+  return m ? m[0].length : 0;
+};
+
+/**
+ * Rejects a pattern whose backtracking can blow up: an open-ended quantifier
+ * applied to a group that itself holds an open-ended quantifier, e.g. (a+)+ or
+ * (.*)* . The bridge runs patterns with RE2 (linear time); the console compiles
+ * them with the backtracking RegExp, so a crafted tuning pattern could freeze
+ * it (ReDoS). Character classes and escapes are skipped so [a-z]+ stays legal.
+ */
+const safePattern = (s) => {
+  const stack = []; // whether each open group's body holds an open-ended quantifier
+  let body = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\') { i += 1; continue; }
+    if (c === '[') { // skip a character class
+      i += 1; if (s[i] === '^') i += 1; if (s[i] === ']') i += 1;
+      while (i < s.length && s[i] !== ']') { if (s[i] === '\\') i += 1; i += 1; }
+      continue;
+    }
+    if (c === '(') { stack.push(body); body = false; continue; }
+    if (c === ')') {
+      const inner = body;
+      const q = unboundedAt(s, i + 1);
+      body = stack.pop() || false;
+      if (q) { if (inner) return false; body = true; i += q; } // group is itself an open-ended repeat
+      continue;
+    }
+    const q = unboundedAt(s, i);
+    if (q) { body = true; i += q - 1; }
+  }
+  return true;
+};
+
 /**
  * A pattern the bridge and the agent will take: a regular expression without
- * lookaround or backreferences, which the bridge's (RE2) refuses.
+ * lookaround or backreferences (which the bridge's RE2 refuses) and without a
+ * catastrophic-backtracking shape (which would hang the console's RegExp).
  */
 export const patternOk = (s) => {
   if (typeof s !== 'string' || !s || s.length > MAX_PATTERN) return false;
   if (/\(\?<?[=!]|\\[1-9]/.test(s)) return false;
+  if (!safePattern(s)) return false;
   try {
     new RegExp(s);
     return true;
@@ -265,7 +309,9 @@ export const aiEventQuery = (q) => {
 /** Whether an exception would have matched an event, by what the event keeps of the request. */
 export const exceptionMatches = (match, policies, ev) => {
   if (policies?.length && !policies.includes(String(ev?.policy?.id || '').split('+')[0])) return false;
-  const any = (patterns, value) => !patterns || (value !== undefined && patterns.some((p) => new RegExp(p).test(String(value))));
+  // Cap the tested value: patterns are already validated (patternOk) against
+  // catastrophic backtracking, and a bounded input keeps even a linear match cheap.
+  const any = (patterns, value) => !patterns || (value !== undefined && patterns.some((p) => new RegExp(p).test(String(value).slice(0, MAX_VALUE))));
   if (!any(match.url, ev?.request?.path)) return false;
   if (!any(match.param_name, ev?.ai?.parameter)) return false;
   if (!any(match.param_value, ev?.ai?.sample)) return false;
@@ -355,7 +401,7 @@ export const createAppsec = (cfg, deps) => {
     }
     const one = async (address) => {
       try {
-        const r = await request(`${bridgeBase(address)}/status`, { timeoutMs: 3000 });
+        const r = await request(`${bridgeBase(address)}/status`, { timeoutMs: 3000, headers: fw.appsecToken ? { authorization: `Bearer ${fw.appsecToken}` } : {} });
         if (r.status !== 200 || !isObject(r.data)) throw new Error(`HTTP ${r.status}`);
         const d = r.data;
         return {

@@ -64,7 +64,7 @@ const CSP = [
 /**
  * cfg: {
  *   basePath, adminUrl, adminKey, allowApiKeyPassthrough, sessionSecret,
- *   sessionTtlSec, cookieSecure, localLogin, trustProxy, logger, appVersion,
+ *   sessionTtlSec, cookieSecure, localLogin, trustProxyHops, logger, appVersion,
  *   firewall (see firewall.mjs)
  * }
  * deps: { store, files, azure (AzureOidc|null), now, connections (connections.mjs, which keeps adminUrl, adminKey and firewall up to date), clusters (clusters.mjs) }
@@ -109,10 +109,14 @@ export const createApp = (cfg, deps) => {
     res.writeHead(302, h).end();
   };
   const clientIp = (req) => {
-    if (cfg.trustProxy) {
-      // the reverse proxy appends the peer it saw; the last hop is trustworthy
+    const hops = cfg.trustProxyHops | 0;
+    if (hops > 0) {
+      // Trust only `hops` appended proxies: the hop-th entry from the right is
+      // the address the nearest trusted proxy saw. A client that pre-fills
+      // X-Forwarded-For only pushes its spoofed values further left, where they
+      // are never read. With no trusted proxy (hops 0) the socket peer is used.
       const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
-      if (xff.length) return xff[xff.length - 1];
+      if (xff.length >= hops) return xff[xff.length - hops];
     }
     return req.socket.remoteAddress || 'unknown';
   };
@@ -158,7 +162,7 @@ export const createApp = (cfg, deps) => {
       } catch {
         return false;
       }
-      const fwdHost = cfg.trustProxy ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim() : '';
+      const fwdHost = cfg.trustProxyHops > 0 ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim() : '';
       if (host !== req.headers.host && host !== fwdHost) return false;
     }
     return true;
@@ -249,6 +253,8 @@ export const createApp = (cfg, deps) => {
       if (!deps.azure || !isValidId('azure', p.sub)) return null;
       // removed by an administrator: back to "waiting for activation"
       const rec = await getRecord('azure', p.sub);
+      // signed out (or otherwise invalidated) since this session was issued
+      if ((rec?.version || 1) !== (p.ver || 1)) return null;
       return {
         name: p.sub,
         source: 'azure',
@@ -291,7 +297,7 @@ export const createApp = (cfg, deps) => {
     const displayName = String(who.displayName || '').slice(0, 128);
     const s = await getSettings();
     // with approval on, the role is only pre-selected; the account stays inactive
-    const fresh = { username: id, source: 'azure', role: s.defaultRole, active: !s.requireApproval, displayName, oid: who.oid || '', createdAt: at, updatedAt: at, lastLoginAt: at };
+    const fresh = { username: id, source: 'azure', role: s.defaultRole, active: !s.requireApproval, displayName, oid: who.oid || '', version: 1, createdAt: at, updatedAt: at, lastLoginAt: at };
     if (await deps.store.put('azure', fresh, { ifAbsent: true })) {
       log({ event: 'user_registered', source: 'azure', user: id });
       forget('azure', id);
@@ -302,6 +308,19 @@ export const createApp = (cfg, deps) => {
     await deps.store.put('azure', next);
     forget('azure', id);
     return withAccess(next);
+  };
+
+  // Invalidate the signed session server-side by raising the user's version, so
+  // the stateless cookie no longer verifies (readSession checks ver). Used on
+  // sign-out; this ends every session that user has, on every device.
+  const bumpVersion = async (s) => {
+    const kind = s.source === 'azure' ? 'azure' : 'local';
+    const rec = await getRecord(kind, s.name, { fresh: true });
+    if (!rec) return;
+    const next = { ...rec, version: (rec.version || 1) + 1 };
+    if (kind === 'local') await deps.store.putUser(next);
+    else await deps.store.put('azure', next);
+    forget(kind, s.name);
   };
 
   // ---------- user management (administrators only) ----------
@@ -531,7 +550,10 @@ export const createApp = (cfg, deps) => {
     if (sub === '/logout' && req.method === 'POST') {
       if (!sameOrigin(req)) return json(res, 403, { error: 'forbidden' });
       const s = await getSession(req).catch(() => null);
-      if (s) log({ event: 'logout', user: s.name, ip: clientIp(req) });
+      if (s) {
+        await bumpVersion(s).catch(() => {}); // invalidate the token server-side
+        log({ event: 'logout', user: s.name, ip: clientIp(req) });
+      }
       res.writeHead(204, { 'set-cookie': clearCookie(SESSION_COOKIE), 'cache-control': 'no-store' }).end();
       return;
     }
@@ -573,7 +595,7 @@ export const createApp = (cfg, deps) => {
         if (!domainAllowed(id, (await getSettings()).allowedDomains)) return fail('azure_forbidden', 'e-mail domain not allowed');
         const rec = await recordAzureSignIn(id, who);
         log({ event: 'login', source: 'azure', user: id, active: rec.active, role: rec.role, ip: clientIp(req) });
-        return redirect(res, `${base}/`, [clear, await sessionCookie({ sub: id, src: 'azure' })]);
+        return redirect(res, `${base}/`, [clear, await sessionCookie({ sub: id, src: 'azure', ver: rec.version || 1 })]);
       } catch (e) {
         if (e instanceof OidcError) return fail(e.code === 'forbidden' ? 'azure_forbidden' : 'azure_failed', e.message);
         throw e;
@@ -717,7 +739,10 @@ export const createApp = (cfg, deps) => {
     const key = req.headers['x-api-key'];
     if (cfg.allowApiKeyPassthrough && typeof key === 'string' && key) {
       if (!cfg.adminUrl) return noGateway();
-      // scripts that already hold the admin key keep working; APISIX checks it
+      // Opt-in (API_KEY_PASSTHROUGH): scripts that already hold the admin key
+      // keep working and APISIX checks it, but the console's RBAC does not apply
+      // -- so record the call for audit. Off by default.
+      log({ event: 'api_key_passthrough', method: req.method, path: pathname, ip: clientIp(req) });
       return proxyAdmin(req, res, { target: cfg.adminUrl, pathAndQuery: pathname + search, apiKey: key, clientIp: clientIp(req) });
     }
     return json(res, 401, { error_msg: 'sign-in required' });
