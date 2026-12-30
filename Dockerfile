@@ -43,12 +43,13 @@ FROM ${ENGINE_IMAGE} AS engine
 # "node" user on port 8080, like the nginx image it replaces; the code
 # stays owned by root, so the process cannot modify it.
 FROM node:22-alpine
-# Harden the runtime image: apply the latest Alpine package patches, and remove
-# the npm CLI and corepack -- the console only ever runs `node server/index.mjs`
-# and ships no runtime npm dependencies, so npm/npx/corepack are dead weight that
-# only drag in CVEs (cross-spawn, tar, brace-expansion, sigstore, ...).
-RUN apk --no-cache upgrade || true; \
-    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+# Remove the npm CLI and corepack -- the console only ever runs
+# `node server/index.mjs` and ships no runtime npm dependencies, so npm/npx/
+# corepack are dead weight that only drag in CVEs (cross-spawn, tar,
+# brace-expansion, sigstore, ...). The Alpine package upgrade is done lower down,
+# AFTER the proxy CA is installed: behind the TLS proxy apk cannot reach the
+# mirror until it trusts that CA.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
@@ -71,7 +72,8 @@ ENV APIFWCTL_PATH=/usr/local/bin/apifwctl APIFW_CRS_DIR=/opt/apifw/crs
 # to the bundle Go reads; must be root, so before USER. [t] -> no-op without a cert.
 COPY robi-proxy-ca.cr[t] /usr/local/share/ca-certificates/
 RUN [ -e /usr/local/share/ca-certificates/robi-proxy-ca.crt ] \
-      && cat /usr/local/share/ca-certificates/robi-proxy-ca.crt >> /etc/ssl/certs/ca-certificates.crt || true
+      && cat /usr/local/share/ca-certificates/robi-proxy-ca.crt >> /etc/ssl/certs/ca-certificates.crt || true; \
+    apk --no-cache upgrade || true
 # numeric uid of the image's "node" user, so Kubernetes runAsNonRoot can verify it
 USER 1000:1000
 # The policy checker must work as the user the console runs as: compile a
