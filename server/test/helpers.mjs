@@ -77,7 +77,7 @@ export const startApp = async (over = {}, depsOver = {}) => {
     sessionTtlSec: 8 * 3600,
     cookieSecure: true,
     localLogin: true,
-    trustProxy: true,
+    trustProxyHops: 1,
     logger: (e) => logs.push(e),
     ...over,
   };

@@ -442,3 +442,53 @@ describe('Microsoft Entra ID sign-in', () => {
     await b.close();
   });
 });
+
+describe('security hardening', () => {
+  it('invalidates the session server-side on logout (F7)', async () => {
+    const a = await startApp();
+    try {
+      const { cookie } = await login(a.url);
+      assert.equal((await fetch(`${a.url}/ui/auth/me`, { headers: { cookie } })).status, 200);
+      assert.equal((await post(`${a.url}/ui/auth/logout`, '', { cookie })).status, 204);
+      // the cookie is unchanged on the client, but the server no longer accepts it
+      assert.equal((await fetch(`${a.url}/ui/auth/me`, { headers: { cookie } })).status, 401);
+    } finally {
+      await a.close();
+    }
+  });
+
+  it('rejects an X-API-KEY caller without a session unless passthrough is enabled (F3)', async () => {
+    const off = await startApp({ allowApiKeyPassthrough: false });
+    try {
+      assert.equal((await fetch(`${off.url}/apisix/admin/routes`, { headers: { 'x-api-key': ADMIN_KEY } })).status, 401);
+    } finally {
+      await off.close();
+    }
+    const on = await startApp({ allowApiKeyPassthrough: true });
+    try {
+      const r = await fetch(`${on.url}/apisix/admin/routes`, { headers: { 'x-api-key': ADMIN_KEY } });
+      assert.equal(r.status, 200);
+      assert.ok(on.logs.some((e) => e.event === 'api_key_passthrough'), 'the passthrough is audited');
+    } finally {
+      await on.close();
+    }
+  });
+
+  it('ignores a spoofed X-Forwarded-For unless a proxy hop is trusted (F2)', async () => {
+    const none = await startApp({ trustProxyHops: 0 });
+    try {
+      await post(`${none.url}/ui/auth/login`, { username: 'admin', password: 'admin' }, { 'x-forwarded-for': '6.6.6.6' });
+      const ev = none.logs.find((e) => e.event === 'login');
+      assert.ok(ev && ev.ip !== '6.6.6.6', `spoofed XFF must be ignored, got ${ev?.ip}`);
+    } finally {
+      await none.close();
+    }
+    const one = await startApp({ trustProxyHops: 1 });
+    try {
+      await post(`${one.url}/ui/auth/login`, { username: 'admin', password: 'admin' }, { 'x-forwarded-for': '6.6.6.6' });
+      assert.equal(one.logs.find((e) => e.event === 'login')?.ip, '6.6.6.6');
+    } finally {
+      await one.close();
+    }
+  });
+});

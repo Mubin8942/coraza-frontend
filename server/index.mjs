@@ -22,7 +22,7 @@
 //
 //   APISIX_ADMIN_URL      (*) Admin API base URL, e.g. http://coraza-backend:9180
 //   APISIX_ADMIN_KEY      (*) Admin API key, never sent to browsers
-//   SESSION_SECRET        >= 32 chars, same on every replica (required in production)
+//   SESSION_SECRET        (*) >= 32 chars, same on every replica (required)
 //   CONSOLE_ENCRYPTION_KEY  >= 32 chars, encrypts the saved connections' secrets, same on every
 //                         replica (default: derived from SESSION_SECRET). When it changes, the
 //                         Admin API key and the event store's password must be entered again
@@ -34,9 +34,14 @@
 //   AZURE_ALLOWED_GROUPS  comma-separated group object IDs (optional)
 //   SESSION_TTL_HOURS     default 8
 //   COOKIE_SECURE         "false" only for plain-http local testing (default: true)
-//   API_KEY_PASSTHROUGH   "false" rejects X-API-KEY callers without a session (default: true)
+//   TRUST_PROXY_HOPS      reverse-proxy hops to trust for the client IP; 0 = none, use the
+//                         socket peer (default). Behind a proxy that appends the client
+//                         (e.g. Traefik), set 1. A spoofable X-Forwarded-For is ignored.
+//   API_KEY_PASSTHROUGH   "true" lets X-API-KEY callers reach the gateway without a session,
+//                         skipping the console's RBAC and audit (default: false)
 //   ENGINE_STATUS_URL     (*) status port of the Coraza engines, e.g. http://coraza-engine:9465 (headless service)
 //   APPSEC_STATUS_URL     (*) admin port of AI Shield's bridges, e.g. http://coraza-appsec:9467 (headless service)
+//   APPSEC_STATUS_TOKEN   bearer token for the bridge's /status, if the bridge requires one (optional)
 //   OPENSEARCH_URL        (*) security events, e.g. https://coraza-opensearch:9200 (optional)
 //   OPENSEARCH_USER / OPENSEARCH_PASSWORD
 //   OPENSEARCH_CA_FILE    PEM file to verify OpenSearch with
@@ -55,7 +60,6 @@
 //   LOG_FILE              also write every log line to this file (a volume)
 //   LOG_HTTP              "false" leaves out the line logged for each API call (default: on)
 //   TZ                    time zone of the log's times, e.g. Asia/Dhaka
-import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
@@ -82,11 +86,11 @@ const die = (msg) => {
 
 const encryptionKey = env.CONSOLE_ENCRYPTION_KEY || env.SESSION_SECRET || '';
 if (env.CONSOLE_ENCRYPTION_KEY && env.CONSOLE_ENCRYPTION_KEY.length < 32) die('CONSOLE_ENCRYPTION_KEY must be at least 32 characters');
-let sessionSecret = env.SESSION_SECRET;
-if (!sessionSecret) {
-  sessionSecret = randomBytes(32).toString('hex');
-  log({ event: 'warning', msg: 'SESSION_SECRET not set: using a random one; sessions end on restart and do not work across replicas' });
-} else if (sessionSecret.length < 32) die('SESSION_SECRET must be at least 32 characters');
+// Required in every environment: without it sessions could be forged or would
+// silently reset on restart and never work across replicas. No random fallback.
+const sessionSecret = env.SESSION_SECRET;
+if (!sessionSecret) die('SESSION_SECRET is required (at least 32 characters, the same on every replica)');
+if (sessionSecret.length < 32) die('SESSION_SECRET must be at least 32 characters');
 
 const localLogin = flag(env.LOCAL_LOGIN, true);
 const azureVars = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_REDIRECT_URI'];
@@ -120,6 +124,9 @@ else {
 const firewall = {
   engineUrl: env.ENGINE_STATUS_URL || '',
   appsecUrl: env.APPSEC_STATUS_URL || '',
+  // sent as a bearer token to the bridge's /status when it requires one
+  // (APIFW_APPSEC_ADMIN_TOKEN on the bridge); empty when the bridge is open
+  appsecToken: env.APPSEC_STATUS_TOKEN || '',
   apifwctl: env.APIFWCTL_PATH || '',
   crsDir: env.APIFW_CRS_DIR || '',
   opensearch: env.OPENSEARCH_URL
@@ -165,16 +172,24 @@ if (localLogin && (await untilStored(() => ensureBootstrapUser(store)))) {
   log({ event: 'bootstrap', msg: 'created local account "admin" (password must be changed at first sign-in)' });
 }
 
+// Reverse-proxy hops to trust for the client IP. Default 0: trust nothing, use
+// the socket peer, so a client-supplied X-Forwarded-For cannot spoof the source
+// (which the Central token's source allow-list depends on). Behind a proxy that
+// appends the client (e.g. Traefik), set TRUST_PROXY_HOPS=1.
+const trustProxyHops = env.TRUST_PROXY_HOPS != null && env.TRUST_PROXY_HOPS !== ''
+  ? Math.max(0, Math.trunc(Number(env.TRUST_PROXY_HOPS)) || 0)
+  : (flag(env.TRUST_PROXY, false) ? 1 : 0);
+
 const cfg = {
   basePath: '/ui',
   adminUrl: env.APISIX_ADMIN_URL || '',
   adminKey: env.APISIX_ADMIN_KEY || '',
-  allowApiKeyPassthrough: flag(env.API_KEY_PASSTHROUGH, true),
+  allowApiKeyPassthrough: flag(env.API_KEY_PASSTHROUGH, false),
   sessionSecret,
   sessionTtlSec: Math.round(Number(env.SESSION_TTL_HOURS || 8) * 3600),
   cookieSecure: flag(env.COOKIE_SECURE, true),
   localLogin,
-  trustProxy: flag(env.TRUST_PROXY, true),
+  trustProxyHops,
   logger: log,
   httpLog: flag(env.LOG_HTTP, true),
   appVersion: (env.APP_VERSION || '').slice(0, 40),
