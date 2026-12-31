@@ -81,7 +81,7 @@ const pickEncoding = (accept = '') => {
 };
 
 /** rel: path below the base path, without leading slash ('' for index). */
-export const serveStatic = (files, req, res, rel) => {
+export const serveStatic = (files, req, res, rel, nonce) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { allow: 'GET, HEAD' }).end();
     return;
@@ -104,6 +104,17 @@ export const serveStatic = (files, req, res, rel) => {
     vary: 'Accept-Encoding',
   };
   if (isIndex) headers['cache-control'] = 'no-store';
+  // index.html carries a per-request CSP nonce: patch the placeholder and send
+  // it uncompressed (the body now varies per request, so the cached br/gz
+  // bodies and the etag no longer apply). Everything else is served as built.
+  if (isIndex && nonce) {
+    const buf = Buffer.from(entry.buf.toString('utf8').replaceAll('__CSP_NONCE__', nonce), 'utf8');
+    delete headers.etag;
+    headers['content-length'] = buf.length;
+    res.writeHead(200, headers);
+    res.end(req.method === 'HEAD' ? undefined : buf);
+    return;
+  }
   if (req.headers['if-none-match'] === entry.etag && !isIndex) {
     res.writeHead(304, headers).end();
     return;

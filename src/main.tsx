@@ -27,6 +27,7 @@ import { ModalsProvider } from '@mantine/modals';
 import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { ConfigProvider as AntdCspProvider } from 'antd';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
@@ -37,20 +38,53 @@ import { theme } from './config/theme';
 // Find out how this console signs in before routes start loading data
 void initAuth();
 
+// CSP nonce: the server stamps a per-request value into the index.html meta tag
+// and the matching Content-Security-Policy header. We hand it to the runtime
+// style injectors (Mantine, antd cssinjs) so their <style> elements carry the
+// nonce and are allowed without style-src 'unsafe-inline'. Empty in dev (vite
+// serves the raw placeholder), where there is no strict CSP.
+const nonceEl = document.querySelector<HTMLMetaElement>('meta[property="csp-nonce"]');
+const rawNonce = nonceEl?.nonce || nonceEl?.getAttribute('nonce') || '';
+// '' in dev (vite serves the raw placeholder; no strict CSP): the injectors then
+// stamp no nonce, which is correct there. In production the server substitutes a
+// real per-request value.
+const cspNonce = rawNonce && rawNonce !== '__CSP_NONCE__' ? rawNonce : '';
+
+// Stamp the nonce on every <style> element at creation time. Mantine and antd
+// take a nonce through their own props, but Monaco (the policy editor) injects
+// <style> for its theme/decorations and has no nonce option; stamping at
+// createElement -- before the element is appended -- lets those validate against
+// style-src 'nonce-...'. No-op in dev (empty nonce).
+if (cspNonce) {
+  const nativeCreateElement = document.createElement;
+  document.createElement = function createElementWithNonce(
+    this: Document,
+    ...args: Parameters<typeof nativeCreateElement>
+  ) {
+    const el = nativeCreateElement.apply(this, args);
+    if (typeof args[0] === 'string' && args[0].toLowerCase() === 'style') {
+      (el as HTMLElement).setAttribute('nonce', cspNonce);
+    }
+    return el;
+  } as typeof document.createElement;
+}
+
 // Render the app
 const rootElement = document.getElementById('root')!;
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
   root.render(
     <StrictMode>
-      <MantineProvider theme={theme}>
-        <Notifications position="top-right" autoClose={5000} limit={5} />
-        <QueryClientProvider client={queryClient}>
-          <ModalsProvider>
-            <RouterProvider router={router} />
-          </ModalsProvider>
-        </QueryClientProvider>
-      </MantineProvider>
+      <AntdCspProvider csp={{ nonce: cspNonce }}>
+        <MantineProvider theme={theme} getStyleNonce={() => cspNonce}>
+          <Notifications position="top-right" autoClose={5000} limit={5} />
+          <QueryClientProvider client={queryClient}>
+            <ModalsProvider>
+              <RouterProvider router={router} />
+            </ModalsProvider>
+          </QueryClientProvider>
+        </MantineProvider>
+      </AntdCspProvider>
     </StrictMode>
   );
 }

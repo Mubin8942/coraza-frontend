@@ -17,6 +17,7 @@
 // The console server: dashboard files, sign-in (local accounts and
 // Microsoft Entra ID) and the Admin API gateway. The browser never sees
 // the APISIX admin key: a signed-in session is turned into the key here.
+import { randomBytes } from 'node:crypto';
 import { adminSegments, editorRefusal, FIREWALL_RULE, redactFirewall, REFUSALS } from './admin-guard.mjs';
 import { createAppsec } from './appsec.mjs';
 import { createFirewall, FwError } from './firewall.mjs';
@@ -47,10 +48,16 @@ const USER_CACHE_MS = 5000;
 const MAX_USERS_LISTED = 5000;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-const CSP = [
+// style-src carries a per-request nonce (no 'unsafe-inline' for <style> elements,
+// which is what scanners flag) so Mantine's and antd's injected <style> are
+// allowed only with the matching nonce. style-src-attr keeps 'unsafe-inline' for
+// React/Mantine/antd inline style= attributes, which nonces cannot cover and
+// which pose no script-execution risk.
+const cspWith = (nonce) => [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
+  `style-src 'self' 'nonce-${nonce}'`,
+  "style-src-attr 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
@@ -89,8 +96,8 @@ export const createApp = (cfg, deps) => {
   const tokens = createTokens({ store: deps.store, now, log });
 
   // ---------- helpers ----------
-  const securityHeaders = (res) => {
-    res.setHeader('content-security-policy', CSP);
+  const securityHeaders = (res, nonce) => {
+    res.setHeader('content-security-policy', cspWith(nonce));
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('x-frame-options', 'DENY');
     res.setHeader('referrer-policy', 'same-origin');
@@ -824,7 +831,10 @@ export const createApp = (cfg, deps) => {
 
   // ---------- router ----------
   return async (req, res) => {
-    securityHeaders(res);
+    // Per-request CSP nonce: set on the header here and stamped into index.html
+    // (serveStatic) so inline <style> from Mantine/antd validate against it.
+    const nonce = randomBytes(16).toString('base64');
+    securityHeaders(res, nonce);
     let url;
     try {
       url = new URL(req.url, 'http://console.local');
@@ -865,7 +875,7 @@ export const createApp = (cfg, deps) => {
           return json(res, 400, { error: 'bad_request' });
         }
         if (rel.includes('\0') || rel.split('/').includes('..')) return json(res, 400, { error: 'bad_request' });
-        return serveStatic(deps.files, req, res, rel);
+        return serveStatic(deps.files, req, res, rel, nonce);
       }
       return json(res, 404, { error: 'not_found' });
     } catch (e) {
