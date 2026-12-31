@@ -172,7 +172,7 @@ const TokenEditor = ({ cur, onClose }: { cur?: CentralToken; onClose: () => void
               inputWrapperOrder={['label', 'input', 'description', 'error']}
               error={err('expiresAt')}
             />
-            <TagsInput inputWrapperOrder={['label', 'input', 'description', 'error']} label={t('admin.central.sources')} description={t('admin.central.sourcesHint')} value={sources} onChange={setSources} placeholder={sources.length ? '' : '10.20.0.0/16'} maxTags={20} splitChars={[',', ' ', ';']} error={err('sources')} />
+            <TagsInput inputWrapperOrder={['label', 'input', 'description', 'error']} label={t('admin.central.sources')} description={t('admin.central.sourcesHint')} value={sources} onChange={setSources} placeholder={sources.length ? '' : '192.0.2.0/24'} maxTags={20} splitChars={[',', ' ', ';']} error={err('sources')} />
           </div>
           <div className={table.note} style={{ marginTop: 0 }}>
             {t('admin.central.never')}

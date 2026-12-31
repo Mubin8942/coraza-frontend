@@ -1125,7 +1125,7 @@
         "generic": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
         "name": "Mit Buchstabe oder Ziffer beginnen; danach Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche (bis zu 40).",
         "expiresAt": "Wählen Sie ein neues Ablaufdatum.",
-        "sources": "Geben Sie Adressen wie 10.20.4.11 oder Netze wie 10.20.0.0/16 ein.",
+        "sources": "Geben Sie Adressen wie 192.0.2.11 oder Netze wie 192.0.2.0/24 ein.",
         "exists": "Ein Token mit diesem Namen gibt es bereits.",
         "too_many": "Es gibt bereits 20 Token. Widerrufen Sie zuerst eines.",
         "token_revoked": "Dieses Token wurde inzwischen widerrufen.",

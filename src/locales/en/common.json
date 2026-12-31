@@ -1125,7 +1125,7 @@
         "generic": "That did not work. Try again.",
         "name": "Start with a letter or digit; then letters, digits, spaces, dots, dashes and underscores (up to 40).",
         "expiresAt": "Choose a new expiry date.",
-        "sources": "Enter addresses like 10.20.4.11 or networks like 10.20.0.0/16.",
+        "sources": "Enter addresses like 192.0.2.11 or networks like 192.0.2.0/24.",
         "exists": "A token with this name exists already.",
         "too_many": "There are 20 tokens already. Revoke one first.",
         "token_revoked": "This token was revoked in the meantime.",

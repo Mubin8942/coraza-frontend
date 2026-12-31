@@ -1125,7 +1125,7 @@
         "generic": "İşlem başarısız oldu. Yeniden deneyin.",
         "name": "Harf veya rakamla başlayın; ardından harf, rakam, boşluk, nokta, tire ve alt çizgi (en çok 40).",
         "expiresAt": "Yeni bir bitiş tarihi seçin.",
-        "sources": "10.20.4.11 gibi adresler veya 10.20.0.0/16 gibi ağlar girin.",
+        "sources": "192.0.2.11 gibi adresler veya 192.0.2.0/24 gibi ağlar girin.",
         "exists": "Bu ada sahip bir belirteç zaten var.",
         "too_many": "Zaten 20 belirteç var. Önce birini iptal edin.",
         "token_revoked": "Bu belirteç bu arada iptal edildi.",

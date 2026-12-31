@@ -1125,7 +1125,7 @@
         "generic": "No funcionó. Inténtelo de nuevo.",
         "name": "Empiece con letra o cifra; después letras, cifras, espacios, puntos, guiones y guiones bajos (hasta 40).",
         "expiresAt": "Elija una nueva fecha de caducidad.",
-        "sources": "Introduzca direcciones como 10.20.4.11 o redes como 10.20.0.0/16.",
+        "sources": "Introduzca direcciones como 192.0.2.11 o redes como 192.0.2.0/24.",
         "exists": "Ya existe un token con este nombre.",
         "too_many": "Ya hay 20 tokens. Revoque uno primero.",
         "token_revoked": "Este token se revocó entretanto.",
