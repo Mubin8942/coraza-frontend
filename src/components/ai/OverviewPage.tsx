@@ -85,7 +85,7 @@ export const OverviewPage = () => {
             <StatTile label={t('ai.overview.kpi.agent')} value={ms(data.totals.agentP50)} unit="ms" sub={t('ai.overview.kpi.agentSub', { p95: ms(data.totals.agentP95) })} />
           </div>
           <div className={board.grid}>
-            <Card title={t('ai.overview.timeline')} className={board.wide}>
+            <Card title={t('ai.overview.timeline')} className={board.full}>
               <TimeChart
                 times={data.timeline.map((x) => x.t)}
                 values={data.timeline.map((x) => ({ ...x.d }) as Record<string, number>)}

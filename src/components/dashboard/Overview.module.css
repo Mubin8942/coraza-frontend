@@ -148,6 +148,10 @@
 .grid > .wide {
   grid-column: span 8;
 }
+/* Full row: spans every column at any breakpoint (first grid line to last). */
+.grid > .full {
+  grid-column: 1 / -1;
+}
 .grid > .half {
   grid-column: span 6;
 }
